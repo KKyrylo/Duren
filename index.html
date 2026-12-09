@@ -122,6 +122,11 @@
       pointer-events: none;
     }
 
+    .hand-card-sized {
+      width: clamp(84px, 23vw, 110px);
+      height: clamp(122px, 33.5vw, 158px);
+    }
+
     .hand-card {
       touch-action: none;
       cursor: grab;
@@ -169,12 +174,12 @@
       z-index: 45;
     }
     .meme-card-box {
-      width: 126px;
-      background: rgba(9, 18, 14, 0.94);
-      border: 1.5px solid rgba(212, 175, 55, 0.78);
+      width: 132px;
+      background: rgba(9, 18, 14, 0.95);
+      border: 1.5px solid rgba(212, 175, 55, 0.82);
       border-radius: 15px;
       overflow: hidden;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.74);
       pointer-events: none !important;
       animation: memePopFade 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -190,14 +195,19 @@
   <div id="lobby-view" class="w-full h-full flex flex-col items-center justify-center p-3.5 overflow-y-auto no-scrollbar">
     <div class="glass-panel w-full max-w-[430px] rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
       <!-- Header -->
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6c975]/80 font-bold">Офісний Клуб</div>
           <h1 class="text-2xl font-black tracking-tight text-[#fbfaf5]">ДУРЕНЬ</h1>
         </div>
-        <div id="mqtt-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span>Підключення...</span>
+        <div class="flex flex-col items-end gap-1">
+          <div id="mqtt-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>Підключення...</span>
+          </div>
+          <div id="meme-pack-counter" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/45 text-[#f3dc96]/90 border border-[#d4af37]/30">
+            Меми: 0/35 фото
+          </div>
         </div>
       </div>
 
@@ -369,7 +379,7 @@
 
       <!-- Deck & Discard Row -->
       <div class="flex items-center justify-between px-0.5 pt-1">
-        <div id="deck-area" class="flex items-center min-h-[106px]">
+        <div id="deck-area" class="flex items-center min-h-[108px]">
           <!-- Scaled Deck & Trump -->
         </div>
         <div class="glass-panel px-3 py-1.5 rounded-xl text-xs text-emerald-100/85 flex items-center gap-1.5">
@@ -512,403 +522,290 @@
       function createCardSVG(card, isTrump) {
         const color = SUIT_COLOR[card.suit];
         const label = RANK_LABEL[card.rank];
-        const fontSize = label === '10' ? 21 : 24;
-        const crown = card.rank >= 11
-          ? `<rect x="29" y="34" width="42" height="72" rx="6" fill="none" stroke="${color}" stroke-opacity="0.22" stroke-width="1.2"/>
-             <text x="50" y="79" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="34" fill="${color}" fill-opacity="0.88">${label}</text>`
-          : suitPath(card.suit, 54, 72, 34, color);
-
-        const trumpDot = isTrump
-          ? `<circle cx="84" cy="15" r="4.8" fill="#d4af37" stroke="#fbfaf5" stroke-width="1.2"/>`
-          : '';
-
-        return `
-          <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="98" height="138" rx="9.5" fill="#fbfaf5" stroke="#dfd9c5" stroke-width="1.5"/>
-            <rect x="4" y="4" width="92" height="132" rx="7" fill="none" stroke="#d4af37" stroke-opacity="0.26" stroke-width="0.9"/>
-            ${trumpDot}
-            <!-- Prominent Left-Edge Indices for tight fan readability -->
-            <text x="15" y="27" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="${fontSize}" fill="${color}">${label}</text>
-            ${suitPath(card.suit, 15, 44, 18, color)}
-            ${crown}
-            <g transform="rotate(180 50 70)">
-              <text x="15" y="27" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="${fontSize}" fill="${color}">${label}</text>
-              ${suitPath(card.suit, 15, 44, 18, color)}
-            </g>
-          </svg>
-        `;
-      }
-
-      function createCardBackSVG() {
-        return `
-          <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="98" height="138" rx="9.5" fill="#0d2b20" stroke="#d4af37" stroke-width="2"/>
-            <rect x="6" y="6" width="88" height="128" rx="6" fill="none" stroke="#d4af37" stroke-opacity="0.55" stroke-width="1"/>
-            <pattern id="diaPattern" width="12" height="12" patternUnits="userSpaceOnUse">
-              <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="none" stroke="#d4af37" stroke-opacity="0.24" stroke-width="0.8"/>
-            </pattern>
-            <rect x="8" y="8" width="84" height="124" rx="5" fill="url(#diaPattern)"/>
-            <circle cx="50" cy="70" r="14" fill="#092219" stroke="#d4af37" stroke-width="1.3"/>
-            <polygon points="50,60 57,70 50,80 43,70" fill="#d4af37" fill-opacity="0.85"/>
-          </svg>
-        `;
-      }
-
-      /* ==================== 20 CANVAS-RENDERED UKRAINIAN MEMES ==================== */
-      const MEME_CATALOG = {
-        ace_opa: { top: '', bottom: 'ОПА', style: 'cockatoo' },
-        owl_where: { top: '', bottom: 'Куди бл*ть???', style: 'owl' },
-        cat_knife: { top: '', bottom: 'Чуєш ти, шлямбур', style: 'cat_knife' },
-        shrek_thanks: { top: 'Перш за все,', bottom: 'щиро дякую...', style: 'shrek' },
-        help_durak: { top: 'памажіть', bottom: 'я пошився в дурні', style: 'sewing_cat' },
-        survive_or_die: { top: 'Нічого, виживу', bottom: 'в крайньому випадку - помру', style: 'sad_white_cat' },
-        not_deadly: { top: 'НЕ СМЕРТЕЛЬНО', bottom: 'НО ЧУЧУТЬ АБІДНА', style: 'hamster' },
-        offended_porcupine: { top: 'якось мені', bottom: 'дико образливо...', style: 'porcupine' },
-        bear_terror: { top: '', bottom: 'я жертва жіночого психотерору', style: 'bear' },
-        ciao_balbesiki: { top: 'чао балбєсікі', bottom: 'у тьоті вихадні', style: 'cool_dog' },
-        fairy_mouse: { top: '', bottom: 'Вжух і не моє ✨', style: 'fairy_mouse' },
-        shock_cat: { top: '', bottom: 'ОГО, КОЗИРНИЙ ПІШОВ', style: 'shock_cat' },
-        shot_calm: { top: 'На і', bottom: 'втихомирся', style: 'shot_glass' },
-        happy_dog: { top: '', bottom: 'Хе-хе, приємного апетиту', style: 'happy_dog' },
-        sabrina_scheming: { top: '', bottom: 'Ще й це прихопи 😏', style: 'blonde' },
-        barbosik: { top: '', bottom: 'іди сюди, барбосік', style: 'smug_cat' },
-        punch_monkey: { top: '', bottom: 'Тримай подачу!', style: 'punch_monkey' },
-        suit_monkey: { top: '', bottom: 'Серйозні переговори', style: 'suit_monkey' },
-        ceo_of_sex: { top: 'JACOB BATALON', bottom: 'CEO OF SEX', style: 'ceo' },
-        angry_calf: { top: 'ЙОБАНИЙ ТИ СУКА НАХУЙ', bottom: 'УЙОБКІ СРАНІ БЛЯ ПІЗДА', style: 'calf' }
+        const fontSize = label === '10' ? 22 : 25;
+      /* ==================== 35 ORIGINAL PHOTO & GIF MEME SYSTEM ==================== */
+      const MEME_PACK = {
+        ace_attack: {
+          files: ['IMG_4208.jpeg'],
+          hasText: true,
+          emoji: '🦜',
+          caption: 'ОПА'
+        },
+        first_throwin: {
+          files: ['IMG_4207.jpeg'],
+          hasText: true,
+          emoji: '🦉',
+          caption: 'Куди бл*ть???'
+        },
+        multi_throwin: {
+          files: ['IMG_4203.jpeg'],
+          hasText: true,
+          emoji: '🔪🐱',
+          caption: 'Чуєш ти, шлямбур'
+        },
+        triple_rank_storm: {
+          files: ['IMG_2299.jpeg'],
+          hasText: false,
+          emoji: '⚡',
+          caption: 'Трійний удар по нервах!'
+        },
+        bito_storm: {
+          files: ['IMG_2584.jpeg'],
+          hasText: false,
+          emoji: '🛡️',
+          caption: 'Витримав штурм!'
+        },
+        bito_clean: {
+          files: ['IMG_4205.jpeg'],
+          hasText: true,
+          emoji: '💚',
+          caption: 'Перш за все, щиро дякую...'
+        },
+        take_small: {
+          files: ['IMG_4204.jpeg'],
+          hasText: true,
+          emoji: '🧵🐱',
+          caption: 'памажіть я пошився в дурні'
+        },
+        take_huge: {
+          files: ['IMG_4201.jpeg'],
+          hasText: true,
+          emoji: '😿',
+          caption: 'Нічого, виживу в крайньому випадку - помру'
+        },
+        late_take_1: {
+          files: ['IMG_4197.jpeg'],
+          hasText: true,
+          emoji: '🐹👍',
+          caption: 'НЕ СМЕРТЕЛЬНО НО ЧУЧУТЬ АБІДНА'
+        },
+        late_take_2: {
+          files: ['IMG_4198.jpeg'],
+          hasText: true,
+          emoji: '🦔',
+          caption: 'якось мені дико образливо...'
+        },
+        late_take_3: {
+          files: ['IMG_4199.jpeg'],
+          hasText: true,
+          emoji: '🐻',
+          caption: 'я жертва жіночого психотерору'
+        },
+        sad_window: {
+          files: ['IMG_2918.jpeg'],
+          hasText: true,
+          emoji: '🪟🐱',
+          caption: 'ЧУЧУТЬ АБІДНА.'
+        },
+        transfer_card: {
+          files: ['IMG_4202.jpeg'],
+          hasText: true,
+          emoji: '😎🥥',
+          caption: 'чао балбєсікі у тьоті вихадні'
+        },
+        chain_transfer_back: {
+          files: ['IMG_3580.jpeg'],
+          hasText: false,
+          emoji: '📦↩️',
+          caption: 'Повернув посилочку назад!'
+        },
+        transferred_to_me: {
+          files: ['IMG_3039.jpeg'],
+          hasText: true,
+          emoji: '🌌🐱',
+          caption: 'МУСІ НЕ СМІШНО.'
+        },
+        proiznyi: {
+          files: ['C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg'],
+          hasText: false,
+          emoji: '🪄🐭',
+          caption: 'Вжух — і не моє!'
+        },
+        attack_six: {
+          files: [
+            'ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg',
+            '7F04885E-8F63-446D-B2C2-8947A4693548.jpeg'
+          ],
+          hasText: true,
+          emoji: '👶👀',
+          caption: 'слиш, чуча'
+        },
+        trump_high: {
+          files: ['IMG_4096.gif'],
+          hasText: false,
+          emoji: '😳🐱',
+          caption: 'Шо за козирний розклад?!'
+        },
+        beat_high_with_trump: {
+          files: ['IMG_3633.jpeg'],
+          hasText: true,
+          emoji: '🥃',
+          caption: 'На і втихомирся'
+        },
+        overkill_trump: {
+          files: ['IMG_2443.jpeg'],
+          hasText: false,
+          emoji: '🦧',
+          caption: 'Нащо так жорстко?!'
+        },
+        niche_surgical_beat: {
+          files: ['IMG_1462.jpeg'],
+          hasText: true,
+          emoji: '✨😏',
+          caption: 'ЦЕ ДУЖЕ НІШЕВО ЗАЙКА'
+        },
+        trump_slap: {
+          files: ['F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg'],
+          hasText: false,
+          emoji: '🐒👊',
+          caption: 'Тримай козиря в лоб!'
+        },
+        high_stress_cat: {
+          files: ['IMG_1291.jpeg'],
+          hasText: true,
+          emoji: '🚬😿',
+          caption: 'стлес'
+        },
+        chill_chihuahua: {
+          files: ['IMG_1366.jpeg'],
+          hasText: true,
+          emoji: '🐕😎',
+          caption: 'ЧУЧЯ НЄ ЗАЙОБУЙ'
+        },
+        hunt_low_hand: {
+          files: ['C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg'],
+          hasText: true,
+          emoji: '😼',
+          caption: 'іди сюди, барбосік'
+        },
+        pile_on_take: {
+          files: ['F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg'],
+          hasText: false,
+          emoji: '😈👏',
+          caption: 'Ой, а хто це тут бере?'
+        },
+        opponent_took_big: {
+          files: ['IMG_4095.gif'],
+          hasText: false,
+          emoji: '🐶😁',
+          caption: "Забирай на здоров'ячко!"
+        },
+        deck_empty: {
+          files: ['IMG_2917.jpeg'],
+          hasText: true,
+          emoji: '😾',
+          caption: 'хіханьки хаханьки закінчились'
+        },
+        survived_one_card: {
+          files: ['IMG_2630.jpeg'],
+          hasText: false,
+          emoji: '😅🔥',
+          caption: 'На волосині від провалу'
+        },
+        angry_glare: {
+          files: ['IMG_2391.jpeg'],
+          hasText: false,
+          emoji: '😾',
+          caption: 'Ти серйозно це підкинув?!'
+        },
+        skeptical_pass: {
+          files: ['IMG_2367.jpeg'],
+          hasText: false,
+          emoji: '🤨🐱',
+          caption: 'І це все? Ну ладно, бито'
+        },
+        waiting_window_opossum: {
+          files: ['IMG_1480.jpeg'],
+          hasText: false,
+          emoji: '🦝🪟',
+          caption: 'Сиджу, чекаю поки дограєте...'
+        },
+        final_duel: {
+          files: ['IMG_3818.jpeg'],
+          hasText: false,
+          emoji: '🐒👔',
+          caption: 'Серйозна розмова 1 на 1'
+        },
+        winner_first: {
+          files: ['IMG_4113.webp'],
+          hasText: true,
+          emoji: '👑',
+          caption: 'CEO OF SEX'
+        },
+        durak_loser: {
+          files: ['IMG_3657.jpeg'],
+          hasText: true,
+          emoji: '🐮💢',
+          caption: 'ЙОБАНИЙ ТИ СУКА НАХУЙ'
+        }
       };
 
-      const memeImageCache = {};
+      const resolvedMemeUrls = {}; // memeKey -> resolved URL string
+      let memesLoadedCount = 0;
+      const totalMemesCount = Object.keys(MEME_PACK).length;
 
-      function renderMemeDataURL(key) {
-        if (memeImageCache[key]) return memeImageCache[key];
-        const cfg = MEME_CATALOG[key] || MEME_CATALOG.ace_opa;
-        const canvas = document.createElement('canvas');
-        canvas.width = 252;
-        canvas.height = 216;
-        const ctx = canvas.getContext('2d');
+      function buildCandidateUrls(fileList) {
+        const candidates = [];
+        const prefixes = ['./', './memes/'];
+        const extVariants = ['.jpeg', '.JPEG', '.jpg', '.JPG', '.webp', '.WEBP', '.gif', '.GIF'];
 
-        // Helper for Impact caption with thick black outline
-        function drawCaption(text, y, maxW = 236, fontSize = 21) {
-          if (!text) return;
-          ctx.save();
-          ctx.font = `900 ${fontSize}px Impact, "Arial Black", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.lineJoin = 'round';
-          ctx.miterLimit = 2;
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = 5.5;
-          ctx.strokeText(text, 126, y, maxW);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(text, 126, y, maxW);
-          ctx.restore();
+        fileList.forEach(file => {
+          const dotIdx = file.lastIndexOf('.');
+          const base = dotIdx !== -1 ? file.slice(0, dotIdx) : file;
+          const origExt = dotIdx !== -1 ? file.slice(dotIdx) : '';
+
+          prefixes.forEach(prefix => {
+            if (origExt) candidates.push(prefix + base + origExt);
+            extVariants.forEach(ext => {
+              const full = prefix + base + ext;
+              if (!candidates.includes(full)) candidates.push(full);
+            });
+          });
+        });
+        return candidates;
+      }
+
+      function updateMemeCounterUI() {
+        const badge = document.getElementById('meme-pack-counter');
+        if (!badge) return;
+        badge.textContent = `Меми: ${memesLoadedCount}/${totalMemesCount} фото`;
+        if (memesLoadedCount === totalMemesCount) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
         }
+      }
 
-        // Background gradient per meme style
-        const bgGrad = ctx.createRadialGradient(126, 95, 16, 126, 108, 150);
-        if (cfg.style === 'ceo') {
-          bgGrad.addColorStop(0, '#fde047');
-          bgGrad.addColorStop(0.5, '#ea580c');
-          bgGrad.addColorStop(1, '#1e1b4b');
-        } else if (cfg.style === 'shrek') {
-          bgGrad.addColorStop(0, '#a3e635');
-          bgGrad.addColorStop(1, '#365314');
-        } else if (cfg.style === 'shot_glass' || cfg.style === 'suit_monkey') {
-          bgGrad.addColorStop(0, '#ffffff');
-          bgGrad.addColorStop(1, '#e2e8f0');
-        } else if (cfg.style === 'cool_dog') {
-          bgGrad.addColorStop(0, '#cbd5e1');
-          bgGrad.addColorStop(1, '#64748b');
-        } else {
-          bgGrad.addColorStop(0, '#57534e');
-          bgGrad.addColorStop(1, '#1c1917');
-        }
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 252, 216);
+      function preloadAllMemes() {
+        Object.entries(MEME_PACK).forEach(([key, entry]) => {
+          const urls = buildCandidateUrls(entry.files);
+          let idx = 0;
 
-        // Detailed character illustration
-        ctx.save();
-        switch (cfg.style) {
-          case 'cockatoo': {
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath(); ctx.ellipse(126, 126, 78, 86, 0, 0, Math.PI * 2); ctx.fill();
-            // Crest feathers
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.moveTo(95, 48); ctx.quadraticCurveTo(126, 12, 162, 46); ctx.fill();
-            // Wide shocked eyes
-            [86, 168].forEach((ex, idx) => {
-              ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(ex, 92, 22, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, 92, 17, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(ex + (idx ? -3 : 3), 92, 9, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 3, 88, 3, 0, Math.PI * 2); ctx.fill();
-            });
-            // Hooked dark beak
-            ctx.fillStyle = '#27272a';
-            ctx.beginPath(); ctx.moveTo(106, 112); ctx.quadraticCurveTo(126, 98, 146, 112);
-            ctx.quadraticCurveTo(142, 158, 126, 168); ctx.quadraticCurveTo(110, 158, 106, 112); ctx.fill();
-            break;
+          function tryNext() {
+            if (idx >= urls.length) return;
+            const url = urls[idx++];
+            const img = new Image();
+            img.onload = () => {
+              if (!resolvedMemeUrls[key]) {
+                resolvedMemeUrls[key] = url;
+                memesLoadedCount++;
+                updateMemeCounterUI();
+              }
+            };
+            img.onerror = () => {
+              tryNext();
+            };
+            img.src = url;
           }
-          case 'owl': {
-            ctx.fillStyle = '#44332a';
-            ctx.beginPath(); ctx.ellipse(126, 118, 92, 88, 0, 0, Math.PI * 2); ctx.fill();
-            [82, 170].forEach(ex => {
-              ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ex, 102, 31, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3; ctx.stroke();
-              ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(ex, 102, 14, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 5, 96, 4.5, 0, Math.PI * 2); ctx.fill();
-            });
-            ctx.fillStyle = '#78716c';
-            ctx.beginPath(); ctx.moveTo(116, 118); ctx.lineTo(136, 118); ctx.lineTo(126, 142); ctx.closePath(); ctx.fill();
-            break;
-          }
-          case 'cat_knife': {
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath(); ctx.ellipse(126, 122, 68, 72, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#57534e';
-            ctx.beginPath(); ctx.moveTo(64, 76); ctx.lineTo(54, 28); ctx.lineTo(102, 56); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(188, 76); ctx.lineTo(198, 28); ctx.lineTo(150, 56); ctx.fill();
-            [98, 154].forEach(ex => {
-              ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.arc(ex, 92, 11, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 3, 88, 3.5, 0, Math.PI * 2); ctx.fill();
-            });
-            ctx.fillStyle = '#f472b6';
-            ctx.beginPath(); ctx.moveTo(120, 112); ctx.lineTo(132, 112); ctx.lineTo(126, 120); ctx.fill();
-            // Shiny knife blade
-            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(148, 174); ctx.lineTo(196, 104); ctx.lineTo(184, 168); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#18181b'; ctx.fillRect(140, 168, 24, 12);
-            break;
-          }
-          case 'shrek': {
-            ctx.fillStyle = '#84cc16';
-            ctx.beginPath(); ctx.ellipse(126, 92, 46, 54, 0, 0, Math.PI * 2); ctx.fill();
-            // Trumpet ears
-            ctx.fillRect(68, 72, 16, 10); ctx.fillRect(168, 72, 16, 10);
-            ctx.beginPath(); ctx.arc(68, 77, 8, 0, Math.PI * 2); ctx.arc(184, 77, 8, 0, Math.PI * 2); ctx.fill();
-            // Vest
-            ctx.fillStyle = '#451a03'; ctx.fillRect(68, 140, 116, 76);
-            ctx.fillStyle = '#fef3c7'; ctx.fillRect(96, 140, 60, 76);
-            // Kind eyes & smile
-            ctx.fillStyle = '#1a2e05';
-            ctx.beginPath(); ctx.arc(108, 86, 6, 0, Math.PI * 2); ctx.arc(144, 86, 6, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#365314'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(126, 106, 20, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-            break;
-          }
-          case 'sewing_cat': {
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(36, 48, 180, 134);
-            ctx.fillStyle = '#94a3b8'; ctx.fillRect(64, 96, 124, 68);
-            ctx.fillStyle = '#fed7aa';
-            ctx.beginPath(); ctx.ellipse(126, 132, 44, 34, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(86, 108); ctx.lineTo(84, 82); ctx.lineTo(108, 98); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(166, 108); ctx.lineTo(168, 82); ctx.lineTo(144, 98); ctx.fill();
-            ctx.fillStyle = '#18181b';
-            ctx.beginPath(); ctx.arc(108, 128, 7, 0, Math.PI * 2); ctx.arc(144, 128, 7, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(126, 140, 5, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'sad_white_cat': {
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath(); ctx.ellipse(126, 132, 74, 76, 0, 0, Math.PI * 2); ctx.fill();
-            // Teary glossy eyes
-            [96, 156].forEach(ex => {
-              ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(ex, 114, 15, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 4, 108, 5, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(ex + 4, 121, 4, 0, Math.PI * 2); ctx.fill();
-            });
-            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3.5;
-            ctx.beginPath(); ctx.arc(126, 158, 16, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-            break;
-          }
-          case 'hamster': {
-            ctx.fillStyle = '#fef3c7';
-            ctx.beginPath(); ctx.ellipse(116, 118, 66, 62, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#18181b';
-            ctx.beginPath(); ctx.arc(92, 98, 9, 0, Math.PI * 2); ctx.arc(136, 98, 9, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(89, 95, 3, 0, Math.PI * 2); ctx.arc(133, 95, 3, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.arc(114, 114, 6, 0, Math.PI * 2); ctx.fill();
-            // Thumbs up paw
-            ctx.fillStyle = '#fbcfe8';
-            ctx.beginPath(); ctx.roundRect(184, 96, 24, 34, 10); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(188, 72, 12, 28, 6); ctx.fill();
-            break;
-          }
-          case 'porcupine': {
-            // Spikes
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
-            for (let i = 0; i < 24; i++) {
-              const ang = -Math.PI * 0.9 + (i / 23) * Math.PI * 0.85;
-              ctx.beginPath(); ctx.moveTo(132, 118);
-              ctx.lineTo(132 + Math.cos(ang) * 86, 118 + Math.sin(ang) * 76); ctx.stroke();
-            }
-            ctx.fillStyle = '#3f3f46';
-            ctx.beginPath(); ctx.ellipse(122, 130, 56, 38, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(82, 124, 4.5, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'bear': {
-            ctx.fillStyle = '#5c3e2b';
-            ctx.beginPath(); ctx.arc(72, 62, 24, 0, Math.PI * 2); ctx.arc(180, 62, 24, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(126, 114, 70, 62, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#9a7356'; ctx.beginPath(); ctx.ellipse(126, 130, 28, 22, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath(); ctx.arc(100, 102, 7, 0, Math.PI * 2); ctx.arc(152, 102, 7, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(126, 124, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
-            // Straw on head
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(130, 56); ctx.lineTo(148, 80); ctx.stroke();
-            break;
-          }
-          case 'cool_dog': {
-            ctx.fillStyle = '#b48a64';
-            ctx.beginPath(); ctx.ellipse(104, 122, 54, 44, -0.25, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(112, 74, 34, 28, 0, 0, Math.PI * 2); ctx.fill();
-            // Black sunglasses
-            ctx.fillStyle = '#09090b';
-            ctx.fillRect(88, 62, 24, 14); ctx.fillRect(118, 62, 24, 14); ctx.fillRect(112, 65, 6, 4);
-            // Gold chain
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.arc(110, 96, 22, 0.2, Math.PI - 0.2); ctx.stroke();
-            // Green coconut + straw
-            ctx.fillStyle = '#65a30d'; ctx.beginPath(); ctx.arc(178, 138, 28, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(174, 118); ctx.lineTo(134, 84); ctx.stroke();
-            break;
-          }
-          case 'fairy_mouse': {
-            ctx.fillStyle = '#f9a8d4';
-            ctx.beginPath(); ctx.moveTo(76, 210); ctx.quadraticCurveTo(126, 110, 176, 210); ctx.fill();
-            ctx.fillStyle = '#fef3c7';
-            ctx.beginPath(); ctx.arc(106, 78, 18, 0, Math.PI * 2); ctx.arc(146, 78, 18, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(126, 94, 26, 22, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath(); ctx.arc(116, 90, 4, 0, Math.PI * 2); ctx.arc(136, 90, 4, 0, Math.PI * 2); ctx.fill();
-            // Crown & wand
-            ctx.fillStyle = '#facc15';
-            ctx.beginPath(); ctx.moveTo(110, 68); ctx.lineTo(116, 40); ctx.lineTo(126, 56); ctx.lineTo(136, 40); ctx.lineTo(142, 68); ctx.fill();
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(88, 134); ctx.lineTo(54, 82); ctx.stroke();
-            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(54, 82, 10, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'shock_cat': {
-            ctx.fillStyle = '#f8fafc'; ctx.fillRect(28, 16, 196, 196);
-            [70, 182].forEach(ex => {
-              ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(ex, 66, 32, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 10, 54, 9, 0, Math.PI * 2); ctx.fill();
-            });
-            ctx.fillStyle = '#f48fb1';
-            ctx.beginPath(); ctx.ellipse(126, 114, 20, 13, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#9f1239';
-            ctx.beginPath(); ctx.ellipse(126, 152, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'shot_glass': {
-            ctx.fillStyle = '#f3c6b1';
-            ctx.beginPath(); ctx.roundRect(102, 86, 150, 64, 24); ctx.fill();
-            ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(52, 68); ctx.lineTo(106, 68); ctx.lineTo(98, 156); ctx.lineTo(60, 156); ctx.closePath(); ctx.fill(); ctx.stroke();
-            break;
-          }
-          case 'happy_dog': {
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath(); ctx.ellipse(126, 112, 74, 68, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath(); ctx.arc(96, 86, 8, 0, Math.PI * 2); ctx.arc(156, 90, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(126, 108, 13, 9, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fb7185';
-            ctx.beginPath(); ctx.arc(126, 126, 28, 0, Math.PI); ctx.fill();
-            break;
-          }
-          case 'blonde': {
-            ctx.fillStyle = '#fde68a';
-            ctx.beginPath(); ctx.ellipse(126, 116, 68, 86, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fed7aa';
-            ctx.beginPath(); ctx.ellipse(126, 102, 38, 44, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#0284c7';
-            ctx.beginPath(); ctx.arc(110, 94, 5, 0, Math.PI * 2); ctx.arc(142, 94, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#be123c';
-            ctx.beginPath(); ctx.ellipse(126, 122, 13, 7, 0, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'smug_cat': {
-            ctx.fillStyle = '#d6ccc2';
-            ctx.beginPath(); ctx.ellipse(126, 122, 74, 72, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#1c1917';
-            ctx.beginPath(); ctx.ellipse(94, 96, 15, 8, 0, 0, Math.PI * 2); ctx.ellipse(158, 96, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#292524'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.moveTo(98, 134); ctx.quadraticCurveTo(130, 146, 160, 120); ctx.stroke();
-            break;
-          }
-          case 'punch_monkey': {
-            ctx.fillStyle = '#8c6d56';
-            ctx.beginPath(); ctx.ellipse(166, 78, 38, 42, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#e5c8b3';
-            ctx.beginPath(); ctx.ellipse(162, 84, 26, 28, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath(); ctx.arc(152, 74, 5, 0, Math.PI * 2); ctx.arc(174, 74, 5, 0, Math.PI * 2); ctx.fill();
-            // Fist
-            ctx.fillStyle = '#d6b49c';
-            ctx.beginPath(); ctx.arc(76, 114, 28, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'suit_monkey': {
-            ctx.fillStyle = '#18181b'; ctx.fillRect(48, 132, 156, 84);
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.moveTo(102, 132); ctx.lineTo(150, 132); ctx.lineTo(126, 210); ctx.fill();
-            ctx.fillStyle = '#8c6d56';
-            ctx.beginPath(); ctx.ellipse(126, 84, 42, 46, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#e5c8b3';
-            ctx.beginPath(); ctx.ellipse(126, 92, 30, 32, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath(); ctx.arc(112, 78, 5.5, 0, Math.PI * 2); ctx.arc(140, 78, 5.5, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-          case 'ceo': {
-            ctx.fillStyle = '#09090b'; ctx.fillRect(54, 144, 144, 72);
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.arc(126, 144, 34, 0.1, Math.PI - 0.1); ctx.stroke();
-            ctx.fillStyle = '#b97a45';
-            ctx.beginPath(); ctx.ellipse(126, 92, 38, 48, 0, 0, Math.PI * 2); ctx.fill();
-            // Glowing purple eyes
-            [110, 142].forEach(ex => {
-              ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.ellipse(ex, 88, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#f3e8ff'; ctx.beginPath(); ctx.arc(ex, 88, 3, 0, Math.PI * 2); ctx.fill();
-            });
-            break;
-          }
-          case 'calf': {
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath(); ctx.ellipse(116, 114, 58, 52, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.moveTo(88, 86); ctx.lineTo(108, 96); ctx.moveTo(144, 86); ctx.lineTo(124, 96); ctx.stroke();
-            ctx.fillStyle = '#09090b';
-            ctx.beginPath(); ctx.arc(98, 98, 5, 0, Math.PI * 2); ctx.arc(134, 98, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fbcfe8';
-            ctx.beginPath(); ctx.ellipse(116, 122, 22, 14, 0, 0, Math.PI * 2); ctx.fill();
-            // Flower
-            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(194, 180); ctx.lineTo(194, 124); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(194, 120, 11, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(194, 120, 5, 0, Math.PI * 2); ctx.fill();
-            break;
-          }
-        }
-        ctx.restore();
 
-        drawCaption(cfg.top, 26, 236, 19);
-        drawCaption(cfg.bottom, 198, 236, 20);
-
-        const url = canvas.toDataURL('image/png');
-        memeImageCache[key] = url;
-        return url;
+          tryNext();
+        });
       }
 
       let lastMemeShownAt = 0;
       let lastDisplayedMemeId = null;
+      const recentMemeKeys = [];
 
       function queueMemeEvent(st, key, actorName) {
+        if (!MEME_PACK[key]) return;
         st.memeEvent = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           key,
@@ -921,24 +818,58 @@
         const ev = st.memeEvent;
         if (ev.id === lastDisplayedMemeId) return;
         const now = Date.now();
-        if (now - lastMemeShownAt < 3800) return;
+        if (now - lastMemeShownAt < 3600) return;
+
+        let chosenKey = ev.key;
+        // Anti-repeat check across the last 6 shown memes (unless it's a critical finale meme)
+        const criticalFinals = new Set(['winner_first', 'durak_loser', 'deck_empty', 'final_duel']);
+        if (!criticalFinals.has(chosenKey) && recentMemeKeys.includes(chosenKey)) {
+          return;
+        }
+
+        const entry = MEME_PACK[chosenKey];
+        if (!entry) return;
 
         lastDisplayedMemeId = ev.id;
         lastMemeShownAt = now;
+        recentMemeKeys.push(chosenKey);
+        if (recentMemeKeys.length > 6) recentMemeKeys.shift();
 
         const slot = document.getElementById('meme-sticker-slot');
         if (!slot) return;
-        const imgSrc = renderMemeDataURL(ev.key);
 
-        slot.innerHTML = `
-          <div class="meme-card-box">
-            <img src="${imgSrc}" alt="" class="w-full h-[106px] object-cover block" />
-            <div class="px-2 py-1 text-[10px] font-bold text-[#f3dc96] truncate text-center bg-black/85 border-t border-[#d4af37]/30">
-              ${escapeHtml(ev.actorName)}
+        const resolvedUrl = resolvedMemeUrls[ev.key];
+        const captionBar = !entry.hasText
+          ? `<div class="px-2 py-1 text-[10.5px] font-extrabold text-white leading-tight text-center bg-black/90 border-t border-[#d4af37]/30">${escapeHtml(entry.caption)}</div>`
+          : '';
+
+        if (resolvedUrl) {
+          slot.innerHTML = `
+            <div class="meme-card-box">
+              <div class="px-2 py-0.5 text-[9.5px] font-bold text-[#f3dc96] truncate text-center bg-black/85 border-b border-[#d4af37]/25">
+                ${escapeHtml(ev.actorName)}
+              </div>
+              <img src="${resolvedUrl}" alt="" class="w-full max-h-[126px] object-cover block" />
+              ${captionBar}
             </div>
-          </div>
-        `;
-        setTimeout(() => {
+          `;
+        } else {
+          // Graceful emoji + caption fallback when file hasn't been uploaded yet
+          slot.innerHTML = `
+            <div class="meme-card-box">
+              <div class="px-2 py-0.5 text-[9.5px] font-bold text-[#f3dc96] truncate text-center bg-black/85 border-b border-[#d4af37]/25">
+                ${escapeHtml(ev.actorName)}
+              </div>
+              <div class="py-3 px-2 flex flex-col items-center justify-center bg-gradient-to-b from-emerald-950/80 to-black/90">
+                <div class="text-3xl leading-none mb-1.5">${entry.emoji}</div>
+                <div class="text-[10.5px] font-extrabold text-white text-center leading-tight">${escapeHtml(entry.caption)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        clearTimeout(maybeRenderMemeEvent._clearT);
+        maybeRenderMemeEvent._clearT = setTimeout(() => {
           if (slot.firstElementChild) slot.innerHTML = '';
         }, 2850);
       }
@@ -1058,6 +989,7 @@
           proiznyiEvent: null,
           memeEvent: null,
           finalDuelMemeShown: false,
+          deckEmptyMemeShown: false,
           rev: 1
         };
       }
@@ -1149,8 +1081,11 @@
           if (!st.finishOrder.includes(player.index)) {
             st.finishOrder.push(player.index);
           }
-          if (wasFirst && getActivePlayers(st).length >= 1) {
-            queueMemeEvent(st, 'ceo_of_sex', player.name);
+          const remaining = getActivePlayers(st).length;
+          if (wasFirst && remaining >= 1) {
+            queueMemeEvent(st, 'winner_first', player.name);
+          } else if (!wasFirst && remaining >= 2) {
+            queueMemeEvent(st, 'waiting_window_opossum', player.name);
           }
         }
       }
@@ -1174,7 +1109,10 @@
       function resolveEndBout(st) {
         const defenderTook = st.defenderTaking;
         const defender = st.players[st.defenderIdx];
+        const attacker = st.players[st.attackerIdx];
         const totalTableCards = st.table.reduce((sum, p) => sum + 1 + (p.defense ? 1 : 0), 0);
+        const beatenPairsCount = st.table.filter(p => p.defense !== null).length;
+        const allNonTrumpDefense = st.table.every(p => p.defense && p.defense.suit !== st.trumpSuit);
         const deckBeforeDraw = st.deck.length;
 
         if (defenderTook) {
@@ -1184,28 +1122,37 @@
           });
           sortHand(defender.hand, st.trumpSuit);
 
-          if (totalTableCards >= 6) {
-            queueMemeEvent(st, 'angry_calf', defender.name);
-          } else if (totalTableCards >= 4 && deckBeforeDraw <= 6) {
-            const pool = ['not_deadly', 'offended_porcupine', 'bear_terror'];
+          if (totalTableCards >= 4 && deckBeforeDraw <= 6) {
+            const pool = ['late_take_1', 'late_take_2', 'late_take_3'];
             queueMemeEvent(st, pool[Math.floor(Math.random() * pool.length)], defender.name);
           } else if (totalTableCards >= 5) {
             const happyOther = st.players.find(p => p.index !== defender.index && !p.finished);
             if (happyOther && Math.random() < 0.45) {
-              queueMemeEvent(st, 'happy_dog', happyOther.name);
+              queueMemeEvent(st, 'opponent_took_big', happyOther.name);
             } else {
-              queueMemeEvent(st, 'survive_or_die', defender.name);
+              queueMemeEvent(st, 'take_huge', defender.name);
             }
+          } else if (totalTableCards >= 2 && totalTableCards <= 3 && deckBeforeDraw <= 6) {
+            queueMemeEvent(st, 'sad_window', defender.name);
           } else if (totalTableCards >= 1) {
-            queueMemeEvent(st, 'help_durak', defender.name);
+            queueMemeEvent(st, 'take_small', defender.name);
           }
         } else {
           st.table.forEach(pair => {
             st.discardCount += pair.defense ? 2 : 1;
           });
           st.firstDiscardDone = true;
-          if (totalTableCards >= 2) {
-            queueMemeEvent(st, 'shrek_thanks', defender.name);
+
+          if (deckBeforeDraw === 0 && defender.hand.length === 1) {
+            queueMemeEvent(st, 'survived_one_card', defender.name);
+          } else if (beatenPairsCount >= 4) {
+            queueMemeEvent(st, 'bito_storm', defender.name);
+          } else if (beatenPairsCount >= 2 && allNonTrumpDefense && Math.random() < 0.45) {
+            queueMemeEvent(st, 'chill_chihuahua', defender.name);
+          } else if (beatenPairsCount >= 2) {
+            queueMemeEvent(st, 'bito_clean', defender.name);
+          } else if (beatenPairsCount === 1 && attacker) {
+            queueMemeEvent(st, 'skeptical_pass', attacker.name);
           }
         }
 
@@ -1231,6 +1178,11 @@
           sortHand(p.hand, st.trumpSuit);
         });
 
+        if (deckBeforeDraw > 0 && st.deck.length === 0 && !st.deckEmptyMemeShown) {
+          st.deckEmptyMemeShown = true;
+          queueMemeEvent(st, 'deck_empty', defender.name);
+        }
+
         st.players.forEach(p => checkImmediateWin(st, p));
 
         const active = getActivePlayers(st);
@@ -1238,7 +1190,7 @@
           st.gameOver = true;
           st.status = 'finished';
           if (active.length === 1) {
-            queueMemeEvent(st, 'angry_calf', active[0].name);
+            queueMemeEvent(st, 'durak_loser', active[0].name);
           }
           return;
         }
@@ -1252,9 +1204,9 @@
         st.defenderIdx = nextDefender;
         st.defenderCardsAtBoutStart = st.players[nextDefender].hand.length;
 
-        if (st.deck.length === 0 && active.length === 2 && !st.finalDuelMemeShown) {
+        if (st.players.length >= 3 && active.length === 2 && !st.finalDuelMemeShown) {
           st.finalDuelMemeShown = true;
-          queueMemeEvent(st, 'suit_monkey', st.players[nextAttacker].name);
+          queueMemeEvent(st, 'final_duel', st.players[nextAttacker].name);
         }
       }
 
@@ -1270,6 +1222,9 @@
 
           const wasEmpty = st.table.length === 0;
           const defBefore = st.players[st.defenderIdx];
+          const sameRankCountOnTable = st.table.filter(
+            pair => pair.attack.rank === p.hand[idx].rank || (pair.defense && pair.defense.rank === p.hand[idx].rank)
+          ).length;
           const [card] = p.hand.splice(idx, 1);
           const rot = (Math.random() * 4 - 2).toFixed(1);
           st.table.push({ attack: card, defense: null, rot });
@@ -1279,21 +1234,29 @@
           if (wasEmpty) {
             st.boutThrowInCount = 0;
             if (card.suit === st.trumpSuit && card.rank >= 13) {
-              queueMemeEvent(st, 'shock_cat', p.name);
+              queueMemeEvent(st, 'trump_high', p.name);
             } else if (card.rank === 14) {
-              queueMemeEvent(st, 'ace_opa', p.name);
+              queueMemeEvent(st, 'ace_attack', p.name);
+            } else if (card.rank === 6) {
+              queueMemeEvent(st, 'attack_six', p.name);
             } else if (defBefore && defBefore.hand.length > 0 && defBefore.hand.length <= 2) {
-              queueMemeEvent(st, 'barbosik', p.name);
+              queueMemeEvent(st, 'hunt_low_hand', p.name);
             }
           } else {
             st.boutThrowInCount = (st.boutThrowInCount || 0) + 1;
             const defName = defBefore ? defBefore.name : '';
             if (st.defenderTaking) {
-              queueMemeEvent(st, 'sabrina_scheming', p.name);
+              queueMemeEvent(st, 'pile_on_take', p.name);
+            } else if (sameRankCountOnTable >= 2) {
+              queueMemeEvent(st, 'triple_rank_storm', defName);
+            } else if (defBefore && defBefore.hand.length === 1 && st.deck.length === 0) {
+              queueMemeEvent(st, 'sad_window', defName);
+            } else if (sameRankCountOnTable === 1 && st.boutThrowInCount === 1) {
+              queueMemeEvent(st, 'angry_glare', defName);
             } else if (st.boutThrowInCount === 1) {
-              queueMemeEvent(st, 'owl_where', defName);
+              queueMemeEvent(st, 'first_throwin', defName);
             } else if (st.boutThrowInCount >= 2) {
-              queueMemeEvent(st, 'cat_knife', defName);
+              queueMemeEvent(st, 'multi_throwin', defName);
             }
           }
 
@@ -1312,12 +1275,24 @@
           st.passedPlayers = [];
           st.lastActionText = `${p.name} побив ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`;
 
-          if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank >= 13) {
-            queueMemeEvent(st, 'shot_calm', p.name);
+          const isSurgicalBeat = card.suit === attackedCard.suit && card.suit !== st.trumpSuit && (card.rank - attackedCard.rank === 1);
+          const isLowTrumpOpeningSlam = st.table.length === 1 && card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && card.rank <= 8;
+          const isUnderHighStress = (st.deck.length === 0 && p.hand.length <= 2) || st.table.length >= 4;
+
+          if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank <= 7 && card.rank >= 12) {
+            queueMemeEvent(st, 'overkill_trump', p.name);
+          } else if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank >= 13) {
+            queueMemeEvent(st, 'beat_high_with_trump', p.name);
+          } else if (isSurgicalBeat) {
+            queueMemeEvent(st, 'niche_surgical_beat', p.name);
+          } else if (isLowTrumpOpeningSlam) {
+            queueMemeEvent(st, 'trump_slap', p.name);
+          } else if (isUnderHighStress && p.hand.length > 0) {
+            queueMemeEvent(st, 'high_stress_cat', p.name);
           } else if (card.suit === st.trumpSuit && card.rank >= 13) {
-            queueMemeEvent(st, 'shock_cat', p.name);
+            queueMemeEvent(st, 'trump_high', p.name);
           } else if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit) {
-            queueMemeEvent(st, 'punch_monkey', p.name);
+            queueMemeEvent(st, 'trump_slap', p.name);
           }
 
           checkImmediateWin(st, p);
@@ -1326,6 +1301,7 @@
           const idx = p.hand.findIndex(c => c.id === action.cardId);
           if (idx === -1 || !canTransferRegular(st, action.playerIdx, p.hand[idx])) return false;
 
+          const wasChainTransfer = st.table.length >= 2 && st.attackerIdx === nextActiveIndex(st, action.playerIdx);
           const [card] = p.hand.splice(idx, 1);
           const rot = (Math.random() * 4 - 2).toFixed(1);
           st.table.push({ attack: card, defense: null, rot });
@@ -1336,7 +1312,15 @@
           st.passedPlayers = [];
           st.boutThrowInCount = 0;
           st.lastActionText = `${p.name} перевів на ${st.players[nextDef].name}!`;
-          queueMemeEvent(st, 'ciao_balbesiki', p.name);
+
+          if (wasChainTransfer) {
+            queueMemeEvent(st, 'chain_transfer_back', p.name);
+          } else if (st.table.length >= 2) {
+            queueMemeEvent(st, 'transferred_to_me', st.players[nextDef].name);
+          } else {
+            queueMemeEvent(st, 'transfer_card', p.name);
+          }
+
           checkImmediateWin(st, p);
           playCardSound('transfer');
         } else if (action.type === 'proizdny') {
@@ -1351,7 +1335,7 @@
           st.boutThrowInCount = 0;
           st.proiznyiEvent = { card, byName: p.name, toName: st.players[nextDef].name, ts: Date.now() };
           st.lastActionText = `${p.name} показав проїзний!`;
-          queueMemeEvent(st, 'fairy_mouse', p.name);
+          queueMemeEvent(st, 'proiznyi', p.name);
           playCardSound('transfer');
         } else if (action.type === 'take') {
           if (action.playerIdx !== st.defenderIdx || st.table.length === 0 || st.defenderTaking) return false;
@@ -1411,7 +1395,6 @@
               const atk = st.table[openIdx].attack;
               const candidates = def.hand.filter(c => canBeat(st, atk, c));
               if (candidates.length > 0) {
-                // Avoid wasting high trump early if deck is big
                 const best = candidates[0];
                 if (best.suit === st.trumpSuit && best.rank >= 13 && st.deck.length > 10 && st.table.length <= 2) {
                   dispatchAction({ type: 'take', playerIdx: def.index });
@@ -1722,7 +1705,6 @@
           return;
         }
 
-        // Clean up any stale drag just in case
         if (dragState) cancelActiveDrag();
 
         dragState = {
@@ -1766,7 +1748,6 @@
         ds.el.classList.remove('dragging');
 
         if (!ds.moved) {
-          // Tap gesture
           if (selectedCardId === ds.card.id) {
             selectedCardId = null;
             updateTapConfirmPill();
@@ -1778,7 +1759,6 @@
             updateTapConfirmPill();
           }
         } else {
-          // Drag release: check if over battleground or dragged upward into table
           const bgRect = document.getElementById('battleground').getBoundingClientRect();
           const inTableZone = e.clientY <= bgRect.bottom + 24 && ds.dy < -36;
           if (inTableZone && executePlayForCard(ds.card.id)) {
@@ -1884,14 +1864,14 @@
         }
 
         deckArea.innerHTML = `
-          <div class="relative flex items-center h-[106px] w-[158px]">
+          <div class="relative flex items-center h-[108px] w-[160px]">
             <!-- Prominent upturned trump card -->
-            <div class="playing-card w-[72px] h-[104px] absolute left-[52px] top-[1px] shadow-2xl ring-1 ring-[#d4af37]/65" style="transform: rotate(90deg);">
+            <div class="playing-card w-[74px] h-[106px] absolute left-[52px] top-[1px] shadow-2xl ring-1 ring-[#d4af37]/65" style="transform: rotate(90deg);">
               ${createCardSVG(gameState.trumpCard, false)}
             </div>
             <!-- Deck stack & counter -->
             ${gameState.deck.length > 1 ? `
-              <div class="playing-card w-[72px] h-[104px] absolute left-0 top-[1px] z-10 shadow-2xl">
+              <div class="playing-card w-[74px] h-[106px] absolute left-0 top-[1px] z-10 shadow-2xl">
                 ${createCardBackSVG()}
                 <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
                   <span class="bg-black/85 text-[#f3dc96] text-sm font-black px-2.5 py-0.5 rounded-xl border border-[#d4af37]/70 shadow-md">${gameState.deck.length}</span>
@@ -2028,9 +2008,9 @@
         const legalSet = getLegalCardsForMe(gameState);
         const count = hand.length;
         const containerW = Math.min(container.clientWidth || 380, 456);
-        const baseW = Math.round(Math.max(86, Math.min(114, window.innerWidth * 0.24)));
-        const cardW = count > 10 ? Math.max(80, baseW - 8) : baseW;
-        const cardH = Math.round(cardW * 1.43);
+        const baseW = Math.round(Math.max(84, Math.min(110, window.innerWidth * 0.23)));
+        const cardW = count > 10 ? Math.max(78, baseW - 6) : baseW;
+        const cardH = Math.round(cardW * 1.44);
 
         const maxSpan = containerW - cardW - 6;
         const step = count > 1 ? Math.min(cardW * 0.56, maxSpan / (count - 1)) : 0;
@@ -2047,7 +2027,7 @@
           const liftY = isSelected ? -28 : (isLegal ? -7 : 0);
 
           const el = document.createElement('div');
-          el.className = `playing-card hand-card ${isLegal ? 'legal-glow' : 'dimmed'} ${isSelected ? 'selected' : ''}`;
+          el.className = `playing-card hand-card-sized hand-card ${isLegal ? 'legal-glow' : 'dimmed'} ${isSelected ? 'selected' : ''}`;
           el.style.position = 'absolute';
           el.style.width = `${cardW}px`;
           el.style.height = `${cardH}px`;
@@ -2193,11 +2173,9 @@
         syncRulesUI();
       }
 
-      // Initialize saved name
       const savedName = localStorage.getItem('durak_name');
       if (savedName) document.getElementById('player-name-input').value = savedName;
 
-      // Tab switching
       document.getElementById('tab-online').addEventListener('click', () => {
         lobbyTab = 'online';
         document.getElementById('tab-online').classList.add('active');
@@ -2220,7 +2198,6 @@
         document.getElementById('btn-start-solo').classList.remove('hidden');
       });
 
-      // Rule buttons
       document.querySelectorAll('.rule-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (roomCode && !isHost) return;
@@ -2235,7 +2212,6 @@
         });
       });
 
-      // Create online room
       document.getElementById('btn-create-room').addEventListener('click', () => {
         if (!mqttConnected) {
           showLobbyToast('Сервер ще підключається, спробуйте за секунду');
@@ -2259,7 +2235,6 @@
         broadcastRoomSnapshot();
       });
 
-      // Join online room
       document.getElementById('btn-join-room').addEventListener('click', () => {
         const code = document.getElementById('join-code-input').value.trim().toUpperCase();
         if (code.length !== 4) {
@@ -2286,7 +2261,6 @@
         syncRulesUI();
       });
 
-      // Copy room code
       document.getElementById('btn-copy-code').addEventListener('click', () => {
         if (!roomCode) return;
         const ta = document.createElement('textarea');
@@ -2319,7 +2293,6 @@
         enterGameView();
       });
 
-      // Start solo game
       document.getElementById('btn-start-solo').addEventListener('click', () => {
         roomCode = null;
         isHost = true;
@@ -2332,7 +2305,6 @@
         enterGameView();
       });
 
-      // Two-tap confirmation pill & battleground click
       document.getElementById('tap-confirm-pill').addEventListener('click', () => {
         if (selectedCardId) {
           const id = selectedCardId;
@@ -2351,7 +2323,6 @@
         }
       });
 
-      // Top bar controls
       document.getElementById('btn-toggle-sound').addEventListener('click', e => {
         soundEnabled = !soundEnabled;
         e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
@@ -2365,7 +2336,6 @@
 
       document.getElementById('btn-exit-game').addEventListener('click', returnToLobby);
 
-      // Rematch & GameOver Lobby
       document.getElementById('btn-rematch').addEventListener('click', () => {
         if (roomCode && !isHost) {
           publishRoomMsg({ type: 'rematch_req' });
@@ -2385,6 +2355,7 @@
       });
 
       syncRulesUI();
+      preloadAllMemes();
       initMqtt();
     })();
   </script>
