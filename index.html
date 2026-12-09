@@ -254,6 +254,25 @@
       display: block;
       pointer-events: none;
     }
+    #active-meme-media {
+      width: 100%;
+      min-height: 150px;
+      max-height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #040b08;
+      overflow: hidden;
+    }
+    #active-meme-media img,
+    #active-meme-media video {
+      width: 100%;
+      min-height: 150px;
+      max-height: 175px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
     .meme-caption-box {
       min-height: 42px;
       padding: 6px 8px;
@@ -1242,12 +1261,16 @@
       ];
 
       const MEME_POOLS = {};
-      MEME_CATALOG.forEach(item => {
-        (item.pools || []).forEach(poolKey => {
-          if (!MEME_POOLS[poolKey]) MEME_POOLS[poolKey] = [];
-          MEME_POOLS[poolKey].push(item.file);
+      function rebuildMemePools() {
+        Object.keys(MEME_POOLS).forEach(k => delete MEME_POOLS[k]);
+        MEME_CATALOG.forEach(item => {
+          (item.pools || []).forEach(poolKey => {
+            if (!MEME_POOLS[poolKey]) MEME_POOLS[poolKey] = [];
+            MEME_POOLS[poolKey].push(item.file);
+          });
         });
-      });
+      }
+      rebuildMemePools();
 
       const POOL_LABELS = {
         four_of_a_kind: "Каре 4 однакові!",
@@ -1284,71 +1307,174 @@
       ];
 
       let repoFileList = [];
+      let repoSyncDone = false;
       const shuffleBags = {};
 
-      function discoverRepoFiles() {
+      function getStemAndExt(pathStr) {
+        const clean = String(pathStr || "").split("?")[0].split("#")[0];
+        const slashIdx = clean.lastIndexOf("/");
+        const base = slashIdx !== -1 ? clean.slice(slashIdx + 1) : clean;
+        const dotIdx = base.lastIndexOf(".");
+        return {
+          base,
+          stem: dotIdx !== -1 ? base.slice(0, dotIdx) : base,
+          ext: dotIdx !== -1 ? base.slice(dotIdx) : ""
+        };
+      }
+
+      function applyRepoSyncToCatalog(files) {
+        if (!Array.isArray(files) || files.length === 0) return;
+        repoFileList = files;
+        repoSyncDone = true;
+
+        const mediaRegex = /\.(jpe?g|png|webp|gif|mp4|mov)$/i;
+        const repoMedia = files.filter(f => mediaRegex.test(f));
+        if (repoMedia.length === 0) return;
+
+        const byBaseUpper = new Map();
+        const byStemUpper = new Map();
+        repoMedia.forEach(repoPath => {
+          const { base, stem } = getStemAndExt(repoPath);
+          byBaseUpper.set(base.toUpperCase(), repoPath);
+          if (!byStemUpper.has(stem.toUpperCase())) {
+            byStemUpper.set(stem.toUpperCase(), repoPath);
+          }
+        });
+
+        const matchedRepoPaths = new Set();
+        for (let i = MEME_CATALOG.length - 1; i >= 0; i--) {
+          const item = MEME_CATALOG[i];
+          const { base, stem } = getStemAndExt(item.file);
+          let realPath = byBaseUpper.get(base.toUpperCase()) || byStemUpper.get(stem.toUpperCase());
+
+          if (!realPath) {
+            realPath = repoMedia.find(rp => {
+              const rBase = getStemAndExt(rp).base.toUpperCase();
+              return rBase.endsWith("_" + base.toUpperCase()) || rBase.startsWith(stem.toUpperCase() + ".");
+            });
+          }
+
+          if (realPath) {
+            item.file = realPath;
+            matchedRepoPaths.add(realPath);
+          } else {
+            MEME_CATALOG.splice(i, 1);
+          }
+        }
+
+        // Auto-discover any extra media files in KKyrylo/Duren not hardcoded in MEME_CATALOG
+        repoMedia.forEach(repoPath => {
+          if (matchedRepoPaths.has(repoPath)) return;
+          const { stem, ext } = getStemAndExt(repoPath);
+          const isVid = /\.(mp4|mov)$/i.test(ext);
+          MEME_CATALOG.push({
+            file: repoPath,
+            label: isVid ? `Відео ${stem}` : `Мем ${stem}`,
+            cat: isVid ? "troll" : "troll",
+            pools: ["spectator_roast", "throw_in"]
+          });
+        });
+
+        Object.keys(shuffleBags).forEach(k => delete shuffleBags[k]);
+        rebuildMemePools();
+
+        const pickerModal = document.getElementById("meme-picker-modal");
+        if (pickerModal && !pickerModal.classList.contains("hidden")) {
+          renderMemePickerGrid();
+        }
+      }
+
+      async function syncRepoMemes() {
         try {
-          const cacheKey = "durak_repo_index_v5";
+          const cacheKey = "durak_repo_index_v6";
           const cachedRaw = localStorage.getItem(cacheKey);
           if (cachedRaw) {
             const parsed = JSON.parse(cachedRaw);
-            if (parsed && Array.isArray(parsed.files) && (Date.now() - parsed.ts < 3600000)) {
-              repoFileList = parsed.files;
+            if (parsed && Array.isArray(parsed.files) && parsed.files.length > 0 && (Date.now() - parsed.ts < 1800000)) {
+              applyRepoSyncToCatalog(parsed.files);
               return;
             }
           }
-          fetch("https://api.github.com/repos/KKyrylo/Duren/contents/")
-            .then(r => (r.ok ? r.json() : null))
-            .then(items => {
-              if (!Array.isArray(items)) return;
-              repoFileList = items
-                .filter(it => it && it.type === "file" && it.name)
-                .map(it => it.name);
-              try {
-                localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), files: repoFileList }));
-              } catch (_) {}
-            })
-            .catch(() => {});
+
+          const rootRes = await fetch("https://api.github.com/repos/KKyrylo/Duren/contents/");
+          if (!rootRes.ok) return;
+          const rootItems = await rootRes.json();
+          if (!Array.isArray(rootItems)) return;
+
+          const discovered = [];
+          const subDirs = [];
+
+          rootItems.forEach(it => {
+            if (!it || !it.path) return;
+            if (it.type === "file") discovered.push(it.path);
+            else if (it.type === "dir" && /^(memes|assets|img|images|media|stickers)$/i.test(it.name)) {
+              subDirs.push(it.path);
+            }
+          });
+
+          for (const dirPath of subDirs) {
+            try {
+              const subRes = await fetch(`https://api.github.com/repos/KKyrylo/Duren/contents/${encodeURIComponent(dirPath)}`);
+              if (subRes.ok) {
+                const subItems = await subRes.json();
+                if (Array.isArray(subItems)) {
+                  subItems.forEach(sit => {
+                    if (sit && sit.type === "file" && sit.path) discovered.push(sit.path);
+                  });
+                }
+              }
+            } catch (_) {}
+          }
+
+          if (discovered.length > 0) {
+            applyRepoSyncToCatalog(discovered);
+            try {
+              localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), files: discovered }));
+            } catch (_) {}
+          }
         } catch (_) {}
+      }
+
+      function encodeRepoPath(pathStr) {
+        return String(pathStr || "")
+          .split("/")
+          .map(seg => encodeURIComponent(seg))
+          .join("/");
       }
 
       function resolveCandidateUrls(filename) {
         if (!filename) return [];
-        const names = [];
-        const upperTarget = filename.toUpperCase();
-        const dotIdx = filename.lastIndexOf(".");
-        const stem = dotIdx !== -1 ? filename.slice(0, dotIdx) : filename;
-        const ext = dotIdx !== -1 ? filename.slice(dotIdx) : "";
+        const candidates = [];
+        const { base, stem, ext } = getStemAndExt(filename);
+        const upperTarget = base.toUpperCase();
         const upperStem = stem.toUpperCase();
 
         if (repoFileList.length > 0) {
-          for (const repoName of repoFileList) {
-            const uRepo = repoName.toUpperCase();
-            if (uRepo === upperTarget || uRepo.endsWith("_" + upperTarget) || uRepo.startsWith(upperStem + ".")) {
-              names.push(repoName);
+          for (const repoPath of repoFileList) {
+            const rInfo = getStemAndExt(repoPath);
+            const uRepo = rInfo.base.toUpperCase();
+            if (repoPath === filename || uRepo === upperTarget || uRepo.endsWith("_" + upperTarget) || rInfo.stem.toUpperCase() === upperStem) {
+              candidates.push(repoPath);
             }
           }
         }
 
-        names.push(filename);
-        if (ext) {
-          names.push(stem + ext.toUpperCase());
-          const lowExt = ext.toLowerCase();
-          if (lowExt === ".heic") {
-            names.push(stem + ".jpeg", stem + ".jpg", stem + ".JPG", stem + ".png", stem + ".webp");
-          } else if (lowExt === ".jpeg") {
-            names.push(stem + ".jpg", stem + ".JPG", stem + ".png", stem + ".webp");
-          } else if (lowExt === ".png") {
-            names.push(stem + ".jpeg", stem + ".jpg", stem + ".webp");
-          } else if (lowExt === ".webp") {
-            names.push(stem + ".jpeg", stem + ".jpg", stem + ".png");
-          }
-        }
+        candidates.push(filename);
 
-        const uniqueNames = [...new Set(names)];
+        const dirPrefix = filename.includes("/") ? filename.slice(0, filename.lastIndexOf("/") + 1) : "";
+        const extVariants = [".jpeg", ".jpg", ".JPG", ".JPEG", ".png", ".PNG", ".webp", ".gif", ".mp4", ".MP4", ".mov", ".MOV"];
+        if (ext) {
+          candidates.push(dirPrefix + stem + ext.toUpperCase());
+          candidates.push(dirPrefix + stem + ext.toLowerCase());
+        }
+        extVariants.forEach(v => {
+          candidates.push(dirPrefix + stem + v);
+        });
+
+        const uniquePaths = [...new Set(candidates)];
         const urls = [];
-        MEME_BASES.forEach(base => {
-          uniqueNames.forEach(n => urls.push(base + encodeURIComponent(n)));
+        MEME_BASES.forEach(baseUrl => {
+          uniquePaths.forEach(p => urls.push(baseUrl + encodeRepoPath(p)));
         });
         return urls;
       }
@@ -1404,38 +1530,102 @@
       let lastMemeShownAt = 0;
       let lastDisplayedMemeId = null;
 
-      function attachMediaWithFallback(containerEl, urls, isVideo, cssClass) {
-        if (!urls || urls.length === 0) return;
-        let idx = 0;
-        if (isVideo) {
-          const vid = document.createElement("video");
-          vid.className = cssClass;
-          vid.autoplay = true;
-          vid.loop = true;
-          vid.muted = true;
-          vid.playsInline = true;
-          vid.setAttribute("playsinline", "");
-          vid.setAttribute("muted", "");
-          vid.src = urls[0];
-          vid.onerror = () => {
-            idx++;
-            if (idx < urls.length) vid.src = urls[idx];
-            else containerEl.innerHTML = "";
-          };
-          containerEl.appendChild(vid);
-        } else {
-          const img = document.createElement("img");
-          img.className = cssClass;
-          img.alt = "";
-          img.loading = "lazy";
-          img.src = urls[0];
-          img.onerror = () => {
-            idx++;
-            if (idx < urls.length) img.src = urls[idx];
-            else containerEl.innerHTML = "";
-          };
-          containerEl.appendChild(img);
+      function isVideoUrl(url) {
+        return /\.(mp4|mov)(\?|#|$)/i.test(String(url || ""));
+      }
+
+      function renderStaticVideoCard(containerEl) {
+        if (!containerEl) return;
+        containerEl.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#0e261d] via-[#071510] to-[#040b08] p-2 text-center select-none pointer-events-none">
+            <div class="w-10 h-10 rounded-full bg-[#e2b857]/20 border border-[#e2b857]/70 flex items-center justify-center text-base text-[#f5e09d] shadow-md">
+              ▶
+            </div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-[#f3dc96]">Відео-мем</span>
+          </div>
+        `;
+      }
+
+      function attachSmartMedia(containerEl, urls, cssClass, onAllFailed, allowVideoMount = true) {
+        if (!containerEl || !urls || urls.length === 0) {
+          if (typeof onAllFailed === "function") onAllFailed();
+          return;
         }
+
+        const primaryUrl = urls[0];
+        const isPureVideo = isVideoUrl(primaryUrl);
+
+        // Only .mp4/.mov videos use static play-badge cards inside the drawer/preview; images & GIFs always use <img>
+        if (!allowVideoMount && isPureVideo) {
+          renderStaticVideoCard(containerEl);
+          return;
+        }
+
+        let idx = 0;
+
+        function tryNext() {
+          if (idx >= urls.length) {
+            containerEl.innerHTML = "";
+            if (typeof onAllFailed === "function") onAllFailed();
+            return;
+          }
+
+          const currentUrl = urls[idx++];
+
+          // If browsing/confirming in drawer and we hit a video candidate while looking for an image, stop before mounting <video>
+          if (!allowVideoMount && isVideoUrl(currentUrl)) {
+            containerEl.innerHTML = "";
+            if (typeof onAllFailed === "function") onAllFailed();
+            return;
+          }
+
+          if (isVideoUrl(currentUrl)) {
+            containerEl.innerHTML = "";
+            const vid = document.createElement("video");
+            vid.className = cssClass;
+            vid.muted = true;
+            vid.defaultMuted = true;
+            vid.loop = true;
+            vid.autoplay = true;
+            vid.playsInline = true;
+            vid.disablePictureInPicture = true;
+            vid.preload = "metadata";
+            vid.setAttribute("muted", "");
+            vid.setAttribute("loop", "");
+            vid.setAttribute("autoplay", "");
+            vid.setAttribute("playsinline", "");
+            vid.setAttribute("webkit-playsinline", "");
+            vid.setAttribute("x-webkit-airplay", "deny");
+            vid.setAttribute("disablePictureInPicture", "");
+            vid.setAttribute("controlsList", "nodownload nofullscreen noremoteplayback");
+            vid.src = currentUrl + "#t=0.001";
+
+            vid.onloadeddata = () => {
+              vid.play().catch(() => {});
+            };
+            vid.onerror = () => {
+              tryNext();
+            };
+            containerEl.appendChild(vid);
+            vid.play().catch(() => {});
+          } else {
+            let img = containerEl.querySelector("img");
+            if (!img) {
+              containerEl.innerHTML = "";
+              img = document.createElement("img");
+              img.alt = "";
+              img.loading = "eager";
+              containerEl.appendChild(img);
+            }
+            img.className = cssClass || "w-full h-full object-cover block";
+            img.onerror = () => {
+              tryNext();
+            };
+            img.src = currentUrl;
+          }
+        }
+
+        tryNext();
       }
 
       function maybeRenderMemeEvent(st) {
@@ -1444,6 +1634,12 @@
         if (ev.id === lastDisplayedMemeId) return;
         const now = Date.now();
         if (!ev.manual && now - lastMemeShownAt < 3400) return;
+
+        // Never mount active popup video while the meme picker drawer is open
+        const pickerModal = document.getElementById("meme-picker-modal");
+        if (pickerModal && !pickerModal.classList.contains("hidden") && isVideoUrl(ev.file)) {
+          return;
+        }
 
         const urls = resolveCandidateUrls(ev.file);
         if (urls.length === 0) return;
@@ -1454,20 +1650,21 @@
         const slot = document.getElementById("meme-sticker-slot");
         if (!slot) return;
 
-        const isVideo = ev.file.toLowerCase().endsWith(".mp4");
         slot.innerHTML = `
-          <div class="meme-card-box">
+          <div id="memePopup" class="meme-card-box">
             <div class="px-2 py-1 text-[10px] font-extrabold text-[#f3dc96] truncate text-center bg-black/95 border-b border-[#e2b857]/30">
               від ${escapeHtml(ev.senderName)}
             </div>
-            <div id="active-meme-media" class="w-full max-h-[146px] flex items-center justify-center bg-black/75 overflow-hidden"></div>
+            <div id="active-meme-media"></div>
             ${ev.contextLabel ? `<div class="px-2 py-0.5 text-[9.5px] font-bold text-emerald-100/85 truncate text-center bg-black/95 border-t border-[#e2b857]/25">${escapeHtml(ev.contextLabel)}</div>` : ""}
           </div>
         `;
 
         const mediaBox = document.getElementById("active-meme-media");
         if (mediaBox) {
-          attachMediaWithFallback(mediaBox, urls, isVideo, "w-full max-h-[146px] object-cover block");
+          attachSmartMedia(mediaBox, urls, "", () => {
+            slot.innerHTML = "";
+          }, true);
         }
 
         clearTimeout(maybeRenderMemeEvent._clearT);
@@ -3179,14 +3376,18 @@
         bar.classList.add("flex");
         title.textContent = selectedPickerMeme.label;
         thumb.innerHTML = "";
-        const isVideo = selectedPickerMeme.file.toLowerCase().endsWith(".mp4");
         const urls = resolveCandidateUrls(selectedPickerMeme.file);
-        attachMediaWithFallback(thumb, urls, isVideo, "w-full h-full object-cover block");
+        attachSmartMedia(thumb, urls, "w-full h-full object-cover block", () => {
+          thumb.innerHTML = `<span class="text-xs font-extrabold text-[#f3dc96] px-1 text-center">Мем</span>`;
+        }, false);
       }
 
       function openMemePicker() {
         selectedPickerMeme = null;
         updateMemeConfirmBar();
+        // Clear any active video popup before opening drawer so iOS Safari cannot promote it to fullscreen
+        const slot = document.getElementById("meme-sticker-slot");
+        if (slot) slot.innerHTML = "";
         const modal = document.getElementById("meme-picker-modal");
         modal.classList.remove("hidden");
         renderMemePickerTabs();
@@ -3255,14 +3456,16 @@
 
           const thumbWrap = document.createElement("div");
           thumbWrap.className = "meme-thumb-wrap";
-          const isVideo = it.file.toLowerCase().endsWith(".mp4");
+          const isVideo = isVideoUrl(it.file);
           const urls = resolveCandidateUrls(it.file);
-          attachMediaWithFallback(thumbWrap, urls, isVideo, "");
+          attachSmartMedia(thumbWrap, urls, "w-full h-full object-cover block", () => {
+            cardBtn.remove();
+          }, false);
 
           if (isVideo) {
             const badge = document.createElement("span");
             badge.className = "absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-black text-[#f3dc96] border border-[#e2b857]/50";
-            badge.textContent = "▶ MP4";
+            badge.textContent = "▶ ВІДЕО";
             thumbWrap.appendChild(badge);
           } else if (it.file.toLowerCase().endsWith(".gif")) {
             const badge = document.createElement("span");
@@ -3417,7 +3620,7 @@
       }
 
       bindGameControls();
-      try { discoverRepoFiles(); } catch (_) {}
+      try { syncRepoMemes(); } catch (_) {}
       try { initMqttWithDynamicLoader(); } catch (_) {}
     })();
   </script>
