@@ -154,6 +154,16 @@
       filter: brightness(0.76);
     }
 
+    @keyframes lastCoverPulse {
+      0% { box-shadow: 0 0 0 2px #fde047, 0 0 22px rgba(250, 204, 21, 0.85); }
+      50% { box-shadow: 0 0 0 3px #fef08a, 0 0 30px rgba(250, 204, 21, 1); }
+      100% { box-shadow: 0 0 0 2px #fde047, 0 0 20px rgba(250, 204, 21, 0.8); }
+    }
+    .last-cover-highlight {
+      animation: lastCoverPulse 0.72s ease-in-out infinite;
+      border-radius: 11px;
+    }
+
     #battleground {
       border-radius: 22px;
       border: 1.5px dashed rgba(226, 184, 87, 0.22);
@@ -1969,6 +1979,7 @@
           deckEmptyMemeShown: false,
           turnDeadline: Number(cfgRules.turnTimer || 0) > 0 ? Date.now() + Number(cfgRules.turnTimer) * 1000 : 0,
           slowMemeTriggeredForDeadline: 0,
+          boutSettling: null,
           boutSeq: 1,
           rev: 1
         };
@@ -2009,6 +2020,7 @@
       }
 
       function canPlayerThrowIn(st, playerIdx) {
+        if (st.boutSettling) return false;
         if (playerIdx === st.defenderIdx) return false;
         const p = st.players[playerIdx];
         if (!p || p.finished) return false;
@@ -2041,6 +2053,7 @@
       }
 
       function canTransferRegular(st, playerIdx, card) {
+        if (st.boutSettling) return false;
         if (st.rules.mode !== "transfer") return false;
         if (playerIdx !== st.defenderIdx || st.defenderTaking) return false;
         if (st.table.length === 0 || st.table.some(p => p.defense !== null)) return false;
@@ -2050,6 +2063,7 @@
       }
 
       function getProiznyiCard(st, playerIdx) {
+        if (st.boutSettling) return null;
         if (st.rules.mode !== "transfer" || !st.rules.proizdnyi) return null;
         if (playerIdx !== st.defenderIdx || st.defenderTaking) return null;
         const p = st.players[playerIdx];
@@ -2141,6 +2155,7 @@
 
         st.table = [];
         st.defenderTaking = false;
+        st.boutSettling = null;
         st.passedPlayers = [];
         st.boutThrowInCount = 0;
         st.boutSeq = (st.boutSeq || 1) + 1;
@@ -2199,8 +2214,48 @@
         }
       }
 
+      let boutSettleTimer = null;
+
+      function beginBoutSettle(st) {
+        if (!st || st.boutSettling || st.table.length === 0) return;
+        const defender = st.players[st.defenderIdx];
+        if (st.defenderTaking) {
+          st.boutSettling = {
+            type: "TAKE",
+            takerId: defender ? defender.id : "",
+            lastCard: null,
+            label: `📥 ${defender ? defender.name : "Гравець"} забирає карти...`,
+            until: Date.now() + 1450
+          };
+        } else {
+          const lastPair = st.table[st.table.length - 1];
+          const coverCard = (lastPair && lastPair.defense) ? lastPair.defense : null;
+          const cardText = coverCard ? `${RANK_LABEL[coverCard.rank]}${SUIT_SYMBOL[coverCard.suit]}` : "";
+          st.boutSettling = {
+            type: "BEAT",
+            lastCard: coverCard,
+            label: cardText ? `✨ Бито! Остання карта: ${cardText}` : "✨ Бито!",
+            until: Date.now() + 1450
+          };
+        }
+        st.turnDeadline = 0;
+
+        if (!roomCode || isHost) {
+          clearTimeout(boutSettleTimer);
+          boutSettleTimer = setTimeout(() => {
+            if (!gameState || !gameState.boutSettling) return;
+            resolveEndBout(gameState);
+            animatedCardKeys.clear();
+            gameState.rev = (gameState.rev || 1) + 1;
+            if (roomCode && isHost) broadcastRoomSnapshot(false);
+            requestGameRender();
+            scheduleBotStep();
+          }, 1450);
+        }
+      }
+
       function applyMoveToState(st, action) {
-        if (!st || st.gameOver) return false;
+        if (!st || st.gameOver || st.boutSettling) return false;
         const p = st.players[action.playerIdx];
         if (!p || p.finished) return false;
 
@@ -2361,7 +2416,9 @@
           return false;
         }
 
-        if (shouldBoutEndAutomatically(st)) resolveEndBout(st);
+        if (shouldBoutEndAutomatically(st)) {
+          beginBoutSettle(st);
+        }
         st.rev = (st.rev || 1) + 1;
         return true;
       }
@@ -2373,7 +2430,7 @@
         clearInterval(timerInterval);
         timerInterval = setInterval(() => {
           const box = document.getElementById("turn-timer-box");
-          if (!gameState || gameState.gameOver || !gameState.turnDeadline || document.getElementById("game-view").classList.contains("hidden")) {
+          if (!gameState || gameState.gameOver || gameState.boutSettling || !gameState.turnDeadline || document.getElementById("game-view").classList.contains("hidden")) {
             if (box) box.classList.add("hidden");
             return;
           }
@@ -2413,7 +2470,7 @@
       }
 
       function handleTurnTimeout(st) {
-        if (!st || st.gameOver) return;
+        if (!st || st.gameOver || st.boutSettling) return;
         const defIdx = st.defenderIdx;
         const allBeaten = st.table.length > 0 && st.table.every(p => p.defense !== null);
 
@@ -2441,11 +2498,15 @@
 
       function scheduleBotStep() {
         clearTimeout(botTimer);
-        if (!gameState || gameState.gameOver) return;
+        if (!gameState || gameState.gameOver || gameState.boutSettling) return;
         if (roomCode && !isHost) return;
 
+        const isNaturalPassDelay = gameState.table.length > 0 &&
+          (gameState.defenderTaking || gameState.table.every(p => p.defense !== null));
+        const delayMs = isNaturalPassDelay ? 950 : 700;
+
         botTimer = setTimeout(() => {
-          if (!gameState || gameState.gameOver) return;
+          if (!gameState || gameState.gameOver || gameState.boutSettling) return;
           const st = gameState;
           const def = st.players[st.defenderIdx];
 
@@ -2794,7 +2855,7 @@
 
       /* ==================== 8. DISPATCH, GPU FLIP ANIMATIONS & TOUCH DRAG ==================== */
       function dispatchAction(action) {
-        if (!gameState) return;
+        if (!gameState || gameState.boutSettling) return;
         selectedCardId = null;
         updateTapConfirmPill();
 
@@ -2831,7 +2892,7 @@
       function getLegalCardsForMe(st) {
         const set = new Set();
         const myIdx = getMyPlayerIndex(st);
-        if (!st || st.gameOver || myIdx === -1) return set;
+        if (!st || st.gameOver || st.boutSettling || myIdx === -1) return set;
         const me = st.players[myIdx];
         if (!me || me.finished) return set;
 
@@ -2958,7 +3019,7 @@
         const pill = document.getElementById("tap-confirm-pill");
         if (!pill) return;
         const myIdx = getMyPlayerIndex(gameState);
-        if (!selectedCardId || !gameState || gameState.gameOver || myIdx === -1) {
+        if (!selectedCardId || !gameState || gameState.gameOver || gameState.boutSettling || myIdx === -1) {
           pill.classList.add("hidden");
           return;
         }
@@ -2979,7 +3040,7 @@
 
       function executePlayForCard(cardId, originCoords = null) {
         const myIdx = getMyPlayerIndex(gameState);
-        if (!gameState || gameState.gameOver || myIdx === -1) return false;
+        if (!gameState || gameState.gameOver || gameState.boutSettling || myIdx === -1) return false;
         const me = gameState.players[myIdx];
         const card = me.hand.find(c => c.id === cardId);
         if (!card) return false;
@@ -3125,9 +3186,14 @@
         const atkPlayer = gameState.players[gameState.attackerIdx];
         const defPlayer = gameState.players[gameState.defenderIdx];
         if (matchupEl && atkPlayer && defPlayer) {
-          const atkLabel = atkPlayer.index === myIdx ? `Ви (${atkPlayer.name})` : atkPlayer.name;
-          const defLabel = defPlayer.index === myIdx ? `Ви (${defPlayer.name})` : defPlayer.name;
-          const nextMatchup = `⚔️ ${atkLabel} → 🛡️ Б'ється ${defLabel}`;
+          let nextMatchup = "";
+          if (gameState.boutSettling && gameState.boutSettling.label) {
+            nextMatchup = gameState.boutSettling.label;
+          } else {
+            const atkLabel = atkPlayer.index === myIdx ? `Ви (${atkPlayer.name})` : atkPlayer.name;
+            const defLabel = defPlayer.index === myIdx ? `Ви (${defPlayer.name})` : defPlayer.name;
+            nextMatchup = `⚔️ ${atkLabel} → 🛡️ Б'ється ${defLabel}`;
+          }
           if (matchupEl.textContent !== nextMatchup) matchupEl.textContent = nextMatchup;
         }
 
@@ -3321,6 +3387,13 @@
                 runFlipCardAnimation(defEl, origin, defRot);
               }
             }
+            const isLastCover = Boolean(
+              gameState.boutSettling &&
+              gameState.boutSettling.type === "BEAT" &&
+              gameState.boutSettling.lastCard &&
+              gameState.boutSettling.lastCard.id === pair.defense.id
+            );
+            defEl.classList.toggle("last-cover-highlight", isLastCover);
           } else {
             const oldDef = slotEl.querySelector("[data-role='def']");
             if (oldDef) oldDef.remove();
@@ -3360,7 +3433,9 @@
         let showTake = false;
         let showPassLabel = null;
 
-        if (me.finished) {
+        if (gameState.boutSettling) {
+          statusText = gameState.boutSettling.label || "✨ Бито!";
+        } else if (me.finished) {
           statusText = "🏁 Ви вийшли з гри! Спостерігаємо за фіналом...";
         } else if (myIdx === gameState.defenderIdx) {
           if (gameState.table.length === 0) {
@@ -4051,6 +4126,7 @@
 
       function returnToLobby() {
         clearTimeout(botTimer);
+        clearTimeout(boutSettleTimer);
         clearInterval(timerInterval);
         cancelActiveDrag();
         selectedCardId = null;
