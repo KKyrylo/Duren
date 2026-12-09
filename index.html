@@ -12,8 +12,8 @@
       --felt-edge: #05130e;
       --gold: #d4af37;
       --gold-soft: #e6c975;
-      --gold-border: rgba(212, 175, 55, 0.28);
-      --glass-bg: rgba(9, 18, 14, 0.88);
+      --gold-border: rgba(212, 175, 55, 0.32);
+      --glass-bg: rgba(9, 18, 14, 0.9);
       --ivory: #fbfaf5;
       --crimson: #b91c1c;
     }
@@ -92,26 +92,30 @@
       border: 1px solid var(--gold-border);
     }
 
+    /* High-contrast Primary Gold Button */
     .gold-btn {
-      background: linear-gradient(135deg, #e5c665 0%, #c8a24b 55%, #a88234 100%);
-      color: #091410;
+      background: linear-gradient(135deg, #f0d478 0%, #d4af37 52%, #b0892e 100%);
+      color: #09130f !important;
       font-weight: 700;
-      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      font-size: 15px;
+      line-height: 1.2;
+      border: 1px solid rgba(255, 244, 196, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
     }
     .gold-btn:active:not(:disabled) {
       transform: scale(0.97);
-      filter: brightness(0.95);
+      filter: brightness(0.94);
     }
     .gold-btn:disabled {
-      opacity: 0.42;
-      filter: grayscale(0.4);
+      opacity: 0.45;
+      filter: grayscale(0.45);
       cursor: not-allowed;
     }
 
     .dark-btn {
-      background: rgba(15, 32, 25, 0.92);
-      border: 1px solid rgba(212, 175, 55, 0.42);
+      background: rgba(15, 32, 25, 0.94);
+      border: 1px solid rgba(212, 175, 55, 0.45);
       color: #f3efe4;
       font-weight: 600;
       transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
@@ -126,11 +130,13 @@
     }
 
     .crimson-btn {
-      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fef2f2;
-      font-weight: 600;
-      box-shadow: 0 4px 14px rgba(127, 29, 29, 0.35);
+      background: linear-gradient(135deg, #b91c1c 0%, #881313 100%);
+      border: 1px solid rgba(252, 165, 165, 0.42);
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+      box-shadow: 0 6px 16px rgba(127, 29, 29, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       transition: transform 0.14s ease, opacity 0.14s ease;
     }
     .crimson-btn:active:not(:disabled) {
@@ -138,20 +144,20 @@
     }
 
     .seg-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #cbd5e1;
       transition: all 0.15s ease;
     }
     .seg-btn.active {
-      background: rgba(212, 175, 55, 0.22);
+      background: rgba(212, 175, 55, 0.24);
       border-color: var(--gold);
       color: #f8e7b0;
       font-weight: 600;
     }
 
     .turn-glow {
-      box-shadow: 0 0 0 1.5px var(--gold), 0 0 16px rgba(212, 175, 55, 0.38);
+      box-shadow: 0 0 0 1.5px var(--gold), 0 0 16px rgba(212, 175, 55, 0.4);
     }
 
     .join-grid {
@@ -165,18 +171,21 @@
       width: 100%;
     }
 
-    /* Playing cards & touch hardening */
-    .playing-card {
+    /* Playing cards & strict iOS Safari touch hardening */
+    .playing-card, .card {
       position: relative;
       border-radius: 10px;
       background: var(--ivory);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.35);
       overflow: hidden;
       flex-shrink: 0;
-      -webkit-user-drag: none;
+      touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
-    .playing-card svg {
+    .playing-card svg, .card svg {
       display: block;
       width: 100%;
       height: 100%;
@@ -193,15 +202,18 @@
 
     @keyframes goldPulse {
       0%, 100% { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45); }
-      50% { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.95), 0 0 18px rgba(212, 175, 55, 0.5); }
+      50% { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.95), 0 0 18px rgba(212, 175, 55, 0.55); }
     }
     .target-highlight {
       animation: goldPulse 1.3s infinite ease-in-out;
       cursor: pointer;
     }
 
-    #player-hand {
+    .hand-area, #player-hand {
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       -webkit-user-drag: none;
     }
 
@@ -210,43 +222,48 @@
       transform-origin: bottom center;
       will-change: transform, left, bottom;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       -webkit-user-drag: none;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), left 0.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
     .hand-card.illegal {
-      opacity: 0.56;
+      opacity: 0.58;
       filter: brightness(0.84);
       cursor: default;
     }
     .hand-card.selected {
       z-index: 60 !important;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65), 0 0 0 2.5px var(--gold);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7), 0 0 0 2.5px var(--gold);
     }
-
-    .dragging-card {
-      position: fixed;
-      z-index: 48;
-      pointer-events: none;
+    .hand-card.is-dragging {
       transition: none !important;
-      will-change: transform;
-      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(212, 175, 55, 0.85);
+      z-index: 999 !important;
+      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.75), 0 0 0 2.5px rgba(212, 175, 55, 0.92);
+      cursor: grabbing;
     }
 
     #battleground {
-      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
       border: 1.5px dashed transparent;
       border-radius: 22px;
     }
     #battleground.drop-zone-ready {
-      border-color: rgba(212, 175, 55, 0.25);
+      border-color: rgba(212, 175, 55, 0.28);
     }
     #battleground.drop-zone-active {
-      background: rgba(212, 175, 55, 0.11);
-      border-color: rgba(212, 175, 55, 0.75);
-      box-shadow: inset 0 0 30px rgba(212, 175, 55, 0.16);
+      background: rgba(212, 175, 55, 0.14);
+      border-color: rgba(212, 175, 55, 0.85);
+      box-shadow: inset 0 0 32px rgba(212, 175, 55, 0.2);
+    }
+    #battleground.drop-zone-invalid {
+      background: rgba(185, 28, 28, 0.14);
+      border-color: rgba(248, 113, 113, 0.75);
+      box-shadow: inset 0 0 28px rgba(185, 28, 28, 0.2);
     }
     .drop-target-hover {
-      box-shadow: 0 0 0 3px #f3d27a, 0 0 24px rgba(212, 175, 55, 0.78) !important;
+      box-shadow: 0 0 0 3px #f3d27a, 0 0 24px rgba(212, 175, 55, 0.82) !important;
       transform: scale(1.08) !important;
       z-index: 30 !important;
     }
@@ -322,23 +339,23 @@
         <div id="deck-area" class="flex items-center gap-2">
           <!-- Deck & Trump -->
         </div>
-        <div class="glass-panel px-2.5 py-1 rounded-lg text-[11px] text-emerald-100/75 flex items-center gap-1.5">
+        <div class="glass-panel px-2.5 py-1 rounded-lg text-[11px] text-emerald-100/80 flex items-center gap-1.5">
           <span>Відбій:</span>
           <strong id="discard-count" class="text-[#e8d59e]">0</strong>
         </div>
       </div>
 
-      <div id="battleground" class="relative flex-1 flex items-center justify-center min-h-[168px] max-h-[260px] px-2 py-2">
-        <div id="drop-hint-badge" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 glass-panel px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#f5df9c] tracking-wide pointer-events-none shadow-lg">
+      <div id="battleground" class="relative flex-1 flex items-center justify-center min-h-[164px] max-h-[256px] px-2 py-2">
+        <div id="drop-hint-badge" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 glass-panel px-4 py-1.5 rounded-full text-xs font-bold text-[#f5df9c] tracking-wide pointer-events-none shadow-lg whitespace-nowrap">
           Атакувати
         </div>
-        <div id="transfer-drop-zone" class="hidden absolute bottom-2 right-2 z-30 glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-[#f5df9c] border border-[#d4af37]/60 shadow-lg transition-transform pointer-events-none">
+        <div id="transfer-drop-zone" class="hidden absolute bottom-2 right-2 z-30 glass-panel px-3.5 py-2 rounded-xl text-xs font-bold text-[#f5df9c] border border-[#d4af37]/70 shadow-lg transition-transform pointer-events-none">
           Перевести →
         </div>
         <div id="table-pairs" class="grid grid-cols-3 gap-x-3 gap-y-2.5 items-center justify-items-center w-full max-w-[360px]">
           <!-- Attack/Defense pairs -->
         </div>
-        <div id="table-empty-hint" class="hidden text-center text-emerald-200/30 text-xs tracking-widest uppercase serif pointer-events-none">
+        <div id="table-empty-hint" class="hidden text-center text-emerald-200/35 text-xs tracking-widest uppercase serif pointer-events-none">
           Стіл вільний
         </div>
       </div>
@@ -351,33 +368,37 @@
         <button id="btn-choice-beat" type="button" class="dark-btn px-4 py-2.5 rounded-xl text-xs tracking-wide min-h-[42px]">
           Побити
         </button>
-        <button id="btn-choice-cancel" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white">
+        <button id="btn-choice-cancel" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-300 hover:text-white">
           ✕
         </button>
       </div>
     </main>
 
-    <!-- STATUS & ACTION BAR -->
+    <!-- STATUS, TAP-TO-PLAY PILL & ACTION BAR -->
     <section class="relative z-20 px-3.5 pb-1">
       <div class="flex flex-col items-center gap-1.5">
+        <!-- Interactive Selected Card Action Pill -->
+        <button id="selected-action-pill" type="button"
+          class="hidden gold-btn px-4 py-2 rounded-full text-xs tracking-wide shadow-xl max-w-full truncate">
+          Кинути карту
+        </button>
+
         <div id="status-bar" class="glass-panel px-3.5 py-1.5 rounded-full text-xs text-center text-[#f3ecd8] font-medium max-w-full truncate">
           Оберіть режим гри
         </div>
-        <div id="action-buttons" class="flex items-center justify-center gap-2.5 w-full max-w-[380px] min-h-[46px]">
-          <!-- Contextual buttons -->
+
+        <div id="action-buttons" class="flex items-center justify-center gap-2.5 w-full max-w-[380px] min-h-[48px]">
+          <!-- Contextual primary buttons -->
         </div>
       </div>
     </section>
 
     <!-- PLAYER HAND (BOTTOM FAN) -->
-    <footer id="hand-footer" class="relative z-20 w-full h-[138px] sm:h-[152px] flex items-end justify-center pb-2 px-2 overflow-visible">
-      <div id="player-hand" class="relative w-full max-w-[430px] h-[124px] flex items-end justify-center">
+    <footer id="hand-footer" class="hand-area relative z-20 w-full h-[138px] sm:h-[152px] flex items-end justify-center pb-2 px-2 overflow-visible">
+      <div id="player-hand" class="hand-area relative w-full max-w-[430px] h-[124px] flex items-end justify-center">
         <!-- Human cards -->
       </div>
     </footer>
-
-    <!-- DRAG LAYER -->
-    <div id="drag-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
 
     <!-- TOAST -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] glass-panel px-4 py-2 rounded-full text-xs text-[#f6e5b3] font-medium shadow-xl pointer-events-none whitespace-nowrap">
@@ -429,7 +450,7 @@
                 class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-[#d4af37]/35 text-sm text-white placeholder-emerald-100/35 focus:outline-none focus:border-[#d4af37]" />
             </div>
 
-            <button id="btn-create-room" type="button" class="gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
+            <button id="btn-create-room" type="button" class="gold-btn w-full py-3.5 rounded-2xl tracking-wide">
               Створити кімнату
             </button>
 
@@ -515,7 +536,7 @@
               <button id="btn-leave-room" type="button" class="dark-btn px-4 py-3 rounded-2xl text-xs">
                 Вийти
               </button>
-              <button id="btn-start-online" type="button" disabled class="gold-btn flex-1 py-3 rounded-2xl text-sm tracking-wide">
+              <button id="btn-start-online" type="button" disabled class="gold-btn flex-1 py-3 rounded-2xl tracking-wide">
                 Почати гру
               </button>
             </div>
@@ -573,7 +594,7 @@
             </p>
           </div>
 
-          <button id="btn-start-solo" type="button" class="gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
+          <button id="btn-start-solo" type="button" class="gold-btn w-full py-3.5 rounded-2xl tracking-wide">
             Почати партію з ботами
           </button>
         </div>
@@ -588,13 +609,13 @@
           <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-xl bg-white/10 text-gray-200 flex items-center justify-center">✕</button>
         </div>
         <ul class="space-y-2.5 text-xs text-emerald-50/85 leading-relaxed">
-          <li><strong class="text-[#e8cf86]">Перетягування пальцем:</strong> потягніть карту вгору на стіл або на карту суперника, щоб побити її. Якщо відпустити карту повз стіл — вона повернеться в руку.</li>
-          <li><strong class="text-[#e8cf86]">Хід двома тапами:</strong> перший тап піднімає карту в руці, другий тап по цій же карті (або по підсвіченій карті на столі) робить хід.</li>
+          <li><strong class="text-[#e8cf86]">Перетягування пальцем:</strong> потягніть карту вгору на стіл або на карту суперника, щоб побити її. Якщо відпустити карту повз стіл — вона плавно повернеться в руку.</li>
+          <li><strong class="text-[#e8cf86]">Хід тапом:</strong> перший тап піднімає карту в руці, другий тап по цій же карті, по золотій підказці або по столу миттєво робить хід.</li>
           <li><strong class="text-[#e8cf86]">Козирі:</strong> автоматично згруповані праворуч у руці та позначені золотою крапкою.</li>
           <li><strong class="text-[#e8cf86]">Переводний:</strong> поки жодна карта не бита, можна перевести хід картою того ж номіналу (якщо у наступного гравця достатньо карт).</li>
           <li><strong class="text-[#e8cf86]">Проїзний:</strong> 1 раз за гру можна показати козир того ж номіналу кнопкою «Проїзний» — хід перейде далі без викладання карти.</li>
         </ul>
-        <button id="btn-rules-ok" type="button" class="gold-btn w-full py-3 rounded-xl text-xs mt-4">Зрозуміло</button>
+        <button id="btn-rules-ok" type="button" class="gold-btn w-full py-3 rounded-xl mt-4">Зрозуміло</button>
       </div>
     </div>
 
@@ -607,7 +628,7 @@
         <div id="gameover-standings" class="space-y-1.5 mb-5 text-left"></div>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="btn-gameover-menu" type="button" class="dark-btn py-3 rounded-xl text-xs">Меню</button>
-          <button id="btn-gameover-rematch" type="button" class="gold-btn py-3 rounded-xl text-xs">Ще партію</button>
+          <button id="btn-gameover-rematch" type="button" class="gold-btn py-3 rounded-xl">Реванш</button>
         </div>
       </div>
     </div>
@@ -649,7 +670,7 @@
     /* =========================================================================
      * 2. WSS MQTT NETWORK LAYER WITH 3-BROKER FAILOVER & SYNC
      * ========================================================================= */
-    const TOPIC_PREFIX = 'durak-office-v3/';
+    const TOPIC_PREFIX = 'durak-office-v4/';
     const WSS_BROKERS = [
       { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' },
@@ -1060,7 +1081,7 @@
     }
 
     /* =========================================================================
-     * 5. APP STATE, RENDER LOCK & DEDUPLICATION
+     * 5. APP STATE, ZERO-RERENDER GESTURE STATE & DEDUPLICATION
      * ========================================================================= */
     const BOT_NAMES = ['Олег', 'Іра', 'Макс', 'Оля', 'Діма'];
 
@@ -1084,25 +1105,15 @@
     let stateVersion = 0;
     const processedActionIds = new Set();
 
-    // Two-way interaction & Render Lock state
+    // Two-tap selection & Network Render Lock
     let selectedCardIndex = null;
     let selectedCardId = null;
     let pendingChoiceCard = null;
-    let pendingRemoteState = null;
+    let pendingNetworkState = null;
 
-    const dragState = {
-      active: false,
-      isDragging: false,
-      pointerId: null,
-      card: null,
-      cardIndex: -1,
-      startX: 0,
-      startY: 0,
-      lastX: 0,
-      tilt: 0,
-      originRect: null,
-      clone: null
-    };
+    // Single global dragState for 60fps rAF window-level tracking
+    let dragState = null;
+    let dragRafId = null;
 
     let activeTimers = [];
 
@@ -1508,7 +1519,7 @@
     }
 
     /* =========================================================================
-     * 7. MQTT ROOM PROTOCOL, HOST HEARTBEAT & RENDER LOCK
+     * 7. MQTT ROOM PROTOCOL, HOST HEARTBEAT & NETWORK RENDER LOCK
      * ========================================================================= */
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1590,7 +1601,6 @@
         if (gameState.lastActionText && gameState.lastActionText !== prevAction) {
           Sound.playFlick();
         }
-        // Clear selection if selected card was played or is no longer in hand
         const myIdx = getMyPlayerIndex(gameState);
         if (myIdx !== -1 && selectedCardId) {
           const stillHas = gameState.players[myIdx].hand.some(c => c.id === selectedCardId);
@@ -1603,10 +1613,10 @@
       }
     }
 
-    function flushPendingRemoteState() {
-      if (pendingRemoteState && !dragState.active) {
-        const msg = pendingRemoteState;
-        pendingRemoteState = null;
+    function flushPendingNetworkState() {
+      if (pendingNetworkState && !dragState) {
+        const msg = pendingNetworkState;
+        pendingNetworkState = null;
         applyRemoteStateSnapshot(msg);
       }
     }
@@ -1658,10 +1668,10 @@
               playSoundForAction(action);
               broadcastRoomState(true);
               handlePostStateUpdate();
-              if (!dragState.active) {
+              if (!dragState) {
                 renderAll();
               } else {
-                // Keep table/opponents updated without touching hand DOM during active drag
+                // Never touch hand DOM while dragState is active
                 renderOpponents();
                 renderDeck();
                 renderTable();
@@ -1678,15 +1688,15 @@
       if (!isRoomHost && topic === stateTopic(roomCode) && msg.type === 'state_sync') {
         const incomingVer = typeof msg.version === 'number' ? msg.version : 0;
         if (incomingVer > 0 && incomingVer < stateVersion) {
-          return; // Ignore stale out-of-order snapshot
+          return;
         }
         if (incomingVer > stateVersion) {
           stateVersion = incomingVer;
         }
 
-        // RENDER LOCK: If player is mid-drag, queue snapshot until pointerup/pointercancel
-        if (dragState.active) {
-          pendingRemoteState = msg;
+        // ZERO DOM RE-RENDER DURING DRAG: queue incoming network state until finalizeGesture()
+        if (dragState) {
+          pendingNetworkState = msg;
           return;
         }
 
@@ -1822,9 +1832,9 @@
       stopHostHeartbeat();
       Net.unsubscribeAll();
       clearAllTimers();
-      cancelActiveDrag();
+      resetDragState();
       clearCardSelection();
-      pendingRemoteState = null;
+      pendingNetworkState = null;
       roomCode = null;
       isRoomHost = false;
       roomLobbyState = null;
@@ -1860,7 +1870,7 @@
         showToast('Потрібно мінімум 2 гравці');
         return;
       }
-      cancelActiveDrag();
+      resetDragState();
       clearCardSelection();
       roomLobbyState.status = 'playing';
       gameState = createInitialGameState(roomLobbyState.lobbyPlayers, roomLobbyState.rules);
@@ -2086,7 +2096,7 @@
       modeType = 'solo';
       myPlayerId = 'local-human';
       clearCardSelection();
-      cancelActiveDrag();
+      resetDragState();
       hideChoicePopover();
 
       const specs = [{ id: 'local-human', name: 'Ви', isBot: false }];
@@ -2106,9 +2116,9 @@
     }
 
     /* =========================================================================
-     * 10. ROCK-SOLID TWO-WAY TOUCH DRAG & TAP-TO-SELECT ENGINE
+     * 10. 60FPS WINDOW-LEVEL TOUCH DRAG & TWO-TAP SELECTION ENGINE
      * ========================================================================= */
-    const DRAG_THRESHOLD_PX = 12;
+    const DRAG_THRESHOLD_PX = 8;
 
     function vibrateLight() {
       if (navigator.vibrate) {
@@ -2120,56 +2130,20 @@
       selectedCardIndex = null;
       selectedCardId = null;
       hideChoicePopover();
-    }
-
-    function resetDragState() {
-      if (dragState.clone) {
-        dragState.clone.remove();
-      }
-      dragState.active = false;
-      dragState.isDragging = false;
-      dragState.pointerId = null;
-      dragState.card = null;
-      dragState.cardIndex = -1;
-      dragState.originRect = null;
-      dragState.clone = null;
-      clearDropHighlights();
-    }
-
-    function cancelActiveDrag() {
-      if (!dragState.active && !dragState.clone) return;
-      const wasDragging = dragState.isDragging;
-      const clone = dragState.clone;
-      dragState.active = false;
-      dragState.isDragging = false;
-      dragState.pointerId = null;
-      dragState.card = null;
-      dragState.cardIndex = -1;
-      dragState.clone = null;
-      clearDropHighlights();
-
-      if (clone && wasDragging) {
-        clone.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
-        clone.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
-        clone.style.opacity = '0.9';
-        setTimeout(() => {
-          clone.remove();
-          if (gameState) renderPlayerHand();
-          flushPendingRemoteState();
-        }, 200);
-      } else {
-        if (clone) clone.remove();
-        if (gameState) renderPlayerHand();
-        flushPendingRemoteState();
-      }
+      const pill = document.getElementById('selected-action-pill');
+      if (pill) pill.classList.add('hidden');
     }
 
     function clearDropHighlights() {
       const bg = document.getElementById('battleground');
       const badge = document.getElementById('drop-hint-badge');
       const tZone = document.getElementById('transfer-drop-zone');
-      if (bg) bg.classList.remove('drop-zone-active', 'drop-zone-ready');
-      if (badge) badge.classList.add('hidden');
+      if (bg) bg.classList.remove('drop-zone-active', 'drop-zone-ready', 'drop-zone-invalid');
+      if (badge) {
+        badge.classList.add('hidden');
+        badge.style.color = '#f5df9c';
+        badge.style.borderColor = '';
+      }
       if (tZone) {
         tZone.classList.add('hidden');
         tZone.classList.remove('scale-110');
@@ -2177,29 +2151,65 @@
       document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
     }
 
-    function getDragDropInfo(card, clientX, clientY) {
-      const myIdx = getMyPlayerIndex(gameState);
-      if (myIdx === -1) return { valid: false, action: null, hint: null, targetEl: null };
+    function finalizeGesture() {
+      if (dragRafId !== null) {
+        cancelAnimationFrame(dragRafId);
+        dragRafId = null;
+      }
+      dragState = null;
+      clearDropHighlights();
+      if (gameState) {
+        renderAll();
+      }
+      flushPendingNetworkState();
+    }
 
+    function resetDragState() {
+      if (!dragState) {
+        clearDropHighlights();
+        return;
+      }
+      const { cardEl, baseTransform, baseZIndex } = dragState;
+      if (dragRafId !== null) {
+        cancelAnimationFrame(dragRafId);
+        dragRafId = null;
+      }
+      dragState = null;
+      clearDropHighlights();
+
+      if (cardEl && cardEl.isConnected) {
+        cardEl.classList.remove('is-dragging');
+        cardEl.style.transition = '';
+        cardEl.style.transform = baseTransform || '';
+        cardEl.style.zIndex = baseZIndex || '';
+      }
+      if (gameState) {
+        renderPlayerHand();
+      }
+      flushPendingNetworkState();
+    }
+
+    function evaluateTableDrop(card, isLegal, clientX, clientY, dy) {
       const bg = document.getElementById('battleground');
-      const handFooter = document.getElementById('hand-footer');
-      const bgRect = bg.getBoundingClientRect();
-      const handRect = handFooter.getBoundingClientRect();
+      const tableRect = bg.getBoundingClientRect();
+      const overTable = clientY < tableRect.bottom + 24 || dy < -75;
 
-      // Strict table drop zone check: pointer must be above hand area and inside central table area
-      const tableBottomBoundary = Math.min(bgRect.bottom + 24, handRect.top - 10);
-      const insideTable =
-        clientY < tableBottomBoundary &&
-        clientY >= bgRect.top - 28 &&
-        clientX >= bgRect.left - 16 &&
-        clientX <= bgRect.right + 16;
+      if (!overTable) {
+        return { overTable: false, valid: false, action: null, hint: null, targetEl: null };
+      }
 
-      if (!insideTable) {
-        return { valid: false, action: null, hint: null, targetEl: null };
+      if (!isLegal) {
+        return { overTable: true, valid: false, action: null, hint: 'Не підходить', targetEl: bg };
+      }
+
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) {
+        return { overTable: true, valid: false, action: null, hint: 'Не підходить', targetEl: bg };
       }
 
       if (gameState.defenderIdx !== myIdx) {
         return {
+          overTable: true,
           valid: true,
           action: 'play_attack',
           hint: gameState.table.length === 0 ? 'Атакувати' : 'Підкинути',
@@ -2214,9 +2224,9 @@
       if (canTrans) {
         const tZone = document.getElementById('transfer-drop-zone');
         const tRect = tZone.getBoundingClientRect();
-        if (tRect.width > 0 && clientX >= tRect.left - 14 && clientX <= tRect.right + 14 &&
-            clientY >= tRect.top - 14 && clientY <= tRect.bottom + 14) {
-          return { valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: tZone };
+        if (tRect.width > 0 && clientX >= tRect.left - 16 && clientX <= tRect.right + 16 &&
+            clientY >= tRect.top - 16 && clientY <= tRect.bottom + 16) {
+          return { overTable: true, valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: tZone };
         }
       }
 
@@ -2224,175 +2234,186 @@
         const cardEl = document.querySelector(`[data-pair-idx="${u.idx}"]`);
         if (!cardEl) continue;
         const r = cardEl.getBoundingClientRect();
-        if (clientX >= r.left - 14 && clientX <= r.right + 14 &&
-            clientY >= r.top - 14 && clientY <= r.bottom + 14) {
+        if (clientX >= r.left - 16 && clientX <= r.right + 16 &&
+            clientY >= r.top - 16 && clientY <= r.bottom + 16) {
           const cardLabel = `${RANK_LABEL[u.pair.attack.rank]}${SUIT_SYMBOL[u.pair.attack.suit]}`;
-          return { valid: true, action: 'play_defend', pairIdx: u.idx, hint: `Побити ${cardLabel}`, targetEl: cardEl };
+          return { overTable: true, valid: true, action: 'play_defend', pairIdx: u.idx, hint: `Побити ${cardLabel}`, targetEl: cardEl };
         }
       }
 
       if (canTrans && beatable.length === 0) {
-        return { valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: bg };
+        return { overTable: true, valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: bg };
       }
       if (beatable.length > 0 && !canTrans) {
-        const cardEl = document.querySelector(`[data-pair-idx="${beatable[0].idx}"]`);
         const cardLabel = `${RANK_LABEL[beatable[0].pair.attack.rank]}${SUIT_SYMBOL[beatable[0].pair.attack.suit]}`;
-        return { valid: true, action: 'play_defend', pairIdx: beatable[0].idx, hint: `Побити ${cardLabel}`, targetEl: cardEl || bg };
+        return { overTable: true, valid: true, action: 'play_defend', pairIdx: beatable[0].idx, hint: `Побити ${cardLabel}`, targetEl: bg };
       }
       if (canTrans && beatable.length > 0) {
-        return { valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: bg };
+        return { overTable: true, valid: true, action: 'play_transfer', hint: 'Перевести →', targetEl: bg };
       }
 
-      return { valid: false, action: null, hint: null, targetEl: null };
+      return { overTable: true, valid: false, action: null, hint: 'Не підходить', targetEl: bg };
+    }
+
+    function scheduleDragRender() {
+      if (dragRafId !== null) return;
+      dragRafId = requestAnimationFrame(() => {
+        dragRafId = null;
+        if (!dragState || !dragState.hasMoved || !dragState.cardEl) return;
+
+        const { cardEl, dx, dy, tiltDeg, card, isLegal, lastClientX, lastClientY } = dragState;
+        cardEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${tiltDeg.toFixed(1)}deg) scale(1.08)`;
+
+        const bg = document.getElementById('battleground');
+        const badge = document.getElementById('drop-hint-badge');
+        const tZone = document.getElementById('transfer-drop-zone');
+        document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
+        tZone.classList.remove('scale-110');
+
+        const info = evaluateTableDrop(card, isLegal, lastClientX, lastClientY, dy);
+        if (info.overTable) {
+          if (info.valid) {
+            bg.classList.remove('drop-zone-invalid');
+            bg.classList.add('drop-zone-active');
+            badge.textContent = info.hint;
+            badge.style.color = '#f5df9c';
+            badge.style.borderColor = 'rgba(212, 175, 55, 0.55)';
+            badge.classList.remove('hidden');
+
+            if (info.action === 'play_defend' && info.targetEl && info.targetEl.dataset.pairIdx !== undefined) {
+              info.targetEl.classList.add('drop-target-hover');
+            } else if (info.action === 'play_transfer' && !tZone.classList.contains('hidden')) {
+              tZone.classList.add('scale-110');
+            }
+          } else {
+            bg.classList.remove('drop-zone-active');
+            bg.classList.add('drop-zone-invalid');
+            badge.textContent = info.hint || 'Не підходить';
+            badge.style.color = '#fca5a5';
+            badge.style.borderColor = 'rgba(248, 113, 113, 0.55)';
+            badge.classList.remove('hidden');
+          }
+        } else {
+          bg.classList.remove('drop-zone-active', 'drop-zone-invalid');
+          badge.classList.add('hidden');
+        }
+      });
     }
 
     function onCardPointerDown(e, card, cardIndex, isLegal, el) {
       if (!gameState || gameState.gameOver) return;
       if (e.button !== undefined && e.button !== 0) return;
-      if (dragState.active) return;
+      if (dragState) return;
 
       e.stopPropagation();
 
-      if (!isLegal) {
-        // Illegal card tap: clear any existing selection cleanly without throwing anything
-        if (selectedCardId !== null) {
-          clearCardSelection();
-          renderPlayerHand();
-          renderTable();
-          renderStatusAndActions();
-        }
-        return;
-      }
-
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch (err) {}
-
-      const rect = el.getBoundingClientRect();
-      dragState.active = true;
-      dragState.isDragging = false;
-      dragState.pointerId = e.pointerId;
-      dragState.card = card;
-      dragState.cardIndex = cardIndex;
-      dragState.startX = e.clientX;
-      dragState.startY = e.clientY;
-      dragState.lastX = e.clientX;
-      dragState.tilt = 0;
-      dragState.originRect = rect;
-      dragState.clone = null;
+      dragState = {
+        pointerId: e.pointerId,
+        cardIndex,
+        card,
+        isLegal,
+        cardEl: el,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
+        dx: 0,
+        dy: 0,
+        tiltDeg: 0,
+        hasMoved: false,
+        baseTransform: el.style.transform,
+        baseZIndex: el.style.zIndex
+      };
     }
 
-    function onCardPointerMove(e) {
-      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    function onWindowPointerMove(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
 
       const dx = e.clientX - dragState.startX;
       const dy = e.clientY - dragState.startY;
-      const moveDist = Math.hypot(dx, dy);
+      const dist = Math.hypot(dx, dy);
 
-      if (!dragState.isDragging) {
-        if (moveDist <= DRAG_THRESHOLD_PX) return;
+      if (!dragState.hasMoved) {
+        if (dist <= DRAG_THRESHOLD_PX) return;
 
-        // Crossed 12px threshold: transition into smooth drag-to-table mode
-        dragState.isDragging = true;
+        // Crossed 8px threshold: activate 60fps drag on cardEl with ZERO hand re-render
+        dragState.hasMoved = true;
         clearCardSelection();
         Sound.playFlick();
 
-        const clone = document.createElement('div');
-        clone.className = 'playing-card dragging-card';
-        clone.style.width = `${dragState.originRect.width}px`;
-        clone.style.height = `${dragState.originRect.height}px`;
-        clone.style.left = `${dragState.originRect.left}px`;
-        clone.style.top = `${dragState.originRect.top}px`;
-        clone.innerHTML = createCardSVG(dragState.card, dragState.card.suit === gameState.trumpSuit);
-        document.getElementById('drag-layer').appendChild(clone);
-        dragState.clone = clone;
-
-        // Collapse gap in hand fan while dragging
-        renderPlayerHand(dragState.card.id);
+        dragState.cardEl.classList.remove('selected');
+        dragState.cardEl.classList.add('is-dragging');
+        dragState.cardEl.style.zIndex = '999';
 
         const myIdx = getMyPlayerIndex(gameState);
         document.getElementById('battleground').classList.add('drop-zone-ready');
-
-        if (gameState.defenderIdx === myIdx && canTransferRegular(gameState, myIdx, dragState.card)) {
+        if (dragState.isLegal && myIdx !== -1 && gameState.defenderIdx === myIdx && canTransferRegular(gameState, myIdx, dragState.card)) {
           document.getElementById('transfer-drop-zone').classList.remove('hidden');
         }
       }
 
-      const vx = e.clientX - dragState.lastX;
-      dragState.lastX = e.clientX;
-      const targetTilt = Math.max(-16, Math.min(16, vx * 1.1));
-      dragState.tilt = dragState.tilt * 0.7 + targetTilt * 0.3;
+      const vx = e.clientX - dragState.lastClientX;
+      dragState.lastClientX = e.clientX;
+      dragState.lastClientY = e.clientY;
+      dragState.dx = dx;
+      dragState.dy = dy;
 
-      dragState.clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.08) rotate(${dragState.tilt.toFixed(1)}deg)`;
+      const targetTilt = Math.max(-15, Math.min(15, vx * 1.15));
+      dragState.tiltDeg = dragState.tiltDeg * 0.7 + targetTilt * 0.3;
 
-      // Highlight drop zone ONLY when pointer is inside the valid central table area
-      const bg = document.getElementById('battleground');
-      const badge = document.getElementById('drop-hint-badge');
-      const tZone = document.getElementById('transfer-drop-zone');
-      document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
-      tZone.classList.remove('scale-110');
-
-      const info = getDragDropInfo(dragState.card, e.clientX, e.clientY);
-      if (info.valid && info.hint) {
-        bg.classList.add('drop-zone-active');
-        badge.textContent = info.hint;
-        badge.classList.remove('hidden');
-        if (info.action === 'play_defend' && info.targetEl && info.targetEl.dataset.pairIdx !== undefined) {
-          info.targetEl.classList.add('drop-target-hover');
-        } else if (info.action === 'play_transfer' && !tZone.classList.contains('hidden')) {
-          tZone.classList.add('scale-110');
-        }
-      } else {
-        bg.classList.remove('drop-zone-active');
-        badge.classList.add('hidden');
-      }
+      scheduleDragRender();
     }
 
-    function onCardPointerUp(e) {
-      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    function onWindowPointerUp(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
 
-      const wasDragging = dragState.isDragging;
-      const card = dragState.card;
-      const cardIndex = dragState.cardIndex;
-      const originRect = dragState.originRect;
-      const clone = dragState.clone;
+      if (dragRafId !== null) {
+        cancelAnimationFrame(dragRafId);
+        dragRafId = null;
+      }
 
-      // Unlock drag state immediately
-      dragState.active = false;
-      dragState.isDragging = false;
-      dragState.pointerId = null;
-      dragState.card = null;
-      dragState.cardIndex = -1;
-      dragState.originRect = null;
-      dragState.clone = null;
+      // Snapshot gesture fields & clear dragState FIRST
+      const gesture = dragState;
+      dragState = null;
+      clearDropHighlights();
 
-      // CASE A: Short Tap (moveDist <= 12px) -> Tap-to-Select / Second-Tap-to-Play
-      if (!wasDragging) {
-        if (clone) clone.remove();
-        clearDropHighlights();
-        flushPendingRemoteState();
+      // CASE 1: Tap (hasMoved === false)
+      if (!gesture.hasMoved) {
+        if (gesture.cardEl) {
+          gesture.cardEl.classList.remove('is-dragging');
+        }
+        flushPendingNetworkState();
 
-        if (!gameState || gameState.gameOver || !card) return;
+        if (!gameState || gameState.gameOver || !gesture.card) return;
         const myIdx = getMyPlayerIndex(gameState);
         if (myIdx === -1) return;
 
-        // Verify card is still in player's hand & legal after any flushed state
-        const stillInHand = gameState.players[myIdx].hand.some(c => c.id === card.id);
-        const stillLegal = getLegalCardsForMe(gameState).has(card.id);
+        if (!gesture.isLegal) {
+          if (selectedCardId !== null) {
+            clearCardSelection();
+            renderAll();
+          } else {
+            showToast('Цією картою зараз не можна ходити');
+          }
+          return;
+        }
+
+        const stillInHand = gameState.players[myIdx].hand.some(c => c.id === gesture.card.id);
+        const stillLegal = getLegalCardsForMe(gameState).has(gesture.card.id);
         if (!stillInHand || !stillLegal) {
           clearCardSelection();
           renderAll();
           return;
         }
 
-        if (selectedCardId === card.id) {
-          // Second tap on ALREADY raised card -> play it cleanly
-          handleHumanCardTapPlay(card);
+        if (selectedCardId === gesture.card.id) {
+          // Second tap on raised card -> play immediately
+          handleHumanCardTapPlay(gesture.card);
         } else {
-          // First tap -> raise & highlight card without playing it
+          // First tap -> raise card & show clickable action pill above hand
           hideChoicePopover();
-          selectedCardIndex = cardIndex;
-          selectedCardId = card.id;
+          selectedCardIndex = gesture.cardIndex;
+          selectedCardId = gesture.card.id;
           Sound.playFlick();
           renderPlayerHand();
           renderTable();
@@ -2401,58 +2422,61 @@
         return;
       }
 
-      // CASE B: Active Drag Release -> Play ONLY if released inside valid table drop zone
-      const info = (gameState && !gameState.gameOver && card)
-        ? getDragDropInfo(card, e.clientX, e.clientY)
+      // CASE 2: Drag Release (hasMoved === true)
+      const info = (gameState && !gameState.gameOver && gesture.card)
+        ? evaluateTableDrop(gesture.card, gesture.isLegal, e.clientX, e.clientY, gesture.dy)
         : { valid: false };
-      clearDropHighlights();
 
       if (info.valid) {
         vibrateLight();
         const myIdx = getMyPlayerIndex(gameState);
-        const targetRect = (info.targetEl || document.getElementById('battleground')).getBoundingClientRect();
-        const tx = (targetRect.left + targetRect.width / 2 - originRect.width / 2) - originRect.left;
-        const ty = (targetRect.top + targetRect.height / 2 - originRect.height / 2) - originRect.top;
-
-        if (clone) {
-          clone.style.transition = 'transform 0.17s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.17s ease';
-          clone.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(0.92) rotate(0deg)`;
-          clone.style.opacity = '0.88';
+        if (gesture.cardEl) {
+          gesture.cardEl.classList.remove('is-dragging');
+          gesture.cardEl.style.transition = '';
+          gesture.cardEl.style.transform = gesture.baseTransform || '';
+          gesture.cardEl.style.zIndex = gesture.baseZIndex || '';
         }
+        flushPendingNetworkState();
+        if (!gameState || gameState.gameOver) return;
 
-        setTimeout(() => {
-          if (clone) clone.remove();
-          flushPendingRemoteState();
-          if (!gameState || gameState.gameOver) return;
-          if (info.action === 'play_attack') {
-            dispatchAction({ type: 'play_attack', playerIdx: myIdx, cardId: card.id });
-          } else if (info.action === 'play_defend') {
-            dispatchAction({ type: 'play_defend', playerIdx: myIdx, cardId: card.id, pairIdx: info.pairIdx });
-          } else if (info.action === 'play_transfer') {
-            dispatchAction({ type: 'play_transfer', playerIdx: myIdx, cardId: card.id });
-          }
-        }, 170);
+        if (info.action === 'play_attack') {
+          dispatchAction({ type: 'play_attack', playerIdx: myIdx, cardId: gesture.card.id });
+        } else if (info.action === 'play_defend') {
+          dispatchAction({ type: 'play_defend', playerIdx: myIdx, cardId: gesture.card.id, pairIdx: info.pairIdx });
+        } else if (info.action === 'play_transfer') {
+          dispatchAction({ type: 'play_transfer', playerIdx: myIdx, cardId: gesture.card.id });
+        }
       } else {
-        // Released outside drop zone -> smoothly animate card back into hand and NEVER play it
-        if (clone) {
-          clone.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-          clone.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        // Invalid or outside drop zone -> smoothly snap cardEl back to its fan slot
+        const el = gesture.cardEl;
+        if (el && el.isConnected) {
+          el.classList.remove('is-dragging');
+          el.style.zIndex = '999';
+          el.style.transition = 'transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1)';
+          requestAnimationFrame(() => {
+            el.style.transform = gesture.baseTransform || 'translate3d(0px, 0px, 0)';
+          });
           setTimeout(() => {
-            clone.remove();
-            if (gameState) renderPlayerHand();
-            flushPendingRemoteState();
-          }, 215);
+            if (el.isConnected) {
+              el.style.transition = '';
+              el.style.zIndex = gesture.baseZIndex || '';
+            }
+            if (gameState && !dragState) {
+              renderPlayerHand();
+            }
+            flushPendingNetworkState();
+          }, 225);
         } else {
           if (gameState) renderPlayerHand();
-          flushPendingRemoteState();
+          flushPendingNetworkState();
         }
       }
     }
 
-    function onCardPointerCancel(e) {
-      if (!dragState.active) return;
+    function onWindowPointerCancel(e) {
+      if (!dragState) return;
       if (e && e.pointerId !== undefined && dragState.pointerId !== e.pointerId) return;
-      cancelActiveDrag();
+      resetDragState();
     }
 
     function handleHumanCardTapPlay(card) {
@@ -2488,11 +2512,37 @@
       pendingChoiceCard = null;
     }
 
-    // Tap empty felt deselects any raised card
+    // Window-level pointer & visibility failsafes (never lose tracking on iOS Safari)
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerCancel);
+    window.addEventListener('blur', resetDragState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) resetDragState();
+    });
+
+    // Tapping empty central table while a card is selected plays that card; tapping outside deselects
+    document.getElementById('battleground').addEventListener('pointerdown', (e) => {
+      if (dragState || selectedCardId === null || !gameState || gameState.gameOver) return;
+      if (e.target.closest('[data-pair-idx]') || e.target.closest('button')) return;
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) return;
+      const card = gameState.players[myIdx].hand.find(c => c.id === selectedCardId);
+      if (card && getLegalCardsForMe(gameState).has(card.id)) {
+        e.stopPropagation();
+        handleHumanCardTapPlay(card);
+      }
+    });
+
     document.getElementById('app').addEventListener('pointerdown', (e) => {
-      if (dragState.active) return;
-      if (selectedCardId === null) return;
-      if (e.target.closest('.hand-card') || e.target.closest('[data-pair-idx]') || e.target.closest('button') || e.target.closest('#choice-popover')) {
+      if (dragState || selectedCardId === null) return;
+      if (
+        e.target.closest('.hand-card') ||
+        e.target.closest('[data-pair-idx]') ||
+        e.target.closest('#battleground') ||
+        e.target.closest('button') ||
+        e.target.closest('#choice-popover')
+      ) {
         return;
       }
       clearCardSelection();
@@ -2501,12 +2551,6 @@
         renderTable();
         renderStatusAndActions();
       }
-    });
-
-    // Global safety net for interrupted gestures on iOS Safari
-    window.addEventListener('pointercancel', onCardPointerCancel);
-    window.addEventListener('blur', () => {
-      if (dragState.active) cancelActiveDrag();
     });
 
     /* =========================================================================
@@ -2522,7 +2566,7 @@
       renderDeck();
       renderTable();
       renderStatusAndActions();
-      if (!dragState.active) {
+      if (!dragState) {
         renderPlayerHand();
       }
     }
@@ -2546,6 +2590,7 @@
         else if (isDefender) { statusText = 'Відбивається'; statusClass = 'text-amber-200'; }
         else if (gameState.passedPlayers.includes(p.index)) { statusText = 'Пас'; statusClass = 'text-gray-400'; }
         else if (isAttacker) { statusText = 'Атакує'; statusClass = 'text-emerald-300'; }
+        else if (gameState.table.length > 0 && canPlayerThrowIn(gameState, p.index)) { statusText = 'Підкидає'; statusClass = 'text-emerald-200/80'; }
 
         const el = document.createElement('div');
         el.className = `glass-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-2 min-w-[96px] max-w-[134px] flex-1 transition-all ${isTurn ? 'turn-glow' : ''} ${p.finished ? 'opacity-50' : ''}`;
@@ -2574,8 +2619,8 @@
       if (gameState.deck.length === 0) {
         deckArea.innerHTML = `
           <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2">
-            <span class="text-lg leading-none" style="color:${suitCol}">${suitSym}</span>
-            <span class="text-[11px] text-emerald-100/65">Колода порожня</span>
+            <span class="text-xl leading-none font-bold" style="color:${suitCol}">${suitSym}</span>
+            <span class="text-[11px] text-emerald-100/75">Колода порожня</span>
           </div>
         `;
         return;
@@ -2590,11 +2635,11 @@
             <div class="playing-card w-[37px] h-[50px] absolute left-0 top-[1px] z-10">
               ${createCardBackSVG()}
               <div class="absolute inset-0 flex items-center justify-center">
-                <span class="bg-black/75 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/40">${gameState.deck.length}</span>
+                <span class="bg-black/80 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/45">${gameState.deck.length}</span>
               </div>
             </div>
           ` : `
-            <div class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-black/75 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/40">1</div>
+            <div class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-black/80 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/45">1</div>
           `}
         </div>
       `;
@@ -2652,33 +2697,33 @@
       });
     }
 
-    function getSelectedCardMoveHint(st, myIdx, card) {
+    function getSelectedCardActionLabel(st, myIdx, card) {
       const label = `${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`;
       if (st.defenderIdx !== myIdx) {
-        return st.table.length === 0
-          ? `Обрано ${label} — тапніть ще раз, щоб атакувати`
-          : `Обрано ${label} — тапніть ще раз, щоб підкинути`;
+        return `Кинути ${label} — торкніться ще раз або натисніть сюди`;
       }
       const uncovered = getUncoveredPairs(st);
       const beatable = uncovered.filter(u => canBeat(st, u.pair.attack, card));
       const canTrans = canTransferRegular(st, myIdx, card);
       if (canTrans && beatable.length > 0) {
-        return `Обрано ${label} — тапніть ще раз (побити або перевести)`;
+        return `Обрано ${label} — натисніть для вибору (побити / перевести)`;
       }
       if (canTrans) {
-        return `Обрано ${label} — тапніть ще раз, щоб перевести`;
+        return `Перевести картою ${label} — натисніть сюди`;
       }
       if (beatable.length > 0) {
         const target = beatable[0].pair.attack;
-        return `Обрано ${label} — поб'є ${RANK_LABEL[target.rank]}${SUIT_SYMBOL[target.suit]}`;
+        return `Побити ${RANK_LABEL[target.rank]}${SUIT_SYMBOL[target.suit]} картою ${label} — натисніть сюди`;
       }
-      return `Обрано ${label}`;
+      return `Кинути ${label}`;
     }
 
     function renderStatusAndActions() {
       const statusEl = document.getElementById('status-bar');
       const actionsEl = document.getElementById('action-buttons');
+      const selPill = document.getElementById('selected-action-pill');
       actionsEl.innerHTML = '';
+      selPill.classList.add('hidden');
 
       if (gameState.gameOver) {
         statusEl.textContent = 'Партію завершено';
@@ -2697,6 +2742,10 @@
       }
 
       const selectedCard = selectedCardId ? me.hand.find(c => c.id === selectedCardId) : null;
+      if (selectedCard && getLegalCardsForMe(gameState).has(selectedCard.id)) {
+        selPill.textContent = getSelectedCardActionLabel(gameState, myIdx, selectedCard);
+        selPill.classList.remove('hidden');
+      }
 
       if (gameState.defenderIdx === myIdx) {
         if (gameState.defenderTaking) {
@@ -2711,15 +2760,13 @@
         }
 
         const proiznyiCard = getProiznyiCard(gameState, myIdx);
-        statusEl.textContent = selectedCard
-          ? getSelectedCardMoveHint(gameState, myIdx, selectedCard)
-          : (gameState.rules.mode === 'transfer' && gameState.table.every(p => !p.defense)
-            ? 'Відбивайтесь або переведіть хід'
-            : 'Ваш захист — побийте карти або беріть');
+        statusEl.textContent = gameState.rules.mode === 'transfer' && gameState.table.every(p => !p.defense)
+          ? 'Відбивайтесь або переведіть хід'
+          : 'Ваш захист — побийте карти або беріть';
 
         const takeBtn = document.createElement('button');
         takeBtn.type = 'button';
-        takeBtn.className = 'crimson-btn px-6 py-2.5 rounded-xl text-xs min-h-[44px] flex-1 max-w-[160px]';
+        takeBtn.className = 'crimson-btn px-6 py-3 rounded-xl min-h-[46px] flex-1 max-w-[165px]';
         takeBtn.textContent = 'Беру';
         takeBtn.addEventListener('click', () => dispatchAction({ type: 'take', playerIdx: myIdx }));
         actionsEl.appendChild(takeBtn);
@@ -2727,20 +2774,16 @@
         if (proiznyiCard) {
           const pBtn = document.createElement('button');
           pBtn.type = 'button';
-          pBtn.className = 'gold-btn px-5 py-2.5 rounded-xl text-xs min-h-[44px] flex-1 max-w-[175px]';
+          pBtn.className = 'gold-btn px-5 py-3 rounded-xl min-h-[46px] flex-1 max-w-[185px]';
           pBtn.textContent = `Проїзний (${RANK_LABEL[proiznyiCard.rank]}${SUIT_SYMBOL[proiznyiCard.suit]})`;
           pBtn.addEventListener('click', () => dispatchAction({ type: 'proizdny', playerIdx: myIdx }));
           actionsEl.appendChild(pBtn);
         }
       } else {
         if (gameState.table.length === 0) {
-          if (selectedCard && gameState.attackerIdx === myIdx) {
-            statusEl.textContent = getSelectedCardMoveHint(gameState, myIdx, selectedCard);
-          } else {
-            statusEl.textContent = gameState.attackerIdx === myIdx
-              ? `Ваш хід — атакуйте ${defender.name}`
-              : `Хід ${gameState.players[gameState.attackerIdx].name}...`;
-          }
+          statusEl.textContent = gameState.attackerIdx === myIdx
+            ? `Ваш хід — атакуйте ${defender.name}`
+            : `Хід ${gameState.players[gameState.attackerIdx].name}...`;
           return;
         }
         if (uncovered.length > 0 && !gameState.defenderTaking) {
@@ -2751,9 +2794,7 @@
         const canAct = canPlayerThrowIn(gameState, myIdx) && !gameState.passedPlayers.includes(myIdx);
         const hasValidThrow = me.hand.some(c => canCardThrowIn(gameState, c)) && gameState.table.length < getBoutLimit(gameState);
 
-        if (selectedCard && canAct) {
-          statusEl.textContent = getSelectedCardMoveHint(gameState, myIdx, selectedCard);
-        } else if (gameState.defenderTaking) {
+        if (gameState.defenderTaking) {
           statusEl.textContent = canAct && hasValidThrow
             ? `${defender.name} бере — підкиньте або Пас`
             : `${defender.name} бере карти...`;
@@ -2766,7 +2807,7 @@
         if (canAct) {
           const passBtn = document.createElement('button');
           passBtn.type = 'button';
-          passBtn.className = 'gold-btn px-7 py-2.5 rounded-xl text-xs min-h-[44px] min-w-[150px]';
+          passBtn.className = 'gold-btn px-8 py-3 rounded-xl min-h-[46px] min-w-[160px]';
           passBtn.textContent = gameState.defenderTaking ? 'Пас' : 'Бито';
           passBtn.addEventListener('click', () => dispatchAction({ type: 'pass', playerIdx: myIdx }));
           actionsEl.appendChild(passBtn);
@@ -2774,14 +2815,14 @@
       }
     }
 
-    function renderPlayerHand(hiddenCardId = null) {
+    function renderPlayerHand() {
+      if (dragState) return; // Never mutate hand DOM while gesture is active
       const container = document.getElementById('player-hand');
       container.innerHTML = '';
       const myIdx = getMyPlayerIndex(gameState);
       if (myIdx === -1) return;
 
-      const fullHand = gameState.players[myIdx].hand;
-      const hand = hiddenCardId ? fullHand.filter(c => c.id !== hiddenCardId) : fullHand;
+      const hand = gameState.players[myIdx].hand;
       if (hand.length === 0) return;
 
       const legalSet = getLegalCardsForMe(gameState);
@@ -2805,7 +2846,7 @@
         const liftY = isSelected ? -26 : (isLegal ? -5 : 0);
 
         const el = document.createElement('div');
-        el.className = `playing-card hand-card ${!isLegal ? 'illegal' : ''} ${isSelected ? 'selected' : ''}`;
+        el.className = `playing-card card hand-card ${!isLegal ? 'illegal' : ''} ${isSelected ? 'selected' : ''}`;
         el.style.position = 'absolute';
         el.style.width = `${cardW}px`;
         el.style.height = `${cardH}px`;
@@ -2816,12 +2857,6 @@
         el.innerHTML = createCardSVG(card, card.suit === gameState.trumpSuit);
 
         el.addEventListener('pointerdown', (e) => onCardPointerDown(e, card, i, isLegal, el));
-        if (isLegal) {
-          el.addEventListener('pointermove', onCardPointerMove);
-          el.addEventListener('pointerup', onCardPointerUp);
-          el.addEventListener('pointercancel', onCardPointerCancel);
-          el.addEventListener('lostpointercapture', onCardPointerCancel);
-        }
 
         container.appendChild(el);
       });
@@ -2901,7 +2936,7 @@
       }
 
       rematchBtn.disabled = false;
-      rematchBtn.textContent = 'Ще партію';
+      rematchBtn.textContent = 'Реванш';
       modal.classList.remove('hidden');
     }
 
@@ -2975,6 +3010,16 @@
         else if (!isNaN(Number(val))) val = Number(val);
         updateOnlineRule(key, val);
       });
+    });
+
+    document.getElementById('selected-action-pill').addEventListener('click', () => {
+      if (!gameState || gameState.gameOver || !selectedCardId) return;
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) return;
+      const card = gameState.players[myIdx].hand.find(c => c.id === selectedCardId);
+      if (card && getLegalCardsForMe(gameState).has(card.id)) {
+        handleHumanCardTapPlay(card);
+      }
     });
 
     document.getElementById('btn-net-status').addEventListener('click', () => {
@@ -3064,7 +3109,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (gameState && !dragState.active) renderPlayerHand();
+      if (gameState && !dragState) renderPlayerHand();
     });
 
     // Auto-fill ?room=XXXX if opened from invite link
