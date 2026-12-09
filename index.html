@@ -13,7 +13,7 @@
       --gold: #e2b857;
       --gold-soft: #f5e09d;
       --gold-border: rgba(226, 184, 87, 0.36);
-      --glass-bg: rgba(7, 17, 13, 0.92);
+      --glass-bg: rgba(7, 17, 13, 0.94);
       --ivory: #fbfaf5;
     }
 
@@ -92,18 +92,18 @@
     }
 
     .seg-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(226, 184, 87, 0.22);
-      color: rgba(251, 250, 245, 0.78);
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(226, 184, 87, 0.24);
+      color: rgba(251, 250, 245, 0.8);
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.14s ease;
     }
     .seg-btn.active {
-      background: rgba(226, 184, 87, 0.24);
+      background: rgba(226, 184, 87, 0.26);
       border-color: #e2b857;
       color: #f8e6a8;
-      box-shadow: 0 0 0 1px rgba(226, 184, 87, 0.32);
+      box-shadow: 0 0 0 1px rgba(226, 184, 87, 0.35);
     }
 
     .playing-card {
@@ -183,14 +183,89 @@
       z-index: 45;
     }
     .meme-card-box {
-      width: 148px;
+      width: 152px;
       background: rgba(7, 17, 13, 0.97);
       border: 1.5px solid rgba(226, 184, 87, 0.9);
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
       pointer-events: none !important;
-      animation: memePopFade 3.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: memePopFade 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ==================== MOBILE-ERGONOMIC MEME DRAWER ==================== */
+    #memeDrawerSheet {
+      height: 85dvh;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #memeSearchInput {
+      font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
+    }
+    #memeGrid {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-content: start;
+      grid-auto-rows: max-content;
+      padding-bottom: 24px;
+    }
+    .meme-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(10, 22, 17, 0.96);
+      border: 1.5px solid rgba(226, 184, 87, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      text-align: left;
+    }
+    .meme-card:active {
+      transform: scale(0.97);
+    }
+    .meme-card.selected-meme {
+      border-color: #f5e09d;
+      border-width: 2.5px;
+      box-shadow: 0 0 0 2px rgba(245, 224, 157, 0.36), 0 10px 24px rgba(0, 0, 0, 0.72);
+      background: rgba(34, 42, 22, 0.98);
+    }
+    .meme-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #050d0a;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .meme-thumb-wrap img,
+    .meme-thumb-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .meme-caption-box {
+      min-height: 42px;
+      padding: 6px 8px;
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #fbfaf5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      border-top: 1px solid rgba(226, 184, 87, 0.18);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -363,7 +438,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-open-meme-picker" type="button" class="glass-panel px-2.5 h-9 rounded-xl flex items-center justify-center gap-1 text-xs font-bold text-[#f3dc96] border-[#e2b857]/50 active:scale-95">
+        <button id="btn-open-meme-picker" type="button" class="glass-panel px-3 h-9 rounded-xl flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#f3dc96] border-[#e2b857]/60 active:scale-95">
           <span>🎭</span>
           <span>Меми</span>
         </button>
@@ -454,21 +529,36 @@
       </div>
     </div>
 
-    <!-- Manual Meme Picker Drawer -->
-    <div id="meme-picker-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/65 backdrop-blur-xs">
-      <div class="glass-panel w-full max-w-[520px] mx-auto rounded-t-3xl p-4 flex flex-col gap-3 max-h-[78dvh] border-t-2 border-[#e2b857]/75">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-sm font-black text-[#f3dc96] tracking-wide">🎭 Кинути мем у кімнату</div>
-          <button id="btn-close-meme-picker" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white active:scale-95">
-            Закрити ✕
-          </button>
+    <!-- Mobile-Ergonomic 85dvh Manual Meme Picker Bottom Sheet -->
+    <div id="meme-picker-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/72 backdrop-blur-xs">
+      <div id="memeDrawerSheet" class="glass-panel w-full max-w-[540px] mx-auto rounded-t-3xl px-3.5 pt-3.5 border-t-2 border-[#e2b857]/80 shadow-2xl">
+        <!-- Fixed Header & Controls (flex-shrink: 0) -->
+        <div class="flex-shrink-0 flex flex-col gap-2.5 pb-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-black text-[#f3dc96] tracking-wide">🎭 Кинути мем у кімнату</div>
+            <button id="btn-close-meme-picker" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-extrabold text-white active:scale-95">
+              Закрити ✕
+            </button>
+          </div>
+
+          <input id="memeSearchInput" type="search" autocomplete="off" placeholder="Пошук мему або фрази..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/55 border border-[#e2b857]/35 font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#e2b857]" />
+
+          <div id="meme-picker-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+          <!-- Confirm-to-Send Preview Bar (prevents accidental sends while scrolling) -->
+          <div id="memeConfirmBar" class="hidden items-center gap-3 p-2.5 rounded-2xl bg-black/75 border-2 border-[#e2b857] shadow-lg">
+            <div id="memeConfirmThumb" class="w-[84px] h-[84px] rounded-xl overflow-hidden bg-black shrink-0 border border-[#e2b857]/40 flex items-center justify-center"></div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+              <div id="memeConfirmTitle" class="text-xs font-extrabold text-[#f8e6a8] line-clamp-2 leading-snug"></div>
+              <button id="btnConfirmSendMeme" type="button" class="gold-btn w-full min-h-[48px] px-3 rounded-xl text-sm tracking-wide flex items-center justify-center gap-1.5">
+                <span>🚀 Кинути в кімнату</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <input id="meme-search-input" type="text" placeholder="Пошук мему або категорії..." class="w-full px-3 py-2 rounded-xl bg-black/50 border border-[#e2b857]/30 text-xs font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#e2b857]" />
-
-        <div id="meme-picker-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-        <div id="meme-picker-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 overflow-y-auto pr-0.5 flex-1 min-h-[200px]"></div>
+        <!-- 2-Column Large Card Grid -->
+        <div id="memeGrid"></div>
       </div>
     </div>
 
@@ -499,7 +589,7 @@
     (() => {
       "use strict";
 
-      /* ==================== 1. CORE STATE & BULLETPROOF INSTANT LOBBY UI ==================== */
+      /* ==================== 1. CORE STATE & INSTANT LOBBY BINDING ==================== */
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const SUIT_SYMBOL = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const SUIT_COLOR = { spades: "#111827", clubs: "#111827", hearts: "#b91c1c", diamonds: "#b91c1c" };
@@ -791,8 +881,11 @@
         }
       }
 
-      // Bind lobby UI immediately before anything else executes
-      bindLobbyUIImmediate();
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindLobbyUIImmediate);
+      } else {
+        bindLobbyUIImmediate();
+      }
 
       /* ==================== 2. AUDIO & VECTOR SVG CARDS ==================== */
       function playTone(freq, dur = 0.08, type = "triangle", gainVal = 0.06) {
@@ -864,285 +957,297 @@
         </svg>`;
       }
 
-      /* ==================== 3. 120+ MEME & VIDEO REACTION ENGINE ==================== */
+      /* ==================== 3. COMPLETE 120+ MEME & VIDEO REACTION DATABASE ==================== */
       const MEME_BASES = [
-        "./",
+        "https://raw.githubusercontent.com/KKyrylo/Duren/main/",
         "https://kkyrylo.github.io/Duren/",
-        "https://raw.githubusercontent.com/KKyrylo/Duren/main/"
+        "./"
       ];
 
-      const MEME_POOLS = {
-        four_of_a_kind: [
-          "IMG_3468.jpeg"
-        ],
-        attack_six: [
-          "7F04885E-8F63-446D-B2C2-8947A4693548.jpeg",
-          "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg",
-          "IMG_3961.jpeg",
-          "IMG_1618.jpeg",
-          "IMG_2482.jpeg",
-          "IMG_8932.jpeg"
-        ],
-        attack_ace: [
-          "IMG_4208.jpeg",
-          "IMG_7591.jpeg",
-          "IMG_1532.jpeg",
-          "IMG_2176.jpeg",
-          "IMG_2498.jpeg",
-          "IMG_0659.jpeg",
-          "IMG_3477.jpeg",
-          "IMG_3933.jpeg",
-          "IMG_9858.jpeg",
-          "IMG_2167.jpeg",
-          "IMG_3657.jpeg"
-        ],
-        defend_trump_overkill: [
-          "IMG_2443.jpeg",
-          "IMG_2027.jpeg",
-          "IMG_1889.jpeg",
-          "IMG_2211.jpeg",
-          "IMG_9833.jpeg",
-          "IMG_9844.jpeg",
-          "IMG_9861.jpeg",
-          "IMG_9864.jpeg",
-          "IMG_2136.jpeg",
-          "IMG_2060.jpeg",
-          "IMG_4207.jpeg"
-        ],
-        defend_exact: [
-          "IMG_1462.jpeg",
-          "IMG_1366.jpeg",
-          "IMG_4612.jpeg",
-          "IMG_7994.jpeg",
-          "IMG_7936.jpeg",
-          "IMG_9866.jpeg",
-          "IMG_2476.jpeg",
-          "IMG_5957.jpeg",
-          "IMG_9125.heic",
-          "IMG_2584.jpeg",
-          "IMG_2630.jpeg"
-        ],
-        defend_stress: [
-          "IMG_1291.jpeg",
-          "IMG_3297.jpeg",
-          "IMG_1570.jpeg",
-          "IMG_3465.jpeg",
-          "IMG_2367.jpeg",
-          "IMG_5642.jpeg",
-          "IMG_5648.jpeg",
-          "IMG_8535.jpeg",
-          "IMG_9008.jpeg",
-          "IMG_9856.jpeg",
-          "IMG_2168.jpeg",
-          "IMG_3472.jpeg",
-          "IMG_5271.jpeg",
-          "IMG_3949.jpeg",
-          "IMG_3944.jpeg",
-          "IMG_1913.jpeg"
-        ],
-        throw_in: [
-          "IMG_2391.jpeg",
-          "IMG_1696.jpeg",
-          "IMG_3948.jpeg",
-          "IMG_7941.jpeg",
-          "IMG_8968.jpeg",
-          "IMG_9665.jpeg",
-          "IMG_9762.jpeg",
-          "IMG_9854.jpeg",
-          "IMG_1572.jpeg",
-          "IMG_2146.jpeg",
-          "IMG_2486.jpeg",
-          "IMG_3483.jpeg",
-          "IMG_5965.jpeg",
-          "IMG_1776.jpeg",
-          "IMG_4205.jpeg"
-        ],
-        throw_in_heavy: [
-          "IMG_2299.jpeg",
-          "IMG_2217.jpeg",
-          "IMG_8010.jpeg",
-          "IMG_8734.jpeg",
-          "IMG_9252.jpeg",
-          "IMG_9855.jpeg",
-          "IMG_0406.jpeg",
-          "IMG_2145.jpeg",
-          "IMG_4204.jpeg"
-        ],
-        transfer: [
-          "IMG_4202.jpeg",
-          "IMG_1697.jpeg",
-          "IMG_7951.jpeg",
-          "IMG_9564.jpeg",
-          "IMG_9862.jpeg",
-          "IMG_1415.jpeg",
-          "IMG_0124.jpeg",
-          "IMG_0172.png",
-          "IMG_1674.jpeg"
-        ],
-        transfer_chain: [
-          "IMG_3039.jpeg",
-          "IMG_3580.jpeg",
-          "IMG_9859.jpeg",
-          "IMG_0167.heic",
-          "IMG_8736.jpeg",
-          "IMG_2488.jpeg"
-        ],
-        pass_through: [
-          "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg",
-          "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg",
-          "IMG_8733.jpeg",
-          "IMG_9353.jpeg",
-          "IMG_3937.jpeg"
-        ],
-        bito_clean: [
-          "IMG_2367.jpeg",
-          "IMG_1615.jpeg",
-          "IMG_3940.jpeg",
-          "IMG_8209.jpeg",
-          "IMG_9827.jpeg",
-          "IMG_9971.jpeg",
-          "IMG_9972.jpeg",
-          "IMG_3473.jpeg",
-          "IMG_5268.jpeg",
-          "IMG_1642.jpeg"
-        ],
-        bito_heavy: [
-          "IMG_2584.jpeg",
-          "IMG_5092.jpeg",
-          "IMG_0550.jpeg",
-          "IMG_0549.jpeg",
-          "IMG_4201.jpeg",
-          "IMG_3476.jpeg"
-        ],
-        take_small: [
-          "IMG_2918.jpeg",
-          "IMG_3938.jpeg",
-          "IMG_9009.jpeg",
-          "IMG_9853.jpeg",
-          "IMG_9898.jpeg",
-          "IMG_0170.png",
-          "IMG_0354.jpeg",
-          "IMG_0355.jpeg",
-          "IMG_2133.jpeg",
-          "IMG_0357.jpeg",
-          "IMG_0358.jpeg",
-          "IMG_0359.jpeg"
-        ],
-        take_huge: [
-          "IMG_5643.jpeg",
-          "IMG_8078.jpeg",
-          "IMG_8712.jpeg",
-          "IMG_9857.jpeg",
-          "IMG_0171.png",
-          "IMG_1643.jpeg",
-          "IMG_2174.jpeg",
-          "IMG_3469.jpeg",
-          "IMG_3481.jpeg",
-          "IMG_9066.jpeg",
-          "IMG_1675.jpeg",
-          "IMG_2480.jpeg",
-          "IMG_4203.jpeg"
-        ],
-        deck_empty: [
-          "IMG_2917.jpeg",
-          "IMG_1695.jpeg",
-          "IMG_9764.jpeg",
-          "IMG_0356.jpeg",
-          "IMG_0547.jpeg",
-          "IMG_4725.jpeg",
-          "IMG_2218.jpeg",
-          "IMG_0169.png",
-          "IMG_0173.png",
-          "IMG_7744.jpeg",
-          "IMG_7978.jpeg"
-        ],
-        timeout_slow: [
-          "IMG_3934.jpeg",
-          "IMG_3957.jpeg",
-          "IMG_5285.jpeg",
-          "IMG_8095.jpeg",
-          "IMG_9149.jpeg",
-          "IMG_9717.jpeg",
-          "IMG_9782.jpeg",
-          "IMG_1607.jpeg",
-          "IMG_1673.jpeg",
-          "IMG_1846.jpeg",
-          "IMG_2280.jpeg",
-          "IMG_3470.jpeg",
-          "IMG_0548.jpeg",
-          "IMG_3945.jpeg",
-          "IMG_9765.jpeg",
-          "IMG_8731.jpeg",
-          "IMG_9863.jpeg",
-          "IMG_9897.jpeg",
-          "IMG_0516.jpeg",
-          "IMG_2483.jpeg"
-        ],
-        win_first: [
-          "IMG_1480.jpeg",
-          "IMG_0261.jpeg",
-          "IMG_8954.jpeg",
-          "IMG_9767.jpeg",
-          "IMG_0115.jpeg",
-          "IMG_0123.jpeg",
-          "IMG_2477.jpeg",
-          "IMG_2547.jpeg",
-          "IMG_4199.jpeg",
-          "IMG_4113.webp"
-        ],
-        lose_durak: [
-          "IMG_2206.jpeg",
-          "IMG_7832.jpeg",
-          "IMG_7835.jpeg",
-          "IMG_3466.jpeg",
-          "IMG_0662.jpeg",
-          "IMG_0759.jpeg",
-          "IMG_5644.jpeg",
-          "IMG_3668.jpeg",
-          "IMG_3818.jpeg",
-          "IMG_4198.jpeg",
-          "IMG_3480.jpeg"
-        ],
-        rematch: [
-          "IMG_1698.jpeg",
-          "IMG_4197.jpeg",
-          "IMG_4113.webp"
-        ],
-        spectator_roast: [
-          "7687865A-466B-4C25-AF5F-1F6EE666BD1C_-5764078018570254964.mp4",
-          "IMG_1740.jpeg",
-          "IMG_1888.jpeg",
-          "IMG_5094.jpeg",
-          "IMG_5719.png",
-          "IMG_7895.jpeg",
-          "IMG_8077.jpeg",
-          "IMG_8713.jpeg",
-          "IMG_9846.jpeg",
-          "IMG_9963.jpeg",
-          "IMG_0733.jpeg",
-          "IMG_2180.jpeg",
-          "IMG_5838.jpeg",
-          "IMG_5953.jpeg",
-          "IMG_2481.jpeg",
-          "IMG_0551.jpeg",
-          "IMG_1259.jpeg",
-          "IMG_1758.webp",
-          "IMG_4095.gif",
-          "IMG_4096.gif",
-          "IMG_6249.gif",
-          "IMG_9847.jpeg",
-          "IMG_9899.jpeg",
-          "IMG_0168.png",
-          "IMG_8732.jpeg",
-          "IMG_9716.jpeg",
-          "IMG_9727.jpeg",
-          "IMG_9728.jpeg",
-          "IMG_8533.jpeg",
-          "IMG_3633.jpeg",
-          "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg",
-          "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg"
-        ]
-      };
+      const MEME_CATALOG = [
+        // Videos & GIFs
+        { file: "54964.mp4", label: "Кіт стібеться (відео)", cat: "troll", pools: ["spectator_roast", "throw_in_heavy"] },
+        { file: "IMG_4964.mp4", label: "Кіт стібеться #2 (відео)", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_4095.gif", label: "Реакція залу (GIF)", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_4096.gif", label: "Тролінг за столом (GIF)", cat: "troll", pools: ["spectator_roast", "throw_in"] },
+        { file: "IMG_6249.gif", label: "Шок-реакція (GIF)", cat: "pain", pools: ["spectator_roast", "take_huge"] },
+
+        // Special "4" (Каре)
+        { file: "IMG_3468.jpeg", label: "Котяча лапка «4» (Каре!)", cat: "flex", pools: ["four_of_a_kind"] },
+
+        // Batch 1-3 & Early Assets
+        { file: "7F04885E-8F63-446D-B2C2-8947A4693548.jpeg", label: "Зайшов із дрібної шістки", cat: "troll", pools: ["attack_six"] },
+        { file: "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg", label: "Знову шістка на старт", cat: "troll", pools: ["attack_six"] },
+        { file: "IMG_4208.jpeg", label: "Жорсткий захід козирем", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_3933.jpeg", label: "Потужна подача", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_3657.jpeg", label: "Захід без жалю", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_2443.jpeg", label: "Нащо козирем по шістці?!", cat: "pain", pools: ["defend_trump_overkill"] },
+        { file: "IMG_2027.jpeg", label: "Спалив старший козир", cat: "pain", pools: ["defend_trump_overkill"] },
+        { file: "IMG_1889.jpeg", label: "Занадто дорого відбився", cat: "pain", pools: ["defend_trump_overkill"] },
+        { file: "IMG_2211.jpeg", label: "Оверкіл козирем", cat: "troll", pools: ["defend_trump_overkill"] },
+        { file: "IMG_4207.jpeg", label: "Геніальний захист (ні)", cat: "troll", pools: ["defend_trump_overkill"] },
+        { file: "IMG_1462.jpeg", label: "Точно в масть!", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_1366.jpeg", label: "Ювелірно перекрив", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_2584.jpeg", label: "Спокійно відбив усе", cat: "flex", pools: ["defend_exact", "bito_heavy"] },
+        { file: "IMG_2630.jpeg", label: "Чистий відбій", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_1291.jpeg", label: "Напружений захист", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_3297.jpeg", label: "Тримаюсь з останніх сил", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_2367.jpeg", label: "Фух, відбився!", cat: "flex", pools: ["defend_stress", "bito_clean"] },
+        { file: "IMG_3949.jpeg", label: "Тиск на максимум", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_3944.jpeg", label: "Крити вже майже нічим", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_2391.jpeg", label: "Тримай ще одну!", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_1696.jpeg", label: "Підкинув від душі", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_3948.jpeg", label: "А ось і парна карта", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_4205.jpeg", label: "Не поспішай на вихід", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_2299.jpeg", label: "Завалюємо всім столом!", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_2217.jpeg", label: "Повний завал картами", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_4204.jpeg", label: "Штурм захисника", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_4202.jpeg", label: "Перевод сусіду!", cat: "troll", pools: ["transfer"] },
+        { file: "IMG_1697.jpeg", label: "Лови подарунок далі", cat: "troll", pools: ["transfer"] },
+        { file: "IMG_3039.jpeg", label: "Подвійний перевод!", cat: "pain", pools: ["transfer_chain"] },
+        { file: "IMG_3580.jpeg", label: "Карусель переводів", cat: "pain", pools: ["transfer_chain"] },
+        { file: "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg", label: "Проїзний на столі!", cat: "flex", pools: ["pass_through"] },
+        { file: "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg", label: "Козирний проїзний!", cat: "flex", pools: ["pass_through"] },
+        { file: "IMG_3937.jpeg", label: "Показав і поїхав далі", cat: "flex", pools: ["pass_through"] },
+        { file: "IMG_1615.jpeg", label: "Бито без питань", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_3940.jpeg", label: "Закрили бій", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_4201.jpeg", label: "Витримав важку атаку", cat: "flex", pools: ["bito_heavy"] },
+        { file: "IMG_2918.jpeg", label: "Ну добре, забираю", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_3938.jpeg", label: "Беру в господарство", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_4203.jpeg", label: "Згріб весь стіл", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_2917.jpeg", label: "Колода пуста!", cat: "wait", pools: ["deck_empty"] },
+        { file: "IMG_1695.jpeg", label: "Карт більше нема", cat: "wait", pools: ["deck_empty"] },
+        { file: "IMG_2218.jpeg", label: "Фінальна заруба", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_3934.jpeg", label: "Ну скільки можна думати?", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_3957.jpeg", label: "Таймер тікає...", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_3945.jpeg", label: "Чекаємо на хід", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_1480.jpeg", label: "Вийшов першим!", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_0261.jpeg", label: "Я вільний!", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_4199.jpeg", label: "Красива перемога", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_4113.webp", label: "Переможний вайб", cat: "flex", pools: ["win_first", "rematch"] },
+        { file: "IMG_2206.jpeg", label: "Залишився в дурнях", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_3668.jpeg", label: "Почесне звання Дурня", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_3818.jpeg", label: "Програв на фініші", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_4198.jpeg", label: "Не пощастило цього разу", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_1698.jpeg", label: "Гоу реванш!", cat: "flex", pools: ["rematch"] },
+        { file: "IMG_4197.jpeg", label: "Нова роздача!", cat: "flex", pools: ["rematch"] },
+        { file: "IMG_1740.jpeg", label: "Ахаха, ну ти даєш", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_1888.jpeg", label: "Оце поворот за столом", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_3633.jpeg", label: "Спостерігаю за цим цирком", cat: "troll", pools: ["spectator_roast"] },
+        { file: "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg", label: "Реакція колег", cat: "troll", pools: ["spectator_roast"] },
+        { file: "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg", label: "Сміємось усім офісом", cat: "troll", pools: ["spectator_roast"] },
+
+        // Batch 4
+        { file: "IMG_3961.jpeg", label: "Білий кіт «фу боже»", cat: "pain", pools: ["attack_six"] },
+        { file: "IMG_4612.jpeg", label: "Кіт із лупою «наскільки мені похуй»", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_4725.jpeg", label: "Скелет «ФУЛ ХАУС»", cat: "flex", pools: ["deck_empty"] },
+        { file: "IMG_5092.jpeg", label: "Пес затиснули морду", cat: "flex", pools: ["bito_heavy"] },
+        { file: "IMG_5094.jpeg", label: "Хлопець стримує сміх", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_5285.jpeg", label: "Рудий кіт «АЛО ВАС НЕЧУТНО»", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_5642.jpeg", label: "Формули в голові", cat: "wait", pools: ["defend_stress", "timeout_slow"] },
+        { file: "IMG_5643.jpeg", label: "Бабуся «Скока?»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_5644.jpeg", label: "Кінь «Ну шо його сказать»", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_5648.jpeg", label: "Пес із флешбеками", cat: "pain", pools: ["defend_stress"] },
+
+        // Batch 5
+        { file: "IMG_5719.png", label: "Кіт «Ніхуя він вумний»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_7591.jpeg", label: "«В РОТ МОГУ ДАТЬ»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_7744.jpeg", label: "Кіану «ало поліція, єбучій случай»", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_7745.jpeg", label: "Терка «ПРОСТО ТРЕШ»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_7832.jpeg", label: "Кіт «КЛИЧКОООООО СУКАААА»", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_7835.jpeg", label: "Мавпа «Просто верніт мавпі гроші»", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_7895.jpeg", label: "Рудий кіт «падобаіцца»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_7936.jpeg", label: "Ґас Фрінґ «Ми різні»", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_7941.jpeg", label: "Хитрий примружений кіт", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_7951.jpeg", label: "Їжачок «СІЛЬВУПЛЄ БЛЯДЬ»", cat: "flex", pools: ["transfer"] },
+
+        // Batch 6
+        { file: "IMG_7978.jpeg", label: "Дастін «ПСІХУСКА»", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_7994.jpeg", label: "Кіт в окулярах «за моїми підрахунками...»", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_8010.jpeg", label: "Мейн-кун «Фу Ви що, їбетесь?»", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_8077.jpeg", label: "Котик «піся тримайся»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_8078.jpeg", label: "Кабанчик на плоту «чому»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_8095.jpeg", label: "Переглядання коня і кота", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_8209.jpeg", label: "Птах «НЕ ВАРТО ОЧІКУВАТИ»", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_8533.jpeg", label: "Зелений кіт «смарагдова пусі ніі...»", cat: "pain", pools: ["spectator_roast"] },
+        { file: "IMG_8535.jpeg", label: "Погляд у небо з благанням", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_8712.jpeg", label: "Втомлений CJ із GTA", cat: "pain", pools: ["take_huge"] },
+
+        // Batch 7
+        { file: "IMG_8713.jpeg", label: "Кошеня тицяє пальцем і регоче", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_8731.jpeg", label: "Кіт у геймерському кріслі", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_8732.jpeg", label: "Шок із манікюром", cat: "pain", pools: ["spectator_roast"] },
+        { file: "IMG_8733.jpeg", label: "Здивований Нік Вайлд", cat: "troll", pools: ["pass_through"] },
+        { file: "IMG_8734.jpeg", label: "«Ви ходите по невїбено тонкому льду»", cat: "flex", pools: ["throw_in_heavy"] },
+        { file: "IMG_8736.jpeg", label: "Шокований погляд", cat: "pain", pools: ["transfer_chain"] },
+        { file: "IMG_8932.jpeg", label: "«привет қотақпас»", cat: "troll", pools: ["attack_six"] },
+        { file: "IMG_8954.jpeg", label: "Гекон біля скла", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_8968.jpeg", label: "Милий сірий котик підпер щічки", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_9008.jpeg", label: "Заставка «НАМ ПИЗДА»", cat: "pain", pools: ["defend_stress"] },
+
+        // Batch 8
+        { file: "IMG_9009.jpeg", label: "Заставка «ПОХУЙ»", cat: "flex", pools: ["take_small"] },
+        { file: "IMG_9149.jpeg", label: "Самоїд «не понімаю вже нічого»", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9252.jpeg", label: "«Быдло ты ебаное блять Сука»", cat: "pain", pools: ["throw_in_heavy"] },
+        { file: "IMG_9353.jpeg", label: "Білий кіт у шоці біля одвірка", cat: "pain", pools: ["pass_through"] },
+        { file: "IMG_9564.jpeg", label: "Картина «Upsidupsi»", cat: "troll", pools: ["transfer"] },
+        { file: "IMG_9665.jpeg", label: "Білий котик із язиком", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_9716.jpeg", label: "Шахи, Uno, доміно «більярд»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_9717.jpeg", label: "Лемур «ПІДІЖДІТЬ»", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9727.jpeg", label: "Рудий котик із великими очима", cat: "pain", pools: ["spectator_roast"] },
+        { file: "IMG_9728.jpeg", label: "Кремезний рудий кіт", cat: "wait", pools: ["spectator_roast"] },
+
+        // Batch 9
+        { file: "IMG_9762.jpeg", label: "Підступний чихуахуа", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_9764.jpeg", label: "Три коти біля мисок «а де»", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_9765.jpeg", label: "Пильний кіт у профіль", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9767.jpeg", label: "Кличко «ПРИНЕСІТЬ ДВЕРІ Я ХОЧУ ВИЙТИ»", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_9773.jpeg", label: "Ошелешене синє мишеня", cat: "pain", pools: ["transfer"] },
+        { file: "IMG_9782.jpeg", label: "Кіт зі спінером завантаження", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9827.jpeg", label: "Два кошеняти тиснуть лапи", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_9833.jpeg", label: "Кіт «ШО ЗА ЧМО?»", cat: "troll", pools: ["defend_trump_overkill"] },
+        { file: "IMG_9844.jpeg", label: "Глибокий фейспалм", cat: "pain", pools: ["defend_trump_overkill"] },
+        { file: "IMG_9845.jpeg", label: "Шокована лялька", cat: "pain", pools: ["throw_in_heavy"] },
+
+        // Batch 10
+        { file: "IMG_9846.jpeg", label: "Кіт регоче й тицяє пальцем", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_9847.jpeg", label: "Смайл фейспалм та усмішка", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_9853.jpeg", label: "Будда «похуй переродимся»", cat: "flex", pools: ["take_small"] },
+        { file: "IMG_9854.jpeg", label: "Білий кіт «Женщіна, шо за фокуси?!»", cat: "pain", pools: ["throw_in"] },
+        { file: "IMG_9855.jpeg", label: "Заплаканий котик «ЯКА ТИ ТВАР»", cat: "pain", pools: ["throw_in_heavy"] },
+        { file: "IMG_9856.jpeg", label: "Чихуахуа «отче наш іже єси»", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_9857.jpeg", label: "Пінгвін «їбать дякую нахуй»", cat: "troll", pools: ["take_huge"] },
+        { file: "IMG_9858.jpeg", label: "Корела «та скільки тієї жизні»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_9859.jpeg", label: "Лисиці «куда несемся??? — в піздууу»", cat: "pain", pools: ["transfer_chain"] },
+        { file: "IMG_9860.jpeg", label: "Незворушний Майк Вазовскі", cat: "wait", pools: ["timeout_slow"] },
+
+        // Batch 11
+        { file: "IMG_9861.jpeg", label: "Павіан «альо псіхушка тут ваш клієнт»", cat: "troll", pools: ["defend_trump_overkill"] },
+        { file: "IMG_9862.jpeg", label: "Мишка-фея «ОБІСЦЯТИ І НА МОРОЗ!»", cat: "flex", pools: ["transfer"] },
+        { file: "IMG_9863.jpeg", label: "Стомлений Кілліан Мерфі", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9864.jpeg", label: "Порошенко «Чел...»", cat: "troll", pools: ["defend_trump_overkill"] },
+        { file: "IMG_9866.jpeg", label: "Бультер'єр на дивані", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_9897.jpeg", label: "Кіт «раніше я думав, тепер набридло»", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_9898.jpeg", label: "Білий кіт у шарфі «похуй»", cat: "flex", pools: ["take_small"] },
+        { file: "IMG_9899.jpeg", label: "Кіт на фоні вибуху «OK»", cat: "pain", pools: ["spectator_roast"] },
+        { file: "IMG_9963.jpeg", label: "Флорк закриває очі коту", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_9971.jpeg", label: "Дрейк жест відмови", cat: "flex", pools: ["bito_clean"] },
+
+        // Batch 12
+        { file: "IMG_9972.jpeg", label: "Дрейк схвальний жест", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_0115.jpeg", label: "Зухвалий погляд на синьому фоні", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_0123.jpeg", label: "Спостерігач у чорній шапці", cat: "wait", pools: ["win_first"] },
+        { file: "IMG_0124.jpeg", label: "Кіт у темряві «Зхуялі»", cat: "pain", pools: ["transfer"] },
+        { file: "IMG_0138.jpeg", label: "Рудий кіт «падобаіцца» (2)", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_0167.heic", label: "Гори «ПОЦІЛУЙ МЕНЕ в сраку»", cat: "flex", pools: ["transfer_chain"] },
+        { file: "IMG_0168.png", label: "Берег «ЯКАСЬ ДУРИСТІКА»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_0169.png", label: "Веселка «ВСІ навколо ЙОБНУЛИСЬ»", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_0170.png", label: "Чорний пляж «ВЗАГАЛІ ПОХУЙ»", cat: "flex", pools: ["take_small"] },
+        { file: "IMG_0171.png", label: "Мікроавтобус у тумані «Від'їбіться»", cat: "pain", pools: ["take_huge"] },
+
+        // Batch 13
+        { file: "IMG_0172.png", label: "Ущелина «схуялі»", cat: "pain", pools: ["transfer"] },
+        { file: "IMG_0173.png", label: "Вершина «ЕБАНІСТІКА»", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_0354.jpeg", label: "Заплакане сіро-біле кошеня", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_0355.jpeg", label: "Кошеня зі сльозою", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_0356.jpeg", label: "Сумний посіпака в лісі", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_0357.jpeg", label: "Заплаканий кіт дивиться вгору", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_0358.jpeg", label: "Сумний рудий кіт із айфоном", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_0359.jpeg", label: "Сумний висловухий котик", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_0406.jpeg", label: "Тільда Свінтон «ШИПИТЬ»", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_0516.jpeg", label: "Кіт «щось мене підпиздовує»", cat: "wait", pools: ["timeout_slow"] },
+
+        // Batch 14
+        { file: "IMG_0547.jpeg", label: "Розгублений посіпака", cat: "pain", pools: ["deck_empty"] },
+        { file: "IMG_0548.jpeg", label: "Раян Ґослінг фейспалм", cat: "pain", pools: ["timeout_slow"] },
+        { file: "IMG_0549.jpeg", label: "Хлопчик із вимушеною посмішкою", cat: "wait", pools: ["bito_heavy"] },
+        { file: "IMG_0550.jpeg", label: "Насуплена Баттеркап", cat: "flex", pools: ["bito_heavy"] },
+        { file: "IMG_0551.jpeg", label: "Здивований Дрю Скенлон", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_0659.jpeg", label: "Ніс вовка «ЦЕ ВЖЕ АУФ ЧИ ШО?»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_0662.jpeg", label: "Пес «РАБОТА ПРОВЕДЕНА ГРАНДІОЗНА»", cat: "pain", pools: ["lose_durak"] },
+        { file: "IMG_0759.jpeg", label: "Елмо ядерний вибух", cat: "flex", pools: ["lose_durak"] },
+        { file: "IMG_0733.jpeg", label: "Котик «нравиця»", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_1259.jpeg", label: "Чорно-білий кіт із відкритим ротом", cat: "pain", pools: ["spectator_roast"] },
+
+        // Batch 15
+        { file: "IMG_1415.jpeg", label: "Чорний кіт у капюшоні «ОНЯК»", cat: "troll", pools: ["transfer"] },
+        { file: "IMG_1532.jpeg", label: "Мавпа з кулаком «як дам»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_1570.jpeg", label: "Телепузик із сигаретою", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_1572.jpeg", label: "Білий щур «Огидно. А є ще?»", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_1607.jpeg", label: "Пес «ЧОГО ВИ ТАК ДОВГО ДУМАЄТЕ?!»", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_1618.jpeg", label: "Скаллі «зітхає з відразою»", cat: "troll", pools: ["attack_six"] },
+        { file: "IMG_1619.jpeg", label: "Дастін «О ЦЬОЛТ!»", cat: "pain", pools: ["transfer"] },
+        { file: "IMG_1642.jpeg", label: "Чоловічок «НУ ОК»", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_1643.jpeg", label: "Кіт із порожньою мискою", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_1673.jpeg", label: "Козел «Я бачу ти ні бе ні ме»", cat: "troll", pools: ["timeout_slow"] },
+
+        // Batch 16
+        { file: "IMG_1675.jpeg", label: "Кіт у кепці «не кепкуйте з мене»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_1674.jpeg", label: "Кіт у рушнику «Нибриши»", cat: "troll", pools: ["transfer"] },
+        { file: "IMG_1758.webp", label: "Кіт у темряві за спиною", cat: "pain", pools: ["spectator_roast"] },
+        { file: "IMG_1776.jpeg", label: "Підступний чихуахуа (2)", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_1846.jpeg", label: "Блакитна саламандра зі спінером", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_1913.jpeg", label: "Відчай перед екраном", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_2050.jpeg", label: "Дуель двох песиків на дивані", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_2060.jpeg", label: "Кличко «мені все ясно але нічого не зрозуміло»", cat: "wait", pools: ["defend_trump_overkill"] },
+        { file: "IMG_2133.jpeg", label: "Єнот «знаєш, мені зараз дуже обідно»", cat: "pain", pools: ["take_small"] },
+        { file: "IMG_2136.jpeg", label: "Флорк закриває очі Ісусу", cat: "pain", pools: ["defend_trump_overkill"] },
+
+        // Batch 17
+        { file: "IMG_2145.jpeg", label: "Козаки «ТРАВЛЯ ТА КІБЕРБУЛІНГ»", cat: "troll", pools: ["throw_in_heavy"] },
+        { file: "IMG_2146.jpeg", label: "Примружений рудий кіт", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_2167.jpeg", label: "Слот «МАМО, ВАШ КАЗІК»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_2168.jpeg", label: "Банер «ДОДЕП НА ВИЖИВАННЯ»", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_2174.jpeg", label: "Рудий кіт впав мордою в диван", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_2176.jpeg", label: "Візитівка «Тобі пиздець.»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_2180.jpeg", label: "Рудий кіт ледь стримує сміх", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_2280.jpeg", label: "Макака в джерелі зі смартфоном", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_2476.jpeg", label: "Малюк в окулярах лайк", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_2477.jpeg", label: "Педро Паскаль «YESSSSSSS»", cat: "flex", pools: ["win_first"] },
+
+        // Batch 18
+        { file: "IMG_2480.jpeg", label: "CJ тримається за голову", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_2481.jpeg", label: "Росс із витріщеними очима", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_2482.jpeg", label: "Насуплена рибка", cat: "wait", pools: ["attack_six"] },
+        { file: "IMG_2483.jpeg", label: "Підозріло примружений рудий кіт", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_2486.jpeg", label: "Кіт із хвостиками «притензії?»", cat: "troll", pools: ["throw_in"] },
+        { file: "IMG_2488.jpeg", label: "«Это. Не. Можыд. Быт.»", cat: "pain", pools: ["transfer_chain"] },
+        { file: "IMG_2498.jpeg", label: "Кошеня «СМЕРЧЕ РОЗПУСТОЮ»", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_2547.jpeg", label: "Омар Сі махає на прощання", cat: "flex", pools: ["win_first"] },
+        { file: "IMG_3465.jpeg", label: "Руде кошеня «це гаплик»", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_3466.jpeg", label: "Кошеня-янгол «Дарма я сказав що я стресостійкий»", cat: "pain", pools: ["lose_durak"] },
+
+        // Batch 19
+        { file: "IMG_3469.jpeg", label: "«Злий сиджу / Все бісить нахуй»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_3470.jpeg", label: "Замислений малюк", cat: "wait", pools: ["timeout_slow"] },
+        { file: "IMG_3472.jpeg", label: "Смайл «застрелитися»", cat: "pain", pools: ["defend_stress"] },
+        { file: "IMG_3473.jpeg", label: "Курка з жестом 🤌", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_3476.jpeg", label: "Кіт «uhhhhhhhhhhhhhhhhhuhhu...»", cat: "wait", pools: ["bito_heavy"] },
+        { file: "IMG_3477.jpeg", label: "Смугастий кіт із занесеною лапою", cat: "flex", pools: ["attack_ace"] },
+        { file: "IMG_3480.jpeg", label: "Логотип «НАХУЙ»", cat: "flex", pools: ["lose_durak"] },
+        { file: "IMG_3481.jpeg", label: "Смайл в окулярах «Мені пізда 100%»", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_3483.jpeg", label: "Зловтішний кіт «NYEHEHHHEJEHEJEHEHE»", cat: "troll", pools: ["throw_in"] },
+
+        // Batch 20 (Final)
+        { file: "IMG_5268.jpeg", label: "Песик «почув тебе братік»", cat: "flex", pools: ["bito_clean"] },
+        { file: "IMG_5271.jpeg", label: "Кіт «БРО НУ ТИ ТІПА УМРЬОШ І ТД.»", cat: "troll", pools: ["defend_stress"] },
+        { file: "IMG_5838.jpeg", label: "У вишиванці «*Дивиться*»", cat: "wait", pools: ["spectator_roast"] },
+        { file: "IMG_5857.jpeg", label: "Козел «Я бачу ти ні бе ні ме» (2)", cat: "troll", pools: ["spectator_roast"] },
+        { file: "IMG_5953.jpeg", label: "Джим із «Офісу» дивиться в камеру", cat: "wait", pools: ["spectator_roast"] },
+        { file: "IMG_5957.jpeg", label: "Мальований пес із жестом 🤌", cat: "flex", pools: ["defend_exact"] },
+        { file: "IMG_5965.jpeg", label: "Величезна вишенька на торт", cat: "flex", pools: ["throw_in"] },
+        { file: "IMG_9066.jpeg", label: "Сумний білий пес біля вікна", cat: "pain", pools: ["take_huge"] },
+        { file: "IMG_9125.heic", label: "Губка Боб задихається", cat: "pain", pools: ["defend_exact"] },
+        { file: "IMG_9126.jpeg", label: "Злий червоний смайл", cat: "pain", pools: ["take_huge"] }
+      ];
+
+      const MEME_POOLS = {};
+      MEME_CATALOG.forEach(item => {
+        (item.pools || []).forEach(poolKey => {
+          if (!MEME_POOLS[poolKey]) MEME_POOLS[poolKey] = [];
+          MEME_POOLS[poolKey].push(item.file);
+        });
+      });
 
       const POOL_LABELS = {
         four_of_a_kind: "Каре 4 однакові!",
@@ -1168,13 +1273,14 @@
         spectator_roast: "Реакція залу"
       };
 
-      const MANUAL_CATEGORIES = [
-        { id: "ALL", label: "Всі" },
-        { id: "TOSS", label: "😈 Підкинути/Стьоб", pools: ["throw_in", "throw_in_heavy", "spectator_roast", "attack_ace", "transfer", "transfer_chain", "pass_through"] },
-        { id: "SHOCK", label: "😱 Шок/Біль", pools: ["defend_stress", "take_small", "take_huge", "defend_trump_overkill", "lose_durak"] },
-        { id: "CHILL", label: "😎 Бито/Пафос", pools: ["defend_exact", "bito_clean", "bito_heavy", "win_first", "four_of_a_kind"] },
-        { id: "WAIT", label: "⏳ Думаєш?", pools: ["timeout_slow", "deck_empty", "attack_six", "rematch"] },
-        { id: "VIDEO", label: "🎬 Відео/GIF", onlyAnimated: true }
+      const PICKER_CHIPS = [
+        { id: "ALL", label: "🔥 Усі" },
+        { id: "RECENT", label: "⭐ Останні" },
+        { id: "troll", label: "😈 Стьоб" },
+        { id: "pain", label: "😱 Біль/Шок" },
+        { id: "flex", label: "😎 Пафос/Бито" },
+        { id: "wait", label: "🤔 Думаю" },
+        { id: "VIDEO", label: "🎬 Відео/GIF" }
       ];
 
       let repoFileList = [];
@@ -1182,7 +1288,7 @@
 
       function discoverRepoFiles() {
         try {
-          const cacheKey = "durak_repo_index_v4";
+          const cacheKey = "durak_repo_index_v5";
           const cachedRaw = localStorage.getItem(cacheKey);
           if (cachedRaw) {
             const parsed = JSON.parse(cachedRaw);
@@ -1234,6 +1340,8 @@
             names.push(stem + ".jpg", stem + ".JPG", stem + ".png", stem + ".webp");
           } else if (lowExt === ".png") {
             names.push(stem + ".jpeg", stem + ".jpg", stem + ".webp");
+          } else if (lowExt === ".webp") {
+            names.push(stem + ".jpeg", stem + ".jpg", stem + ".png");
           }
         }
 
@@ -1319,6 +1427,7 @@
           const img = document.createElement("img");
           img.className = cssClass;
           img.alt = "";
+          img.loading = "lazy";
           img.src = urls[0];
           img.onerror = () => {
             idx++;
@@ -1351,20 +1460,20 @@
             <div class="px-2 py-1 text-[10px] font-extrabold text-[#f3dc96] truncate text-center bg-black/95 border-b border-[#e2b857]/30">
               від ${escapeHtml(ev.senderName)}
             </div>
-            <div id="active-meme-media" class="w-full max-h-[144px] flex items-center justify-center bg-black/70 overflow-hidden"></div>
-            ${ev.contextLabel ? `<div class="px-2 py-0.5 text-[9.5px] font-bold text-emerald-100/80 truncate text-center bg-black/95 border-t border-[#e2b857]/25">${escapeHtml(ev.contextLabel)}</div>` : ""}
+            <div id="active-meme-media" class="w-full max-h-[146px] flex items-center justify-center bg-black/75 overflow-hidden"></div>
+            ${ev.contextLabel ? `<div class="px-2 py-0.5 text-[9.5px] font-bold text-emerald-100/85 truncate text-center bg-black/95 border-t border-[#e2b857]/25">${escapeHtml(ev.contextLabel)}</div>` : ""}
           </div>
         `;
 
         const mediaBox = document.getElementById("active-meme-media");
         if (mediaBox) {
-          attachMediaWithFallback(mediaBox, urls, isVideo, "w-full max-h-[144px] object-cover block");
+          attachMediaWithFallback(mediaBox, urls, isVideo, "w-full max-h-[146px] object-cover block");
         }
 
         clearTimeout(maybeRenderMemeEvent._clearT);
         maybeRenderMemeEvent._clearT = setTimeout(() => {
           if (slot.firstElementChild) slot.innerHTML = "";
-        }, 3380);
+        }, 3400);
       }
 
       /* ==================== 4. GAME ENGINE & RULES ==================== */
@@ -2147,7 +2256,7 @@
         lastRenderedDeckSig = "";
         lastRenderedActionsSig = "";
         document.getElementById("gameOverModal").classList.add("hidden");
-        document.getElementById("meme-picker-modal").classList.add("hidden");
+        closeMemePicker();
 
         gameState = createInitialGameState(roster, cfg, nextMatch);
 
@@ -2222,7 +2331,7 @@
                 cancelActiveDrag();
                 selectedCardId = null;
                 document.getElementById("gameOverModal").classList.add("hidden");
-                document.getElementById("meme-picker-modal").classList.add("hidden");
+                closeMemePicker();
               }
               if (document.getElementById("game-view").classList.contains("hidden")) enterGameView();
               else requestGameRender();
@@ -3030,25 +3139,54 @@
         renderResultModal();
       }
 
-      /* ==================== 10. MANUAL MEME PICKER DRAWER ==================== */
+      /* ==================== 10. MOBILE-ERGONOMIC MANUAL MEME DRAWER ==================== */
       let activePickerCat = "ALL";
       let pickerSearchQuery = "";
+      let selectedPickerMeme = null;
+      const RECENT_MEMES_KEY = "durak_recent_memes_v1";
 
-      function getAllUniqueMemes() {
-        const seen = new Set();
-        const result = [];
-        Object.entries(MEME_POOLS).forEach(([poolKey, files]) => {
-          files.forEach(file => {
-            if (!seen.has(file)) {
-              seen.add(file);
-              result.push({ file, poolKey, label: POOL_LABELS[poolKey] || "" });
-            }
-          });
-        });
-        return result;
+      function getRecentMemeFiles() {
+        try {
+          const raw = localStorage.getItem(RECENT_MEMES_KEY);
+          const arr = JSON.parse(raw || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function recordRecentMeme(file) {
+        try {
+          const prev = getRecentMemeFiles().filter(f => f !== file);
+          prev.unshift(file);
+          localStorage.setItem(RECENT_MEMES_KEY, JSON.stringify(prev.slice(0, 12)));
+        } catch (_) {}
+      }
+
+      function updateMemeConfirmBar() {
+        const bar = document.getElementById("memeConfirmBar");
+        const thumb = document.getElementById("memeConfirmThumb");
+        const title = document.getElementById("memeConfirmTitle");
+        if (!bar || !thumb || !title) return;
+
+        if (!selectedPickerMeme) {
+          bar.classList.add("hidden");
+          bar.classList.remove("flex");
+          return;
+        }
+
+        bar.classList.remove("hidden");
+        bar.classList.add("flex");
+        title.textContent = selectedPickerMeme.label;
+        thumb.innerHTML = "";
+        const isVideo = selectedPickerMeme.file.toLowerCase().endsWith(".mp4");
+        const urls = resolveCandidateUrls(selectedPickerMeme.file);
+        attachMediaWithFallback(thumb, urls, isVideo, "w-full h-full object-cover block");
       }
 
       function openMemePicker() {
+        selectedPickerMeme = null;
+        updateMemeConfirmBar();
         const modal = document.getElementById("meme-picker-modal");
         modal.classList.remove("hidden");
         renderMemePickerTabs();
@@ -3056,14 +3194,18 @@
       }
 
       function closeMemePicker() {
-        document.getElementById("meme-picker-modal").classList.add("hidden");
+        selectedPickerMeme = null;
+        updateMemeConfirmBar();
+        const modal = document.getElementById("meme-picker-modal");
+        if (modal) modal.classList.add("hidden");
       }
 
       function renderMemePickerTabs() {
         const tabsEl = document.getElementById("meme-picker-tabs");
-        tabsEl.innerHTML = MANUAL_CATEGORIES.map(cat => `
-          <button type="button" data-picker-cat="${cat.id}" class="seg-btn ${activePickerCat === cat.id ? "active" : ""} px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0">
-            ${cat.label}
+        if (!tabsEl) return;
+        tabsEl.innerHTML = PICKER_CHIPS.map(chip => `
+          <button type="button" data-picker-cat="${chip.id}" class="seg-btn ${activePickerCat === chip.id ? "active" : ""} px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0">
+            ${chip.label}
           </button>
         `).join("");
 
@@ -3077,17 +3219,20 @@
       }
 
       function renderMemePickerGrid() {
-        const grid = document.getElementById("meme-picker-grid");
+        const grid = document.getElementById("memeGrid");
+        if (!grid) return;
         grid.innerHTML = "";
-        const catObj = MANUAL_CATEGORIES.find(c => c.id === activePickerCat) || MANUAL_CATEGORIES[0];
-        let items = getAllUniqueMemes();
 
-        if (catObj.onlyAnimated) {
+        let items = [...MEME_CATALOG];
+
+        if (activePickerCat === "RECENT") {
+          const recentFiles = getRecentMemeFiles();
+          const mapByFile = new Map(MEME_CATALOG.map(it => [it.file, it]));
+          items = recentFiles.map(f => mapByFile.get(f)).filter(Boolean);
+        } else if (activePickerCat === "VIDEO") {
           items = items.filter(it => /\.(mp4|gif|webp)$/i.test(it.file));
-        } else if (catObj.pools) {
-          const allowed = new Set();
-          catObj.pools.forEach(pk => (MEME_POOLS[pk] || []).forEach(f => allowed.add(f)));
-          items = items.filter(it => allowed.has(it.file));
+        } else if (activePickerCat !== "ALL") {
+          items = items.filter(it => it.cat === activePickerCat);
         }
 
         if (pickerSearchQuery) {
@@ -3095,31 +3240,66 @@
           items = items.filter(it => it.label.toLowerCase().includes(q) || it.file.toLowerCase().includes(q));
         }
 
+        if (items.length === 0) {
+          grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs font-semibold text-emerald-100/60">
+            ${activePickerCat === "RECENT" ? "Тут з'являться меми, які ви вже кидали" : "Нічого не знайдено за цим запитом"}
+          </div>`;
+          return;
+        }
+
         items.forEach(it => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "relative rounded-2xl overflow-hidden bg-black/65 border border-[#e2b857]/30 aspect-square flex items-center justify-center active:scale-95 transition-transform";
+          const cardBtn = document.createElement("button");
+          cardBtn.type = "button";
+          const isSelected = selectedPickerMeme && selectedPickerMeme.file === it.file;
+          cardBtn.className = `meme-card ${isSelected ? "selected-meme" : ""}`;
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "meme-thumb-wrap";
           const isVideo = it.file.toLowerCase().endsWith(".mp4");
           const urls = resolveCandidateUrls(it.file);
-          attachMediaWithFallback(btn, urls, isVideo, "w-full h-full object-cover pointer-events-none");
+          attachMediaWithFallback(thumbWrap, urls, isVideo, "");
 
           if (isVideo) {
             const badge = document.createElement("span");
-            badge.className = "absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-black text-[#f3dc96] border border-[#e2b857]/40";
+            badge.className = "absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-black text-[#f3dc96] border border-[#e2b857]/50";
             badge.textContent = "▶ MP4";
-            btn.appendChild(badge);
+            thumbWrap.appendChild(badge);
+          } else if (it.file.toLowerCase().endsWith(".gif")) {
+            const badge = document.createElement("span");
+            badge.className = "absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/85 text-[10px] font-black text-[#f3dc96] border border-[#e2b857]/50";
+            badge.textContent = "GIF";
+            thumbWrap.appendChild(badge);
           }
 
-          btn.addEventListener("click", () => {
-            closeMemePicker();
-            sendManualMeme(it.file, it.label || "Реакція");
+          const captionBox = document.createElement("div");
+          captionBox.className = "meme-caption-box";
+          captionBox.textContent = it.label;
+
+          cardBtn.appendChild(thumbWrap);
+          cardBtn.appendChild(captionBox);
+
+          // 1st tap selects & opens big confirm bar; 2nd tap on already selected sends immediately
+          cardBtn.addEventListener("click", () => {
+            if (selectedPickerMeme && selectedPickerMeme.file === it.file) {
+              const chosen = selectedPickerMeme;
+              closeMemePicker();
+              sendManualMeme(chosen.file, chosen.label);
+              return;
+            }
+            selectedPickerMeme = it;
+            playTone(440, 0.04, "sine", 0.05);
+            grid.querySelectorAll(".meme-card").forEach(el => el.classList.remove("selected-meme"));
+            cardBtn.classList.add("selected-meme");
+            updateMemeConfirmBar();
           });
-          grid.appendChild(btn);
+
+          grid.appendChild(cardBtn);
         });
       }
 
       function sendManualMeme(file, label) {
         if (!gameState) return;
+        recordRecentMeme(file);
         const senderName = getPlayerName();
         queueDirectMeme(gameState, file, senderName, label);
         maybeRenderMemeEvent(gameState);
@@ -3159,7 +3339,7 @@
         document.getElementById("online-room-box").classList.add("hidden");
         document.getElementById("online-room-box").classList.remove("flex");
         document.getElementById("gameOverModal").classList.add("hidden");
-        document.getElementById("meme-picker-modal").classList.add("hidden");
+        closeMemePicker();
         document.getElementById("game-view").classList.add("hidden");
         document.getElementById("lobby-view").classList.remove("hidden");
         syncRulesUI();
@@ -3190,9 +3370,15 @@
           document.getElementById("meme-picker-modal").addEventListener("click", e => {
             if (e.target.id === "meme-picker-modal") closeMemePicker();
           });
-          document.getElementById("meme-search-input").addEventListener("input", e => {
+          document.getElementById("memeSearchInput").addEventListener("input", e => {
             pickerSearchQuery = e.target.value.trim();
             renderMemePickerGrid();
+          });
+          document.getElementById("btnConfirmSendMeme").addEventListener("click", () => {
+            if (!selectedPickerMeme) return;
+            const chosen = selectedPickerMeme;
+            closeMemePicker();
+            sendManualMeme(chosen.file, chosen.label);
           });
 
           document.getElementById("btn-toggle-sound").addEventListener("click", e => {
