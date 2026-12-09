@@ -178,12 +178,21 @@
       86% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
       100% { opacity: 0; transform: translate3d(-8px, -10px, 0) scale(0.88) rotate(-2deg); }
     }
+    @keyframes memePopIn {
+      0% { opacity: 0; transform: translate3d(-14px, 10px, 0) scale(0.74) rotate(-3deg); }
+      65% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03) rotate(1deg); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    }
+    @keyframes memePopOut {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate3d(-8px, -10px, 0) scale(0.88) rotate(-2deg); }
+    }
     #meme-sticker-slot {
       pointer-events: none !important;
       z-index: 45;
     }
     .meme-card-box {
-      width: 152px;
+      width: 158px;
       background: rgba(7, 17, 13, 0.97);
       border: 1.5px solid rgba(226, 184, 87, 0.9);
       border-radius: 16px;
@@ -192,18 +201,24 @@
       pointer-events: none !important;
       animation: memePopFade 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    .meme-card-box.video-popup {
+      animation: memePopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .meme-card-box.video-popup.closing {
+      animation: memePopOut 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
 
-    /* ==================== MOBILE-ERGONOMIC MEME DRAWER ==================== */
+    /* ==================== MEME DRAWER & VISUAL LABELING STUDIO ==================== */
     #memeDrawerSheet {
-      height: 85dvh;
-      max-height: 85dvh;
+      height: 88dvh;
+      max-height: 88dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    #memeSearchInput {
-      font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
+    #memeSearchInput, #ghTokenInput, .studio-label-input {
+      font-size: 16px !important;
     }
     #memeGrid {
       flex: 1 1 auto;
@@ -216,6 +231,11 @@
       align-content: start;
       grid-auto-rows: max-content;
       padding-bottom: 24px;
+    }
+    #memeGrid.studio-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .meme-card {
       display: flex;
@@ -254,6 +274,38 @@
       display: block;
       pointer-events: none;
     }
+
+    /* Studio Row Card */
+    .studio-card {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(10, 22, 17, 0.96);
+      border: 1.5px solid rgba(226, 184, 87, 0.26);
+      align-items: stretch;
+    }
+    .studio-card.is-labeled {
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+    .studio-thumb {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #040b08;
+      border: 1px solid rgba(226, 184, 87, 0.32);
+      cursor: zoom-in;
+    }
+    .studio-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     #active-meme-media {
       width: 100%;
       min-height: 150px;
@@ -263,6 +315,7 @@
       justify-content: center;
       background: #040b08;
       overflow: hidden;
+      position: relative;
     }
     #active-meme-media img,
     #active-meme-media video {
@@ -443,6 +496,12 @@
         </div>
       </div>
 
+      <!-- Direct Entry to Visual Meme Labeling & Live GitHub Update Studio -->
+      <button id="btn-open-lobby-studio" type="button" class="seg-btn w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold text-[#f3dc96] border-[#e2b857]/45 flex items-center justify-between gap-2 active:scale-98">
+        <span>✏️ Каталог і підпис мемів (200+)</span>
+        <span id="lobby-meme-counter" class="px-2 py-0.5 rounded-full bg-[#e2b857]/20 text-[#f5e09d] text-[10px] font-black">70 / 125</span>
+      </button>
+
       <div id="lobby-toast" class="hidden text-center text-xs font-semibold text-[#f3dc96] bg-black/55 border border-[#e2b857]/40 rounded-xl py-2 px-3"></div>
     </div>
   </div>
@@ -548,39 +607,6 @@
       </div>
     </div>
 
-    <!-- Mobile-Ergonomic 85dvh Manual Meme Picker Bottom Sheet -->
-    <div id="meme-picker-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/72 backdrop-blur-xs">
-      <div id="memeDrawerSheet" class="glass-panel w-full max-w-[540px] mx-auto rounded-t-3xl px-3.5 pt-3.5 border-t-2 border-[#e2b857]/80 shadow-2xl">
-        <!-- Fixed Header & Controls (flex-shrink: 0) -->
-        <div class="flex-shrink-0 flex flex-col gap-2.5 pb-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-sm font-black text-[#f3dc96] tracking-wide">🎭 Кинути мем у кімнату</div>
-            <button id="btn-close-meme-picker" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-extrabold text-white active:scale-95">
-              Закрити ✕
-            </button>
-          </div>
-
-          <input id="memeSearchInput" type="search" autocomplete="off" placeholder="Пошук мему або фрази..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/55 border border-[#e2b857]/35 font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#e2b857]" />
-
-          <div id="meme-picker-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-
-          <!-- Confirm-to-Send Preview Bar (prevents accidental sends while scrolling) -->
-          <div id="memeConfirmBar" class="hidden items-center gap-3 p-2.5 rounded-2xl bg-black/75 border-2 border-[#e2b857] shadow-lg">
-            <div id="memeConfirmThumb" class="w-[84px] h-[84px] rounded-xl overflow-hidden bg-black shrink-0 border border-[#e2b857]/40 flex items-center justify-center"></div>
-            <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
-              <div id="memeConfirmTitle" class="text-xs font-extrabold text-[#f8e6a8] line-clamp-2 leading-snug"></div>
-              <button id="btnConfirmSendMeme" type="button" class="gold-btn w-full min-h-[48px] px-3 rounded-xl text-sm tracking-wide flex items-center justify-center gap-1.5">
-                <span>🚀 Кинути в кімнату</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2-Column Large Card Grid -->
-        <div id="memeGrid"></div>
-      </div>
-    </div>
-
     <!-- Game Over / Synchronized Rematch Modal -->
     <div id="gameOverModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/72 backdrop-blur-sm">
       <div class="glass-panel w-full max-w-[365px] rounded-3xl p-5 flex flex-col items-center text-center gap-3.5 border-2 border-[#e2b857]/65">
@@ -594,7 +620,7 @@
         <div id="rematch-votes-info" class="text-[11px] font-semibold text-[#f3dc96]"></div>
         <div class="w-full flex gap-2 pt-1">
           <button id="btn-rematch" type="button" class="gold-btn flex-1 py-3 rounded-2xl text-sm">
-            Реванш
+            🔄 Реванш
           </button>
           <button id="btn-gameover-lobby" type="button" class="seg-btn px-4 py-3 rounded-2xl text-xs font-bold">
             В лобі
@@ -604,11 +630,99 @@
     </div>
   </div>
 
+  <!-- ==================== GLOBAL MEME DRAWER + VISUAL LABELING & GITHUB STUDIO ==================== -->
+  <div id="meme-picker-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/75 backdrop-blur-xs">
+    <div id="memeDrawerSheet" class="glass-panel w-full max-w-[560px] mx-auto rounded-t-3xl px-3.5 pt-3 border-t-2 border-[#e2b857]/80 shadow-2xl">
+      <!-- Fixed Header & Controls -->
+      <div class="flex-shrink-0 flex flex-col gap-2 pb-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-black/55 border border-[#e2b857]/30">
+            <button id="drawer-mode-throw" type="button" class="seg-btn active px-2.5 py-1.5 rounded-lg text-xs font-extrabold">
+              🎯 Кинути в гру
+            </button>
+            <button id="drawer-mode-studio" type="button" class="seg-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold">
+              ✏️ Підписати / Оновити
+            </button>
+          </div>
+          <button id="btn-close-meme-picker" type="button" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-extrabold text-white active:scale-95">
+            Закрити ✕
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <input id="memeSearchInput" type="search" autocomplete="off" placeholder="Пошук мему, файлу або фрази..." class="min-w-0 flex-1 px-3.5 py-2 rounded-xl bg-black/55 border border-[#e2b857]/35 font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#e2b857]" />
+          <button id="btn-sync-github-now" type="button" title="Оновити список з GitHub" class="seg-btn px-3 py-2 rounded-xl text-xs font-extrabold text-[#f3dc96] shrink-0 active:scale-95">
+            🔄 GitHub
+          </button>
+        </div>
+
+        <div id="meme-picker-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+        <!-- Studio Toolbar (Visible in Studio Mode) -->
+        <div id="studioToolbar" class="hidden flex-col gap-2 p-2.5 rounded-2xl bg-black/55 border border-[#e2b857]/35">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="studioStatsText" class="text-[11px] font-bold text-[#f3dc96]">Підписано: 70 / 125</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-toggle-gh-push" type="button" class="gold-btn px-2.5 py-1.5 rounded-lg text-[11px]">
+                ☁️ Оновити на GitHub
+              </button>
+              <button id="btn-copy-labels" type="button" class="seg-btn px-2.5 py-1.5 rounded-lg text-[11px]">
+                📋 Список
+              </button>
+              <button id="btn-download-json" type="button" class="seg-btn px-2.5 py-1.5 rounded-lg text-[11px]">
+                💾 JSON
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible GitHub Token & Direct Commit Box -->
+          <div id="ghPushPanel" class="hidden flex-col gap-2 pt-2 border-t border-[#e2b857]/25">
+            <div class="text-[11px] text-emerald-100/80 leading-snug">
+              Вставте GitHub Personal Access Token (з правом <code class="text-[#f3dc96]">Contents: Read & Write</code> для <code class="text-[#f3dc96]">KKyrylo/Duren</code>), щоб зберегти файл <code class="text-[#f3dc96]">memes_labels.json</code> прямо в репозиторій для всіх гравців:
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="ghTokenInput" type="password" placeholder="ghp_... або github_pat_..." class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-black/70 border border-[#e2b857]/40 text-white placeholder-white/35 focus:outline-none focus:border-[#e2b857]" />
+              <button id="btn-commit-github" type="button" class="gold-btn px-3.5 py-2 rounded-xl text-xs shrink-0">
+                Зберегти
+              </button>
+            </div>
+            <div id="ghPushStatus" class="hidden text-[11px] font-bold text-[#f3dc96]"></div>
+          </div>
+        </div>
+
+        <!-- Confirm-to-Send Preview Bar (Visible in Throw Mode when a meme is selected) -->
+        <div id="memeConfirmBar" class="hidden items-center gap-3 p-2.5 rounded-2xl bg-black/75 border-2 border-[#e2b857] shadow-lg">
+          <div id="memeConfirmThumb" class="w-[84px] h-[84px] rounded-xl overflow-hidden bg-black shrink-0 border border-[#e2b857]/40 flex items-center justify-center"></div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+            <div id="memeConfirmTitle" class="text-xs font-extrabold text-[#f8e6a8] line-clamp-2 leading-snug"></div>
+            <button id="btnConfirmSendMeme" type="button" class="gold-btn w-full min-h-[48px] px-3 rounded-xl text-sm tracking-wide flex items-center justify-center gap-1.5">
+              <span>🚀 Кинути в кімнату</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Grid / Studio List -->
+      <div id="memeGrid"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Zooming Memes in Studio -->
+  <div id="memeLightbox" class="hidden fixed inset-0 z-[70] flex flex-col items-center justify-center p-4 bg-black/92 backdrop-blur-sm">
+    <div id="lightboxMedia" class="max-w-[94vw] max-h-[74vh] flex items-center justify-center"></div>
+    <div id="lightboxCaption" class="mt-3 text-xs font-bold text-[#f3dc96] text-center max-w-[90vw]"></div>
+    <button id="btnCloseLightbox" type="button" class="mt-4 seg-btn px-5 py-2.5 rounded-xl text-xs font-extrabold text-white">
+      Закрити прев'ю ✕
+    </button>
+  </div>
+
   <script>
     (() => {
       "use strict";
 
-      /* ==================== 1. CORE STATE & INSTANT LOBBY BINDING ==================== */
+      /* ==================== 1. CORE STATE & INSTANT SYNCHRONOUS LOBBY BINDING ==================== */
+      const REPO_OWNER = "KKyrylo";
+      const REPO_NAME = "Duren";
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const SUIT_SYMBOL = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const SUIT_COLOR = { spades: "#111827", clubs: "#111827", hearts: "#b91c1c", diamonds: "#b91c1c" };
@@ -654,6 +768,7 @@
       let mqttConnected = false;
       let brokerIdx = 0;
       let mqttRetryCount = 0;
+      let localChannel = null;
 
       function escapeHtml(str) {
         return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
@@ -665,7 +780,7 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(showLobbyToast._t);
-        showLobbyToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+        showLobbyToast._t = setTimeout(() => el.classList.add("hidden"), 3400);
       }
 
       function getPlayerName() {
@@ -797,8 +912,8 @@
           const btnCreateRoom = document.getElementById("btn-create-room");
           if (btnCreateRoom) {
             btnCreateRoom.addEventListener("click", () => {
-              if (!mqttConnected) {
-                showLobbyToast("Сервер підключається — зачекайте мить або оберіть «Швидка гра (боти)»");
+              if (!mqttConnected && !localChannel) {
+                showLobbyToast("Сервер підключається — зачекайте мить або натисніть «Швидка гра (боти)»");
                 initMqttWithDynamicLoader();
                 return;
               }
@@ -809,7 +924,9 @@
               isHost = true;
               roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
 
-              mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
+              if (mqttClient && mqttConnected) {
+                mqttClient.subscribe(`duren-office-club-v2/${roomCode}/#`);
+              }
               document.getElementById("room-code-display").textContent = roomCode;
               document.getElementById("online-entry-box").classList.add("hidden");
               document.getElementById("online-room-box").classList.remove("hidden");
@@ -828,8 +945,8 @@
                 showLobbyToast("Введіть 4-значний код кімнати");
                 return;
               }
-              if (!mqttConnected) {
-                showLobbyToast("Сервер підключається — зачекайте мить або оберіть «Швидка гра (боти)»");
+              if (!mqttConnected && !localChannel) {
+                showLobbyToast("Сервер підключається — зачекайте мить або натисніть «Швидка гра (боти)»");
                 initMqttWithDynamicLoader();
                 return;
               }
@@ -837,7 +954,9 @@
               isHost = false;
               roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
 
-              mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
+              if (mqttClient && mqttConnected) {
+                mqttClient.subscribe(`duren-office-club-v2/${roomCode}/#`);
+              }
               publishRoomMsg({ type: "join_req", id: myClientId, name: getPlayerName() });
 
               document.getElementById("room-code-display").textContent = roomCode;
@@ -894,16 +1013,15 @@
             });
           }
 
+          const btnLobbyStudio = document.getElementById("btn-open-lobby-studio");
+          if (btnLobbyStudio) {
+            btnLobbyStudio.addEventListener("click", () => openMemePicker("studio"));
+          }
+
           syncRulesUI();
         } catch (err) {
           console.error("Lobby bind error:", err);
         }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bindLobbyUIImmediate);
-      } else {
-        bindLobbyUIImmediate();
       }
 
       /* ==================== 2. AUDIO & VECTOR SVG CARDS ==================== */
@@ -976,452 +1094,422 @@
         </svg>`;
       }
 
-      /* ==================== 3. COMPLETE 120+ MEME & VIDEO REACTION DATABASE ==================== */
+      /* ==================== 3. COMPLETE 200+ MEME ENGINE & VISUAL LABELING STUDIO ==================== */
       const MEME_BASES = [
-        "https://raw.githubusercontent.com/KKyrylo/Duren/main/",
-        "https://kkyrylo.github.io/Duren/",
+        `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/`,
+        `https://kkyrylo.github.io/${REPO_NAME}/`,
         "./"
       ];
 
-      const MEME_CATALOG = [
-        // Videos & GIFs
-        { file: "54964.mp4", label: "Кіт стібеться (відео)", cat: "troll", pools: ["spectator_roast", "throw_in_heavy"] },
-        { file: "IMG_4964.mp4", label: "Кіт стібеться #2 (відео)", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_4095.gif", label: "Реакція залу (GIF)", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_4096.gif", label: "Тролінг за столом (GIF)", cat: "troll", pools: ["spectator_roast", "throw_in"] },
-        { file: "IMG_6249.gif", label: "Шок-реакція (GIF)", cat: "pain", pools: ["spectator_roast", "take_huge"] },
+      const STUDIO_EDITS_KEY = "durak_meme_studio_edits_v2";
+      const GH_TOKEN_KEY = "durak_gh_pat_v1";
 
-        // Special "4" (Каре)
-        { file: "IMG_3468.jpeg", label: "Котяча лапка «4» (Каре!)", cat: "flex", pools: ["four_of_a_kind"] },
-
-        // Batch 1-3 & Early Assets
-        { file: "7F04885E-8F63-446D-B2C2-8947A4693548.jpeg", label: "Зайшов із дрібної шістки", cat: "troll", pools: ["attack_six"] },
-        { file: "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg", label: "Знову шістка на старт", cat: "troll", pools: ["attack_six"] },
-        { file: "IMG_4208.jpeg", label: "Жорсткий захід козирем", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_3933.jpeg", label: "Потужна подача", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_3657.jpeg", label: "Захід без жалю", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_2443.jpeg", label: "Нащо козирем по шістці?!", cat: "pain", pools: ["defend_trump_overkill"] },
-        { file: "IMG_2027.jpeg", label: "Спалив старший козир", cat: "pain", pools: ["defend_trump_overkill"] },
-        { file: "IMG_1889.jpeg", label: "Занадто дорого відбився", cat: "pain", pools: ["defend_trump_overkill"] },
-        { file: "IMG_2211.jpeg", label: "Оверкіл козирем", cat: "troll", pools: ["defend_trump_overkill"] },
-        { file: "IMG_4207.jpeg", label: "Геніальний захист (ні)", cat: "troll", pools: ["defend_trump_overkill"] },
-        { file: "IMG_1462.jpeg", label: "Точно в масть!", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_1366.jpeg", label: "Ювелірно перекрив", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_2584.jpeg", label: "Спокійно відбив усе", cat: "flex", pools: ["defend_exact", "bito_heavy"] },
-        { file: "IMG_2630.jpeg", label: "Чистий відбій", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_1291.jpeg", label: "Напружений захист", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_3297.jpeg", label: "Тримаюсь з останніх сил", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_2367.jpeg", label: "Фух, відбився!", cat: "flex", pools: ["defend_stress", "bito_clean"] },
-        { file: "IMG_3949.jpeg", label: "Тиск на максимум", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_3944.jpeg", label: "Крити вже майже нічим", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_2391.jpeg", label: "Тримай ще одну!", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_1696.jpeg", label: "Підкинув від душі", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_3948.jpeg", label: "А ось і парна карта", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_4205.jpeg", label: "Не поспішай на вихід", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_2299.jpeg", label: "Завалюємо всім столом!", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_2217.jpeg", label: "Повний завал картами", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_4204.jpeg", label: "Штурм захисника", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_4202.jpeg", label: "Перевод сусіду!", cat: "troll", pools: ["transfer"] },
-        { file: "IMG_1697.jpeg", label: "Лови подарунок далі", cat: "troll", pools: ["transfer"] },
-        { file: "IMG_3039.jpeg", label: "Подвійний перевод!", cat: "pain", pools: ["transfer_chain"] },
-        { file: "IMG_3580.jpeg", label: "Карусель переводів", cat: "pain", pools: ["transfer_chain"] },
-        { file: "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg", label: "Проїзний на столі!", cat: "flex", pools: ["pass_through"] },
-        { file: "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg", label: "Козирний проїзний!", cat: "flex", pools: ["pass_through"] },
-        { file: "IMG_3937.jpeg", label: "Показав і поїхав далі", cat: "flex", pools: ["pass_through"] },
-        { file: "IMG_1615.jpeg", label: "Бито без питань", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_3940.jpeg", label: "Закрили бій", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_4201.jpeg", label: "Витримав важку атаку", cat: "flex", pools: ["bito_heavy"] },
-        { file: "IMG_2918.jpeg", label: "Ну добре, забираю", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_3938.jpeg", label: "Беру в господарство", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_4203.jpeg", label: "Згріб весь стіл", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_2917.jpeg", label: "Колода пуста!", cat: "wait", pools: ["deck_empty"] },
-        { file: "IMG_1695.jpeg", label: "Карт більше нема", cat: "wait", pools: ["deck_empty"] },
-        { file: "IMG_2218.jpeg", label: "Фінальна заруба", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_3934.jpeg", label: "Ну скільки можна думати?", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_3957.jpeg", label: "Таймер тікає...", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_3945.jpeg", label: "Чекаємо на хід", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_1480.jpeg", label: "Вийшов першим!", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_0261.jpeg", label: "Я вільний!", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_4199.jpeg", label: "Красива перемога", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_4113.webp", label: "Переможний вайб", cat: "flex", pools: ["win_first", "rematch"] },
-        { file: "IMG_2206.jpeg", label: "Залишився в дурнях", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_3668.jpeg", label: "Почесне звання Дурня", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_3818.jpeg", label: "Програв на фініші", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_4198.jpeg", label: "Не пощастило цього разу", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_1698.jpeg", label: "Гоу реванш!", cat: "flex", pools: ["rematch"] },
-        { file: "IMG_4197.jpeg", label: "Нова роздача!", cat: "flex", pools: ["rematch"] },
-        { file: "IMG_1740.jpeg", label: "Ахаха, ну ти даєш", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_1888.jpeg", label: "Оце поворот за столом", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_3633.jpeg", label: "Спостерігаю за цим цирком", cat: "troll", pools: ["spectator_roast"] },
-        { file: "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg", label: "Реакція колег", cat: "troll", pools: ["spectator_roast"] },
-        { file: "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg", label: "Сміємось усім офісом", cat: "troll", pools: ["spectator_roast"] },
-
-        // Batch 4
-        { file: "IMG_3961.jpeg", label: "Білий кіт «фу боже»", cat: "pain", pools: ["attack_six"] },
-        { file: "IMG_4612.jpeg", label: "Кіт із лупою «наскільки мені похуй»", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_4725.jpeg", label: "Скелет «ФУЛ ХАУС»", cat: "flex", pools: ["deck_empty"] },
-        { file: "IMG_5092.jpeg", label: "Пес затиснули морду", cat: "flex", pools: ["bito_heavy"] },
-        { file: "IMG_5094.jpeg", label: "Хлопець стримує сміх", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_5285.jpeg", label: "Рудий кіт «АЛО ВАС НЕЧУТНО»", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_5642.jpeg", label: "Формули в голові", cat: "wait", pools: ["defend_stress", "timeout_slow"] },
-        { file: "IMG_5643.jpeg", label: "Бабуся «Скока?»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_5644.jpeg", label: "Кінь «Ну шо його сказать»", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_5648.jpeg", label: "Пес із флешбеками", cat: "pain", pools: ["defend_stress"] },
-
-        // Batch 5
-        { file: "IMG_5719.png", label: "Кіт «Ніхуя він вумний»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_7591.jpeg", label: "«В РОТ МОГУ ДАТЬ»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_7744.jpeg", label: "Кіану «ало поліція, єбучій случай»", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_7745.jpeg", label: "Терка «ПРОСТО ТРЕШ»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_7832.jpeg", label: "Кіт «КЛИЧКОООООО СУКАААА»", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_7835.jpeg", label: "Мавпа «Просто верніт мавпі гроші»", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_7895.jpeg", label: "Рудий кіт «падобаіцца»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_7936.jpeg", label: "Ґас Фрінґ «Ми різні»", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_7941.jpeg", label: "Хитрий примружений кіт", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_7951.jpeg", label: "Їжачок «СІЛЬВУПЛЄ БЛЯДЬ»", cat: "flex", pools: ["transfer"] },
-
-        // Batch 6
-        { file: "IMG_7978.jpeg", label: "Дастін «ПСІХУСКА»", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_7994.jpeg", label: "Кіт в окулярах «за моїми підрахунками...»", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_8010.jpeg", label: "Мейн-кун «Фу Ви що, їбетесь?»", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_8077.jpeg", label: "Котик «піся тримайся»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_8078.jpeg", label: "Кабанчик на плоту «чому»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_8095.jpeg", label: "Переглядання коня і кота", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_8209.jpeg", label: "Птах «НЕ ВАРТО ОЧІКУВАТИ»", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_8533.jpeg", label: "Зелений кіт «смарагдова пусі ніі...»", cat: "pain", pools: ["spectator_roast"] },
-        { file: "IMG_8535.jpeg", label: "Погляд у небо з благанням", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_8712.jpeg", label: "Втомлений CJ із GTA", cat: "pain", pools: ["take_huge"] },
-
-        // Batch 7
-        { file: "IMG_8713.jpeg", label: "Кошеня тицяє пальцем і регоче", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_8731.jpeg", label: "Кіт у геймерському кріслі", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_8732.jpeg", label: "Шок із манікюром", cat: "pain", pools: ["spectator_roast"] },
-        { file: "IMG_8733.jpeg", label: "Здивований Нік Вайлд", cat: "troll", pools: ["pass_through"] },
-        { file: "IMG_8734.jpeg", label: "«Ви ходите по невїбено тонкому льду»", cat: "flex", pools: ["throw_in_heavy"] },
-        { file: "IMG_8736.jpeg", label: "Шокований погляд", cat: "pain", pools: ["transfer_chain"] },
-        { file: "IMG_8932.jpeg", label: "«привет қотақпас»", cat: "troll", pools: ["attack_six"] },
-        { file: "IMG_8954.jpeg", label: "Гекон біля скла", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_8968.jpeg", label: "Милий сірий котик підпер щічки", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_9008.jpeg", label: "Заставка «НАМ ПИЗДА»", cat: "pain", pools: ["defend_stress"] },
-
-        // Batch 8
-        { file: "IMG_9009.jpeg", label: "Заставка «ПОХУЙ»", cat: "flex", pools: ["take_small"] },
-        { file: "IMG_9149.jpeg", label: "Самоїд «не понімаю вже нічого»", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9252.jpeg", label: "«Быдло ты ебаное блять Сука»", cat: "pain", pools: ["throw_in_heavy"] },
-        { file: "IMG_9353.jpeg", label: "Білий кіт у шоці біля одвірка", cat: "pain", pools: ["pass_through"] },
-        { file: "IMG_9564.jpeg", label: "Картина «Upsidupsi»", cat: "troll", pools: ["transfer"] },
-        { file: "IMG_9665.jpeg", label: "Білий котик із язиком", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_9716.jpeg", label: "Шахи, Uno, доміно «більярд»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_9717.jpeg", label: "Лемур «ПІДІЖДІТЬ»", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9727.jpeg", label: "Рудий котик із великими очима", cat: "pain", pools: ["spectator_roast"] },
-        { file: "IMG_9728.jpeg", label: "Кремезний рудий кіт", cat: "wait", pools: ["spectator_roast"] },
-
-        // Batch 9
-        { file: "IMG_9762.jpeg", label: "Підступний чихуахуа", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_9764.jpeg", label: "Три коти біля мисок «а де»", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_9765.jpeg", label: "Пильний кіт у профіль", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9767.jpeg", label: "Кличко «ПРИНЕСІТЬ ДВЕРІ Я ХОЧУ ВИЙТИ»", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_9773.jpeg", label: "Ошелешене синє мишеня", cat: "pain", pools: ["transfer"] },
-        { file: "IMG_9782.jpeg", label: "Кіт зі спінером завантаження", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9827.jpeg", label: "Два кошеняти тиснуть лапи", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_9833.jpeg", label: "Кіт «ШО ЗА ЧМО?»", cat: "troll", pools: ["defend_trump_overkill"] },
-        { file: "IMG_9844.jpeg", label: "Глибокий фейспалм", cat: "pain", pools: ["defend_trump_overkill"] },
-        { file: "IMG_9845.jpeg", label: "Шокована лялька", cat: "pain", pools: ["throw_in_heavy"] },
-
-        // Batch 10
-        { file: "IMG_9846.jpeg", label: "Кіт регоче й тицяє пальцем", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_9847.jpeg", label: "Смайл фейспалм та усмішка", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_9853.jpeg", label: "Будда «похуй переродимся»", cat: "flex", pools: ["take_small"] },
-        { file: "IMG_9854.jpeg", label: "Білий кіт «Женщіна, шо за фокуси?!»", cat: "pain", pools: ["throw_in"] },
-        { file: "IMG_9855.jpeg", label: "Заплаканий котик «ЯКА ТИ ТВАР»", cat: "pain", pools: ["throw_in_heavy"] },
-        { file: "IMG_9856.jpeg", label: "Чихуахуа «отче наш іже єси»", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_9857.jpeg", label: "Пінгвін «їбать дякую нахуй»", cat: "troll", pools: ["take_huge"] },
-        { file: "IMG_9858.jpeg", label: "Корела «та скільки тієї жизні»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_9859.jpeg", label: "Лисиці «куда несемся??? — в піздууу»", cat: "pain", pools: ["transfer_chain"] },
-        { file: "IMG_9860.jpeg", label: "Незворушний Майк Вазовскі", cat: "wait", pools: ["timeout_slow"] },
-
-        // Batch 11
-        { file: "IMG_9861.jpeg", label: "Павіан «альо псіхушка тут ваш клієнт»", cat: "troll", pools: ["defend_trump_overkill"] },
-        { file: "IMG_9862.jpeg", label: "Мишка-фея «ОБІСЦЯТИ І НА МОРОЗ!»", cat: "flex", pools: ["transfer"] },
-        { file: "IMG_9863.jpeg", label: "Стомлений Кілліан Мерфі", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9864.jpeg", label: "Порошенко «Чел...»", cat: "troll", pools: ["defend_trump_overkill"] },
-        { file: "IMG_9866.jpeg", label: "Бультер'єр на дивані", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_9897.jpeg", label: "Кіт «раніше я думав, тепер набридло»", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_9898.jpeg", label: "Білий кіт у шарфі «похуй»", cat: "flex", pools: ["take_small"] },
-        { file: "IMG_9899.jpeg", label: "Кіт на фоні вибуху «OK»", cat: "pain", pools: ["spectator_roast"] },
-        { file: "IMG_9963.jpeg", label: "Флорк закриває очі коту", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_9971.jpeg", label: "Дрейк жест відмови", cat: "flex", pools: ["bito_clean"] },
-
-        // Batch 12
-        { file: "IMG_9972.jpeg", label: "Дрейк схвальний жест", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_0115.jpeg", label: "Зухвалий погляд на синьому фоні", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_0123.jpeg", label: "Спостерігач у чорній шапці", cat: "wait", pools: ["win_first"] },
-        { file: "IMG_0124.jpeg", label: "Кіт у темряві «Зхуялі»", cat: "pain", pools: ["transfer"] },
-        { file: "IMG_0138.jpeg", label: "Рудий кіт «падобаіцца» (2)", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_0167.heic", label: "Гори «ПОЦІЛУЙ МЕНЕ в сраку»", cat: "flex", pools: ["transfer_chain"] },
-        { file: "IMG_0168.png", label: "Берег «ЯКАСЬ ДУРИСТІКА»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_0169.png", label: "Веселка «ВСІ навколо ЙОБНУЛИСЬ»", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_0170.png", label: "Чорний пляж «ВЗАГАЛІ ПОХУЙ»", cat: "flex", pools: ["take_small"] },
-        { file: "IMG_0171.png", label: "Мікроавтобус у тумані «Від'їбіться»", cat: "pain", pools: ["take_huge"] },
-
-        // Batch 13
-        { file: "IMG_0172.png", label: "Ущелина «схуялі»", cat: "pain", pools: ["transfer"] },
-        { file: "IMG_0173.png", label: "Вершина «ЕБАНІСТІКА»", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_0354.jpeg", label: "Заплакане сіро-біле кошеня", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_0355.jpeg", label: "Кошеня зі сльозою", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_0356.jpeg", label: "Сумний посіпака в лісі", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_0357.jpeg", label: "Заплаканий кіт дивиться вгору", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_0358.jpeg", label: "Сумний рудий кіт із айфоном", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_0359.jpeg", label: "Сумний висловухий котик", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_0406.jpeg", label: "Тільда Свінтон «ШИПИТЬ»", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_0516.jpeg", label: "Кіт «щось мене підпиздовує»", cat: "wait", pools: ["timeout_slow"] },
-
-        // Batch 14
-        { file: "IMG_0547.jpeg", label: "Розгублений посіпака", cat: "pain", pools: ["deck_empty"] },
-        { file: "IMG_0548.jpeg", label: "Раян Ґослінг фейспалм", cat: "pain", pools: ["timeout_slow"] },
-        { file: "IMG_0549.jpeg", label: "Хлопчик із вимушеною посмішкою", cat: "wait", pools: ["bito_heavy"] },
-        { file: "IMG_0550.jpeg", label: "Насуплена Баттеркап", cat: "flex", pools: ["bito_heavy"] },
-        { file: "IMG_0551.jpeg", label: "Здивований Дрю Скенлон", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_0659.jpeg", label: "Ніс вовка «ЦЕ ВЖЕ АУФ ЧИ ШО?»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_0662.jpeg", label: "Пес «РАБОТА ПРОВЕДЕНА ГРАНДІОЗНА»", cat: "pain", pools: ["lose_durak"] },
-        { file: "IMG_0759.jpeg", label: "Елмо ядерний вибух", cat: "flex", pools: ["lose_durak"] },
-        { file: "IMG_0733.jpeg", label: "Котик «нравиця»", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_1259.jpeg", label: "Чорно-білий кіт із відкритим ротом", cat: "pain", pools: ["spectator_roast"] },
-
-        // Batch 15
-        { file: "IMG_1415.jpeg", label: "Чорний кіт у капюшоні «ОНЯК»", cat: "troll", pools: ["transfer"] },
-        { file: "IMG_1532.jpeg", label: "Мавпа з кулаком «як дам»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_1570.jpeg", label: "Телепузик із сигаретою", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_1572.jpeg", label: "Білий щур «Огидно. А є ще?»", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_1607.jpeg", label: "Пес «ЧОГО ВИ ТАК ДОВГО ДУМАЄТЕ?!»", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_1618.jpeg", label: "Скаллі «зітхає з відразою»", cat: "troll", pools: ["attack_six"] },
-        { file: "IMG_1619.jpeg", label: "Дастін «О ЦЬОЛТ!»", cat: "pain", pools: ["transfer"] },
-        { file: "IMG_1642.jpeg", label: "Чоловічок «НУ ОК»", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_1643.jpeg", label: "Кіт із порожньою мискою", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_1673.jpeg", label: "Козел «Я бачу ти ні бе ні ме»", cat: "troll", pools: ["timeout_slow"] },
-
-        // Batch 16
-        { file: "IMG_1675.jpeg", label: "Кіт у кепці «не кепкуйте з мене»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_1674.jpeg", label: "Кіт у рушнику «Нибриши»", cat: "troll", pools: ["transfer"] },
-        { file: "IMG_1758.webp", label: "Кіт у темряві за спиною", cat: "pain", pools: ["spectator_roast"] },
-        { file: "IMG_1776.jpeg", label: "Підступний чихуахуа (2)", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_1846.jpeg", label: "Блакитна саламандра зі спінером", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_1913.jpeg", label: "Відчай перед екраном", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_2050.jpeg", label: "Дуель двох песиків на дивані", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_2060.jpeg", label: "Кличко «мені все ясно але нічого не зрозуміло»", cat: "wait", pools: ["defend_trump_overkill"] },
-        { file: "IMG_2133.jpeg", label: "Єнот «знаєш, мені зараз дуже обідно»", cat: "pain", pools: ["take_small"] },
-        { file: "IMG_2136.jpeg", label: "Флорк закриває очі Ісусу", cat: "pain", pools: ["defend_trump_overkill"] },
-
-        // Batch 17
-        { file: "IMG_2145.jpeg", label: "Козаки «ТРАВЛЯ ТА КІБЕРБУЛІНГ»", cat: "troll", pools: ["throw_in_heavy"] },
-        { file: "IMG_2146.jpeg", label: "Примружений рудий кіт", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_2167.jpeg", label: "Слот «МАМО, ВАШ КАЗІК»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_2168.jpeg", label: "Банер «ДОДЕП НА ВИЖИВАННЯ»", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_2174.jpeg", label: "Рудий кіт впав мордою в диван", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_2176.jpeg", label: "Візитівка «Тобі пиздець.»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_2180.jpeg", label: "Рудий кіт ледь стримує сміх", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_2280.jpeg", label: "Макака в джерелі зі смартфоном", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_2476.jpeg", label: "Малюк в окулярах лайк", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_2477.jpeg", label: "Педро Паскаль «YESSSSSSS»", cat: "flex", pools: ["win_first"] },
-
-        // Batch 18
-        { file: "IMG_2480.jpeg", label: "CJ тримається за голову", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_2481.jpeg", label: "Росс із витріщеними очима", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_2482.jpeg", label: "Насуплена рибка", cat: "wait", pools: ["attack_six"] },
-        { file: "IMG_2483.jpeg", label: "Підозріло примружений рудий кіт", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_2486.jpeg", label: "Кіт із хвостиками «притензії?»", cat: "troll", pools: ["throw_in"] },
-        { file: "IMG_2488.jpeg", label: "«Это. Не. Можыд. Быт.»", cat: "pain", pools: ["transfer_chain"] },
-        { file: "IMG_2498.jpeg", label: "Кошеня «СМЕРЧЕ РОЗПУСТОЮ»", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_2547.jpeg", label: "Омар Сі махає на прощання", cat: "flex", pools: ["win_first"] },
-        { file: "IMG_3465.jpeg", label: "Руде кошеня «це гаплик»", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_3466.jpeg", label: "Кошеня-янгол «Дарма я сказав що я стресостійкий»", cat: "pain", pools: ["lose_durak"] },
-
-        // Batch 19
-        { file: "IMG_3469.jpeg", label: "«Злий сиджу / Все бісить нахуй»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_3470.jpeg", label: "Замислений малюк", cat: "wait", pools: ["timeout_slow"] },
-        { file: "IMG_3472.jpeg", label: "Смайл «застрелитися»", cat: "pain", pools: ["defend_stress"] },
-        { file: "IMG_3473.jpeg", label: "Курка з жестом 🤌", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_3476.jpeg", label: "Кіт «uhhhhhhhhhhhhhhhhhuhhu...»", cat: "wait", pools: ["bito_heavy"] },
-        { file: "IMG_3477.jpeg", label: "Смугастий кіт із занесеною лапою", cat: "flex", pools: ["attack_ace"] },
-        { file: "IMG_3480.jpeg", label: "Логотип «НАХУЙ»", cat: "flex", pools: ["lose_durak"] },
-        { file: "IMG_3481.jpeg", label: "Смайл в окулярах «Мені пізда 100%»", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_3483.jpeg", label: "Зловтішний кіт «NYEHEHHHEJEHEJEHEHE»", cat: "troll", pools: ["throw_in"] },
-
-        // Batch 20 (Final)
-        { file: "IMG_5268.jpeg", label: "Песик «почув тебе братік»", cat: "flex", pools: ["bito_clean"] },
-        { file: "IMG_5271.jpeg", label: "Кіт «БРО НУ ТИ ТІПА УМРЬОШ І ТД.»", cat: "troll", pools: ["defend_stress"] },
-        { file: "IMG_5838.jpeg", label: "У вишиванці «*Дивиться*»", cat: "wait", pools: ["spectator_roast"] },
-        { file: "IMG_5857.jpeg", label: "Козел «Я бачу ти ні бе ні ме» (2)", cat: "troll", pools: ["spectator_roast"] },
-        { file: "IMG_5953.jpeg", label: "Джим із «Офісу» дивиться в камеру", cat: "wait", pools: ["spectator_roast"] },
-        { file: "IMG_5957.jpeg", label: "Мальований пес із жестом 🤌", cat: "flex", pools: ["defend_exact"] },
-        { file: "IMG_5965.jpeg", label: "Величезна вишенька на торт", cat: "flex", pools: ["throw_in"] },
-        { file: "IMG_9066.jpeg", label: "Сумний білий пес біля вікна", cat: "pain", pools: ["take_huge"] },
-        { file: "IMG_9125.heic", label: "Губка Боб задихається", cat: "pain", pools: ["defend_exact"] },
-        { file: "IMG_9126.jpeg", label: "Злий червоний смайл", cat: "pain", pools: ["take_huge"] }
-      ];
-
-      const MEME_POOLS = {};
-      function rebuildMemePools() {
-        Object.keys(MEME_POOLS).forEach(k => delete MEME_POOLS[k]);
-        MEME_CATALOG.forEach(item => {
-          (item.pools || []).forEach(poolKey => {
-            if (!MEME_POOLS[poolKey]) MEME_POOLS[poolKey] = [];
-            MEME_POOLS[poolKey].push(item.file);
-          });
-        });
-      }
-      rebuildMemePools();
-
-      const POOL_LABELS = {
-        four_of_a_kind: "Каре 4 однакові!",
-        attack_six: "Зайшов з шістки",
-        attack_ace: "Жорсткий захід",
-        defend_trump_overkill: "Нащо так жорстко?!",
-        defend_exact: "Ювелірний захист",
-        defend_stress: "На межі зриву",
-        throw_in: "Підкидання!",
-        throw_in_heavy: "Завал картами!",
-        transfer: "Перевод!",
-        transfer_chain: "Ланцюговий перевод!",
-        pass_through: "Проїзний!",
-        bito_clean: "Чисто бито",
-        bito_heavy: "Витримав штурм!",
-        take_small: "Забирає зі столу",
-        take_huge: "Гребе цілу купу!",
-        deck_empty: "Колода закінчилась!",
-        timeout_slow: "Довгі роздуми...",
-        win_first: "Вийшов із гри!",
-        lose_durak: "Залишився в дурнях",
-        rematch: "Нова партія!",
-        spectator_roast: "Реакція залу"
+      const DEFAULT_CAT_POOLS = {
+        sarcasm: ["spectator_roast", "throw_in", "attack_six"],
+        shock: ["take_huge", "defend_stress", "spectator_roast"],
+        flex: ["bito_clean", "attack_ace", "win_first"],
+        thinking: ["timeout_slow", "deck_empty"]
       };
 
-      const PICKER_CHIPS = [
+      const MEME_CATALOG = [
+        // 70 Verified Filename-to-Label Mappings (including all 58 user-edited labels)
+        { file: "IMG_0547.jpeg", label: "Розгублений посіпака в темряві", cat: "shock", pools: ["deck_empty", "take_huge"], labeled: true },
+        { file: "IMG_0548.jpeg", label: "Раян Ґослінг і фейспалм на фоні", cat: "shock", pools: ["timeout_slow", "defend_stress"], labeled: true },
+        { file: "IMG_0549.jpeg", label: "Ватафак /wtf", cat: "sarcasm", pools: ["spectator_roast", "bito_heavy"], labeled: true },
+        { file: "IMG_0550.jpeg", label: "Баттеркап", cat: "flex", pools: ["bito_heavy", "take_small"], labeled: true },
+        { file: "IMG_0551.jpeg", label: "Шо за нах", cat: "shock", pools: ["spectator_roast", "pass_through"], labeled: true },
+        { file: "IMG_0659.jpeg", label: "Це вже ауф?", cat: "flex", pools: ["attack_ace", "win_first"], labeled: true },
+        { file: "IMG_0662.jpeg", label: "РАБОТА ПРОВЕДЕНА ГРАНДІОЗНА, АЛЕ ВИЙШЛО ПОГАНО", cat: "shock", pools: ["lose_durak", "take_huge"], labeled: true },
+        { file: "IMG_0759.jpeg", label: "Бомбануло", cat: "flex", pools: ["lose_durak", "throw_in_heavy"], labeled: true },
+        { file: "IMG_0733.jpeg", label: "Нравиця", cat: "flex", pools: ["spectator_roast", "bito_clean"], labeled: true },
+        { file: "IMG_1259.jpeg", label: "Кіт шооо", cat: "shock", pools: ["spectator_roast", "transfer_chain"], labeled: true },
+        { file: "IMG_1415.jpeg", label: "Оняк", cat: "shock", pools: ["transfer", "attack_ace"], labeled: true },
+        { file: "IMG_1532.jpeg", label: "Як дам бібізян", cat: "flex", pools: ["attack_ace", "throw_in_heavy"], labeled: true },
+        { file: "IMG_1570.jpeg", label: "Телепузик із сигаретою", cat: "shock", pools: ["defend_stress"], labeled: true },
+        { file: "IMG_1572.jpeg", label: "Білий щур: Огидно. А є ще?", cat: "sarcasm", pools: ["throw_in", "throw_in_heavy"], labeled: true },
+        { file: "IMG_1607.jpeg", label: "Пес: АААААААА ЧОГО ВИ ТАК ДОВГО ДУМАЄТЕ?!", cat: "thinking", pools: ["timeout_slow"], labeled: true },
+        { file: "IMG_1618.jpeg", label: "Зітхає з відразою", cat: "sarcasm", pools: ["attack_six", "spectator_roast"], labeled: true },
+        { file: "IMG_1619.jpeg", label: "О цьолт", cat: "shock", pools: ["transfer", "take_small"], labeled: true },
+        { file: "IMG_1642.jpeg", label: "Ну ок", cat: "flex", pools: ["bito_clean", "take_small"], labeled: true },
+        { file: "IMG_1643.jpeg", label: "Ніхуя", cat: "shock", pools: ["take_huge", "deck_empty"], labeled: true },
+        { file: "IMG_1673.jpeg", label: "Ні бе ні ме", cat: "sarcasm", pools: ["timeout_slow", "spectator_roast"], labeled: true },
+        { file: "IMG_1675.jpeg", label: "Не кепкуйте з мене", cat: "shock", pools: ["take_huge", "throw_in_heavy"], labeled: true },
+        { file: "IMG_1674.jpeg", label: "Нибриши", cat: "sarcasm", pools: ["transfer", "pass_through"], labeled: true },
+        { file: "IMG_1758.webp", label: "Пезда", cat: "shock", pools: ["spectator_roast", "take_huge"], labeled: true },
+        { file: "IMG_1776.jpeg", label: "Ги", cat: "sarcasm", pools: ["throw_in", "spectator_roast"], labeled: true },
+        { file: "IMG_1846.jpeg", label: "Loading /лоадінг", cat: "thinking", pools: ["timeout_slow"], labeled: true },
+        { file: "IMG_1913.jpeg", label: "Фак", cat: "shock", pools: ["defend_stress", "lose_durak"], labeled: true },
+        { file: "IMG_2050.jpeg", label: "Німа дуель", cat: "thinking", pools: ["deck_empty", "timeout_slow"], labeled: true },
+        { file: "IMG_2060.jpeg", label: "Мені все ясно, але нічого не зрозуміло", cat: "sarcasm", pools: ["defend_trump_overkill", "spectator_roast"], labeled: true },
+        { file: "IMG_2133.jpeg", label: "Мені зараз дуже обідно", cat: "shock", pools: ["take_small", "throw_in"], labeled: true },
+        { file: "IMG_2136.jpeg", label: "Не дивися", cat: "shock", pools: ["defend_trump_overkill", "spectator_roast"], labeled: true },
+        { file: "IMG_2145.jpeg", label: "Козаки: ТРАВЛЯ ТА КІБЕРБУЛІНГ", cat: "sarcasm", pools: ["throw_in_heavy"], labeled: true },
+        { file: "IMG_2146.jpeg", label: "Хєхє", cat: "sarcasm", pools: ["throw_in", "transfer"], labeled: true },
+        { file: "IMG_2167.jpeg", label: "МАМО, ВАШ КАЗІК", cat: "flex", pools: ["attack_ace", "deck_empty"], labeled: true },
+        { file: "IMG_2168.jpeg", label: "ДОДЕП НА ВИЖИВАННЯ", cat: "shock", pools: ["defend_stress"], labeled: true },
+        { file: "IMG_2174.jpeg", label: "В сраку", cat: "shock", pools: ["take_huge", "lose_durak"], labeled: true },
+        { file: "IMG_2176.jpeg", label: "Візитівка: Тобі пиздець.", cat: "flex", pools: ["attack_ace", "throw_in_heavy"], labeled: true },
+        { file: "IMG_2180.jpeg", label: "Рудий кіт ледь стримує сміх", cat: "sarcasm", pools: ["spectator_roast"], labeled: true },
+        { file: "IMG_2280.jpeg", label: "Бібізян телефон", cat: "thinking", pools: ["timeout_slow"], labeled: true },
+        { file: "IMG_2476.jpeg", label: "Лайкусі", cat: "flex", pools: ["defend_exact", "bito_clean"], labeled: true },
+        { file: "IMG_2477.jpeg", label: "Йесссс / Yesss", cat: "flex", pools: ["win_first", "transfer"], labeled: true },
+        { file: "IMG_2480.jpeg", label: "Йобаний", cat: "shock", pools: ["take_huge", "defend_trump_overkill"], labeled: true },
+        { file: "IMG_2481.jpeg", label: "Ват?", cat: "shock", pools: ["spectator_roast", "pass_through"], labeled: true },
+        { file: "IMG_2482.jpeg", label: "Фак ю риба", cat: "sarcasm", pools: ["attack_six", "throw_in"], labeled: true },
+        { file: "IMG_2483.jpeg", label: "Саспішес кіт /suspicious cat", cat: "sarcasm", pools: ["timeout_slow", "spectator_roast"], labeled: true },
+        { file: "IMG_2486.jpeg", label: "Притензії?", cat: "sarcasm", pools: ["throw_in", "transfer"], labeled: true },
+        { file: "IMG_2488.jpeg", label: "Это. Не. Можыд. Быт.", cat: "shock", pools: ["transfer_chain", "bito_heavy"], labeled: true },
+        { file: "IMG_2498.jpeg", label: "Смерче розпустою", cat: "flex", pools: ["attack_ace"], labeled: true },
+        { file: "IMG_2547.jpeg", label: "1 - 1", cat: "flex", pools: ["win_first"], labeled: true },
+        { file: "IMG_3465.jpeg", label: "Це гаплик", cat: "shock", pools: ["defend_stress", "take_huge"], labeled: true },
+        { file: "IMG_3466.jpeg", label: "Стресостійкий", cat: "shock", pools: ["lose_durak", "defend_stress"], labeled: true },
+        { file: "IMG_3468.jpeg", label: "Карешечка /4", cat: "flex", pools: ["four_of_a_kind"], labeled: true },
+        { file: "IMG_3469.jpeg", label: "Все бісить", cat: "shock", pools: ["take_huge", "lose_durak"], labeled: true },
+        { file: "IMG_3470.jpeg", label: "Хмм", cat: "thinking", pools: ["timeout_slow"], labeled: true },
+        { file: "IMG_3472.jpeg", label: "Застрелитися", cat: "shock", pools: ["defend_stress", "take_huge"], labeled: true },
+        { file: "IMG_3473.jpeg", label: "Курка з жестом 🤌", cat: "flex", pools: ["bito_clean", "defend_exact"], labeled: true },
+        { file: "IMG_3476.jpeg", label: "Uhhhhh", cat: "shock", pools: ["bito_heavy", "transfer_chain"], labeled: true },
+        { file: "IMG_3477.jpeg", label: "Лови плюху", cat: "flex", pools: ["attack_ace", "throw_in_heavy"], labeled: true },
+        { file: "IMG_3480.jpeg", label: "Іді нахуй", cat: "flex", pools: ["lose_durak", "transfer"], labeled: true },
+        { file: "IMG_3481.jpeg", label: "Мені пізда", cat: "shock", pools: ["take_huge", "lose_durak"], labeled: true },
+        { file: "IMG_3483.jpeg", label: "Мвехехехехехехе", cat: "sarcasm", pools: ["throw_in", "transfer"], labeled: true },
+        { file: "IMG_5268.jpeg", label: "Почув тебе братік", cat: "flex", pools: ["bito_clean"], labeled: true },
+        { file: "IMG_5271.jpeg", label: "Бро, ну ти тіпа умрьош…", cat: "sarcasm", pools: ["defend_stress", "throw_in_heavy"], labeled: true },
+        { file: "IMG_5838.jpeg", label: "*Дивиться*", cat: "thinking", pools: ["spectator_roast", "timeout_slow"], labeled: true },
+        { file: "IMG_5857.jpeg", label: "Я бачу ти ні бе ні ме", cat: "sarcasm", pools: ["spectator_roast", "timeout_slow"], labeled: true },
+        { file: "IMG_5953.jpeg", label: "Покерфейс", cat: "sarcasm", pools: ["spectator_roast"], labeled: true },
+        { file: "IMG_5957.jpeg", label: "Беліссімо", cat: "flex", pools: ["defend_exact", "bito_clean"], labeled: true },
+        { file: "IMG_5965.jpeg", label: "Вишенька на торті", cat: "flex", pools: ["throw_in", "throw_in_heavy"], labeled: true },
+        { file: "IMG_9066.jpeg", label: "Лайф із пейн", cat: "shock", pools: ["take_huge", "lose_durak"], labeled: true },
+        { file: "IMG_9125.heic", label: "Фух", cat: "shock", pools: ["defend_exact", "bito_heavy"], labeled: true },
+        { file: "IMG_9126.jpeg", label: "Angry / злюкатись", cat: "shock", pools: ["take_huge", "throw_in_heavy"], labeled: true },
+
+        // 55 Earlier Repository Assets (Unlabeled by default, ready to be labeled visually in Studio)
+        { file: "7F04885E-8F63-446D-B2C2-8947A4693548.jpeg", label: "", cat: "sarcasm", pools: ["attack_six"], labeled: false },
+        { file: "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg", label: "", cat: "sarcasm", pools: ["attack_six"], labeled: false },
+        { file: "IMG_3933.jpeg", label: "", cat: "flex", pools: ["attack_ace"], labeled: false },
+        { file: "IMG_3657.jpeg", label: "", cat: "flex", pools: ["attack_ace"], labeled: false },
+        { file: "IMG_2443.jpeg", label: "", cat: "shock", pools: ["defend_trump_overkill"], labeled: false },
+        { file: "IMG_2027.jpeg", label: "", cat: "shock", pools: ["defend_trump_overkill"], labeled: false },
+        { file: "IMG_1889.jpeg", label: "", cat: "shock", pools: ["defend_trump_overkill"], labeled: false },
+        { file: "IMG_2211.jpeg", label: "", cat: "sarcasm", pools: ["defend_trump_overkill"], labeled: false },
+        { file: "IMG_4207.jpeg", label: "", cat: "sarcasm", pools: ["defend_trump_overkill"], labeled: false },
+        { file: "IMG_1462.jpeg", label: "", cat: "flex", pools: ["defend_exact"], labeled: false },
+        { file: "IMG_1366.jpeg", label: "", cat: "flex", pools: ["defend_exact"], labeled: false },
+        { file: "IMG_2584.jpeg", label: "", cat: "flex", pools: ["defend_exact", "bito_heavy"], labeled: false },
+        { file: "IMG_2630.jpeg", label: "", cat: "flex", pools: ["defend_exact"], labeled: false },
+        { file: "IMG_1291.jpeg", label: "", cat: "shock", pools: ["defend_stress"], labeled: false },
+        { file: "IMG_3297.jpeg", label: "", cat: "shock", pools: ["defend_stress"], labeled: false },
+        { file: "IMG_2367.jpeg", label: "", cat: "flex", pools: ["defend_stress", "bito_clean"], labeled: false },
+        { file: "IMG_3949.jpeg", label: "", cat: "shock", pools: ["defend_stress"], labeled: false },
+        { file: "IMG_3944.jpeg", label: "", cat: "shock", pools: ["defend_stress"], labeled: false },
+        { file: "IMG_1696.jpeg", label: "", cat: "sarcasm", pools: ["throw_in"], labeled: false },
+        { file: "IMG_2299.jpeg", label: "", cat: "sarcasm", pools: ["throw_in_heavy"], labeled: false },
+        { file: "IMG_2217.jpeg", label: "", cat: "sarcasm", pools: ["throw_in_heavy"], labeled: false },
+        { file: "IMG_4204.jpeg", label: "", cat: "sarcasm", pools: ["throw_in_heavy"], labeled: false },
+        { file: "IMG_4202.jpeg", label: "", cat: "sarcasm", pools: ["transfer"], labeled: false },
+        { file: "IMG_1697.jpeg", label: "", cat: "sarcasm", pools: ["transfer"], labeled: false },
+        { file: "IMG_3039.jpeg", label: "", cat: "shock", pools: ["transfer_chain"], labeled: false },
+        { file: "IMG_3580.jpeg", label: "", cat: "shock", pools: ["transfer_chain"], labeled: false },
+        { file: "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg", label: "", cat: "flex", pools: ["pass_through"], labeled: false },
+        { file: "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg", label: "", cat: "flex", pools: ["pass_through"], labeled: false },
+        { file: "IMG_3937.jpeg", label: "", cat: "flex", pools: ["pass_through"], labeled: false },
+        { file: "IMG_3940.jpeg", label: "", cat: "flex", pools: ["bito_clean"], labeled: false },
+        { file: "IMG_4201.jpeg", label: "", cat: "flex", pools: ["bito_heavy"], labeled: false },
+        { file: "IMG_2918.jpeg", label: "", cat: "shock", pools: ["take_small"], labeled: false },
+        { file: "IMG_3938.jpeg", label: "", cat: "shock", pools: ["take_small"], labeled: false },
+        { file: "IMG_4203.jpeg", label: "", cat: "shock", pools: ["take_huge"], labeled: false },
+        { file: "IMG_2917.jpeg", label: "", cat: "thinking", pools: ["deck_empty"], labeled: false },
+        { file: "IMG_1695.jpeg", label: "", cat: "thinking", pools: ["deck_empty"], labeled: false },
+        { file: "IMG_2218.jpeg", label: "", cat: "shock", pools: ["deck_empty"], labeled: false },
+        { file: "IMG_3934.jpeg", label: "", cat: "thinking", pools: ["timeout_slow"], labeled: false },
+        { file: "IMG_3957.jpeg", label: "", cat: "thinking", pools: ["timeout_slow"], labeled: false },
+        { file: "IMG_3945.jpeg", label: "", cat: "thinking", pools: ["timeout_slow"], labeled: false },
+        { file: "IMG_1480.jpeg", label: "", cat: "flex", pools: ["win_first"], labeled: false },
+        { file: "IMG_0261.jpeg", label: "", cat: "flex", pools: ["win_first"], labeled: false },
+        { file: "IMG_4199.jpeg", label: "", cat: "flex", pools: ["win_first"], labeled: false },
+        { file: "IMG_4113.webp", label: "", cat: "flex", pools: ["win_first", "rematch"], labeled: false },
+        { file: "IMG_2206.jpeg", label: "", cat: "shock", pools: ["lose_durak"], labeled: false },
+        { file: "IMG_3668.jpeg", label: "", cat: "shock", pools: ["lose_durak"], labeled: false },
+        { file: "IMG_3818.jpeg", label: "", cat: "shock", pools: ["lose_durak"], labeled: false },
+        { file: "IMG_4198.jpeg", label: "", cat: "shock", pools: ["lose_durak"], labeled: false },
+        { file: "IMG_1698.jpeg", label: "", cat: "flex", pools: ["rematch"], labeled: false },
+        { file: "IMG_4197.jpeg", label: "", cat: "flex", pools: ["rematch"], labeled: false },
+        { file: "IMG_1740.jpeg", label: "", cat: "sarcasm", pools: ["spectator_roast"], labeled: false },
+        { file: "IMG_1888.jpeg", label: "", cat: "sarcasm", pools: ["spectator_roast"], labeled: false },
+        { file: "IMG_3633.jpeg", label: "", cat: "sarcasm", pools: ["spectator_roast"], labeled: false },
+        { file: "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg", label: "", cat: "sarcasm", pools: ["spectator_roast"], labeled: false },
+        { file: "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg", label: "", cat: "sarcasm", pools: ["spectator_roast"], labeled: false }
+      ];
+
+      const THROW_CHIPS = [
         { id: "ALL", label: "🔥 Усі" },
         { id: "RECENT", label: "⭐ Останні" },
-        { id: "troll", label: "😈 Стьоб" },
-        { id: "pain", label: "😱 Біль/Шок" },
+        { id: "sarcasm", label: "😈 Стьоб" },
+        { id: "shock", label: "😱 Біль/Шок" },
         { id: "flex", label: "😎 Пафос/Бито" },
-        { id: "wait", label: "🤔 Думаю" },
+        { id: "thinking", label: "🤔 Думаю" },
         { id: "VIDEO", label: "🎬 Відео/GIF" }
       ];
 
-      let repoFileList = [];
-      let repoSyncDone = false;
-      const shuffleBags = {};
+      const STUDIO_CHIPS = [
+        { id: "UNLABELED", label: "🆕 Не підписані" },
+        { id: "ALL", label: "📋 Усі" },
+        { id: "LABELED", label: "✅ Підписані" },
+        { id: "VIDEO", label: "🎬 Відео / GIF" }
+      ];
 
-      function getStemAndExt(pathStr) {
-        const clean = String(pathStr || "").split("?")[0].split("#")[0];
-        const slashIdx = clean.lastIndexOf("/");
-        const base = slashIdx !== -1 ? clean.slice(slashIdx + 1) : clean;
+      const POOL_LABELS = {
+        four_of_a_kind: "Каре в один бій!",
+        attack_six: "Захід із шістки",
+        attack_ace: "Жорсткий захід!",
+        defend_trump_overkill: "Спалив старший козир",
+        defend_exact: "Точно в масть!",
+        defend_stress: "Важкий захист...",
+        throw_in: "Підкинув карту",
+        throw_in_heavy: "Масове підкидання!",
+        transfer: "Перевів на сусіда!",
+        transfer_chain: "Серія переводів!",
+        pass_through: "Проїзний!",
+        bito_clean: "Бито!",
+        bito_heavy: "Витримав штурм!",
+        take_small: "Забрав карти",
+        take_huge: "Забрав купу карт!",
+        deck_empty: "Колода порожня!",
+        timeout_slow: "Час спливає...",
+        win_first: "Вийшов із гри!",
+        lose_durak: "Залишився в дурнях!",
+        rematch: "Реванш почався!",
+        spectator_roast: "Реакція столу"
+      };
+
+      const MEME_POOLS = {};
+      const shuffleBags = {};
+      let repoFileList = [];
+      let remoteLabelsSha = null;
+
+      function getStemAndExt(filepath) {
+        const clean = String(filepath || "");
+        const base = clean.split("/").pop();
         const dotIdx = base.lastIndexOf(".");
+        if (dotIdx === -1) return { base, stem: base, ext: "" };
         return {
           base,
-          stem: dotIdx !== -1 ? base.slice(0, dotIdx) : base,
-          ext: dotIdx !== -1 ? base.slice(dotIdx) : ""
+          stem: base.slice(0, dotIdx),
+          ext: base.slice(dotIdx)
         };
       }
+
+      function getDisplayTitle(item) {
+        if (item.label && item.label.trim().length > 0) return item.label.trim();
+        return getStemAndExt(item.file).base;
+      }
+
+      function normalizeCat(rawCat) {
+        const c = String(rawCat || "").toLowerCase();
+        if (c === "sarcasm" || c.includes("стьоб")) return "sarcasm";
+        if (c === "shock" || c.includes("шок") || c.includes("біль")) return "shock";
+        if (c === "flex" || c.includes("пафос") || c.includes("бито")) return "flex";
+        if (c === "thinking" || c.includes("думаю") || c.includes("пауза")) return "thinking";
+        return "sarcasm";
+      }
+
+      function loadLocalStudioEdits() {
+        try {
+          const raw = localStorage.getItem(STUDIO_EDITS_KEY);
+          if (!raw) return;
+          const map = JSON.parse(raw);
+          if (!map || typeof map !== "object") return;
+          applyLabelDictionary(map, false);
+        } catch (_) {}
+      }
+
+      function saveLocalStudioEdits() {
+        try {
+          const out = {};
+          MEME_CATALOG.forEach(item => {
+            if (item.labeled && item.label && item.label.trim()) {
+              out[item.file] = { title: item.label.trim(), cat: item.cat };
+            }
+          });
+          localStorage.setItem(STUDIO_EDITS_KEY, JSON.stringify(out));
+        } catch (_) {}
+        updateMemeCountersUI();
+      }
+
+      function applyLabelDictionary(dict, overwriteLocalEdits = false) {
+        if (!dict || typeof dict !== "object") return;
+        let localOverrides = {};
+        if (!overwriteLocalEdits) {
+          try {
+            localOverrides = JSON.parse(localStorage.getItem(STUDIO_EDITS_KEY) || "{}") || {};
+          } catch (_) {}
+        }
+
+        Object.entries(dict).forEach(([fileKey, entry]) => {
+          if (!entry) return;
+          if (!overwriteLocalEdits && localOverrides[fileKey]) return;
+          const title = typeof entry === "string" ? entry : (entry.title || entry.label || "");
+          const cat = normalizeCat(typeof entry === "object" ? entry.cat : "sarcasm");
+          if (!title.trim()) return;
+
+          const { base, stem } = getStemAndExt(fileKey);
+          const uBase = base.toUpperCase();
+          const uStem = stem.toUpperCase();
+
+          let found = MEME_CATALOG.find(it =>
+            it.file === fileKey ||
+            getStemAndExt(it.file).base.toUpperCase() === uBase ||
+            getStemAndExt(it.file).stem.toUpperCase() === uStem
+          );
+          if (found) {
+            found.label = title.trim();
+            found.cat = cat;
+            found.labeled = true;
+            if (!found.pools || found.pools.length === 0) found.pools = [...(DEFAULT_CAT_POOLS[cat] || ["spectator_roast"])];
+          } else {
+            MEME_CATALOG.push({
+              file: fileKey,
+              label: title.trim(),
+              cat,
+              pools: [...(DEFAULT_CAT_POOLS[cat] || ["spectator_roast"])],
+              labeled: true
+            });
+          }
+        });
+        rebuildMemePools();
+        updateMemeCountersUI();
+      }
+
+      function rebuildMemePools() {
+        Object.keys(MEME_POOLS).forEach(k => delete MEME_POOLS[k]);
+        MEME_CATALOG.forEach(item => {
+          const pools = (item.pools && item.pools.length > 0) ? item.pools : (DEFAULT_CAT_POOLS[item.cat] || ["spectator_roast"]);
+          pools.forEach(p => {
+            if (!MEME_POOLS[p]) MEME_POOLS[p] = [];
+            if (!MEME_POOLS[p].includes(item.file)) MEME_POOLS[p].push(item.file);
+          });
+        });
+        Object.keys(shuffleBags).forEach(k => delete shuffleBags[k]);
+      }
+
+      function updateMemeCountersUI() {
+        const total = MEME_CATALOG.length;
+        const labeledCount = MEME_CATALOG.filter(it => it.labeled && it.label && it.label.trim().length > 0).length;
+        const lobbyCounter = document.getElementById("lobby-meme-counter");
+        if (lobbyCounter) lobbyCounter.textContent = `${labeledCount} / ${total}`;
+        const studioStats = document.getElementById("studioStatsText");
+        if (studioStats) studioStats.textContent = `Підписано: ${labeledCount} / ${total}`;
+      }
+
+      loadLocalStudioEdits();
+      rebuildMemePools();
+      updateMemeCountersUI();
 
       function applyRepoSyncToCatalog(files) {
         if (!Array.isArray(files) || files.length === 0) return;
         repoFileList = files;
-        repoSyncDone = true;
 
-        const mediaRegex = /\.(jpe?g|png|webp|gif|mp4|mov)$/i;
+        const mediaRegex = /\.(jpe?g|png|gif|webp|heic|mp4|mov)$/i;
         const repoMedia = files.filter(f => mediaRegex.test(f));
         if (repoMedia.length === 0) return;
 
-        const byBaseUpper = new Map();
-        const byStemUpper = new Map();
-        repoMedia.forEach(repoPath => {
-          const { base, stem } = getStemAndExt(repoPath);
-          byBaseUpper.set(base.toUpperCase(), repoPath);
-          if (!byStemUpper.has(stem.toUpperCase())) {
-            byStemUpper.set(stem.toUpperCase(), repoPath);
-          }
-        });
-
         const matchedRepoPaths = new Set();
+
         for (let i = MEME_CATALOG.length - 1; i >= 0; i--) {
           const item = MEME_CATALOG[i];
           const { base, stem } = getStemAndExt(item.file);
-          let realPath = byBaseUpper.get(base.toUpperCase()) || byStemUpper.get(stem.toUpperCase());
+          const upperBase = base.toUpperCase();
+          const upperStem = stem.toUpperCase();
 
-          if (!realPath) {
-            realPath = repoMedia.find(rp => {
-              const rBase = getStemAndExt(rp).base.toUpperCase();
-              return rBase.endsWith("_" + base.toUpperCase()) || rBase.startsWith(stem.toUpperCase() + ".");
+          let foundPath = repoMedia.find(rp => getStemAndExt(rp).base.toUpperCase() === upperBase);
+          if (!foundPath) {
+            foundPath = repoMedia.find(rp => getStemAndExt(rp).base.toUpperCase().endsWith("_" + upperBase));
+          }
+          if (!foundPath) {
+            foundPath = repoMedia.find(rp => {
+              const rStem = getStemAndExt(rp).stem.toUpperCase();
+              return rStem === upperStem || rStem.endsWith("_" + upperStem);
             });
           }
 
-          if (realPath) {
-            item.file = realPath;
-            matchedRepoPaths.add(realPath);
+          if (foundPath) {
+            item.file = foundPath;
+            matchedRepoPaths.add(foundPath);
           } else {
             MEME_CATALOG.splice(i, 1);
           }
         }
 
-        // Auto-discover any extra media files in KKyrylo/Duren not hardcoded in MEME_CATALOG
         repoMedia.forEach(repoPath => {
           if (matchedRepoPaths.has(repoPath)) return;
-          const { stem, ext } = getStemAndExt(repoPath);
-          const isVid = /\.(mp4|mov)$/i.test(ext);
           MEME_CATALOG.push({
             file: repoPath,
-            label: isVid ? `Відео ${stem}` : `Мем ${stem}`,
-            cat: isVid ? "troll" : "troll",
-            pools: ["spectator_roast", "throw_in"]
+            label: "",
+            cat: "sarcasm",
+            pools: ["spectator_roast", "throw_in"],
+            labeled: false
           });
         });
 
-        Object.keys(shuffleBags).forEach(k => delete shuffleBags[k]);
+        loadLocalStudioEdits();
         rebuildMemePools();
+        updateMemeCountersUI();
 
-        const pickerModal = document.getElementById("meme-picker-modal");
-        if (pickerModal && !pickerModal.classList.contains("hidden")) {
+        const modal = document.getElementById("meme-picker-modal");
+        if (modal && !modal.classList.contains("hidden")) {
           renderMemePickerGrid();
         }
       }
 
-      async function syncRepoMemes() {
+      async function fetchRemoteLabelsJson() {
         try {
-          const cacheKey = "durak_repo_index_v6";
-          const cachedRaw = localStorage.getItem(cacheKey);
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw);
-            if (parsed && Array.isArray(parsed.files) && parsed.files.length > 0 && (Date.now() - parsed.ts < 1800000)) {
-              applyRepoSyncToCatalog(parsed.files);
-              return;
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 4500);
+          const url = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/memes_labels.json?t=${Date.now()}`;
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (!res.ok) return;
+          const json = await res.json();
+          if (json && typeof json === "object") {
+            applyLabelDictionary(json, false);
+            const modal = document.getElementById("meme-picker-modal");
+            if (modal && !modal.classList.contains("hidden")) {
+              renderMemePickerGrid();
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function syncRepoMemes(forceRefresh = false) {
+        try {
+          const cacheKey = "durak_repo_tree_v8";
+          if (!forceRefresh) {
+            const cachedRaw = localStorage.getItem(cacheKey);
+            if (cachedRaw) {
+              const parsed = JSON.parse(cachedRaw);
+              if (parsed && Array.isArray(parsed.files) && parsed.files.length > 0 && (Date.now() - parsed.ts < 1800000)) {
+                applyRepoSyncToCatalog(parsed.files);
+                fetchRemoteLabelsJson();
+                return;
+              }
             }
           }
 
-          const rootRes = await fetch("https://api.github.com/repos/KKyrylo/Duren/contents/");
-          if (!rootRes.ok) return;
-          const rootItems = await rootRes.json();
-          if (!Array.isArray(rootItems)) return;
-
-          const discovered = [];
-          const subDirs = [];
-
-          rootItems.forEach(it => {
-            if (!it || !it.path) return;
-            if (it.type === "file") discovered.push(it.path);
-            else if (it.type === "dir" && /^(memes|assets|img|images|media|stickers)$/i.test(it.name)) {
-              subDirs.push(it.path);
-            }
-          });
-
-          for (const dirPath of subDirs) {
+          let discovered = [];
+          for (const branch of ["main", "master"]) {
             try {
-              const subRes = await fetch(`https://api.github.com/repos/KKyrylo/Duren/contents/${encodeURIComponent(dirPath)}`);
-              if (subRes.ok) {
-                const subItems = await subRes.json();
-                if (Array.isArray(subItems)) {
-                  subItems.forEach(sit => {
-                    if (sit && sit.type === "file" && sit.path) discovered.push(sit.path);
-                  });
-                }
+              const ctrl = new AbortController();
+              const tid = setTimeout(() => ctrl.abort(), 5000);
+              const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${branch}?recursive=1`, { signal: ctrl.signal });
+              clearTimeout(tid);
+              if (!res.ok) continue;
+              const data = await res.json();
+              if (data && Array.isArray(data.tree)) {
+                discovered = data.tree
+                  .filter(node => node && node.type === "blob" && node.path)
+                  .map(node => node.path);
+                if (discovered.length > 0) break;
               }
             } catch (_) {}
           }
@@ -1432,6 +1520,7 @@
               localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), files: discovered }));
             } catch (_) {}
           }
+          await fetchRemoteLabelsJson();
         } catch (_) {}
       }
 
@@ -1537,16 +1626,16 @@
       function renderStaticVideoCard(containerEl) {
         if (!containerEl) return;
         containerEl.innerHTML = `
-          <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#0e261d] via-[#071510] to-[#040b08] p-2 text-center select-none pointer-events-none">
-            <div class="w-10 h-10 rounded-full bg-[#e2b857]/20 border border-[#e2b857]/70 flex items-center justify-center text-base text-[#f5e09d] shadow-md">
+          <div class="w-full h-full flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-[#0e261d] via-[#071510] to-[#040b08] p-2 text-center select-none pointer-events-none">
+            <div class="w-9 h-9 rounded-full bg-[#e2b857]/20 border border-[#e2b857]/70 flex items-center justify-center text-sm text-[#f5e09d] shadow-md">
               ▶
             </div>
-            <span class="text-[10px] font-black uppercase tracking-wider text-[#f3dc96]">Відео-мем</span>
+            <span class="text-[9.5px] font-black uppercase tracking-wider text-[#f3dc96]">Відео-мем</span>
           </div>
         `;
       }
 
-      function attachSmartMedia(containerEl, urls, cssClass, onAllFailed, allowVideoMount = true) {
+      function attachSmartMedia(containerEl, urls, cssClass, onAllFailed, allowVideoMount = true, videoOptions = {}) {
         if (!containerEl || !urls || urls.length === 0) {
           if (typeof onAllFailed === "function") onAllFailed();
           return;
@@ -1555,7 +1644,6 @@
         const primaryUrl = urls[0];
         const isPureVideo = isVideoUrl(primaryUrl);
 
-        // Only .mp4/.mov videos use static play-badge cards inside the drawer/preview; images & GIFs always use <img>
         if (!allowVideoMount && isPureVideo) {
           renderStaticVideoCard(containerEl);
           return;
@@ -1572,7 +1660,6 @@
 
           const currentUrl = urls[idx++];
 
-          // If browsing/confirming in drawer and we hit a video candidate while looking for an image, stop before mounting <video>
           if (!allowVideoMount && isVideoUrl(currentUrl)) {
             containerEl.innerHTML = "";
             if (typeof onAllFailed === "function") onAllFailed();
@@ -1581,40 +1668,76 @@
 
           if (isVideoUrl(currentUrl)) {
             containerEl.innerHTML = "";
+            containerEl.style.position = "relative";
             const vid = document.createElement("video");
             vid.className = cssClass;
-            vid.muted = true;
-            vid.defaultMuted = true;
-            vid.loop = true;
+            const wantMuted = !soundEnabled;
+            vid.muted = wantMuted;
+            vid.defaultMuted = wantMuted;
+            vid.volume = 1.0;
+            vid.loop = false;
             vid.autoplay = true;
             vid.playsInline = true;
             vid.disablePictureInPicture = true;
-            vid.preload = "metadata";
-            vid.setAttribute("muted", "");
-            vid.setAttribute("loop", "");
+            vid.preload = "auto";
+            if (wantMuted) vid.setAttribute("muted", "");
             vid.setAttribute("autoplay", "");
             vid.setAttribute("playsinline", "");
             vid.setAttribute("webkit-playsinline", "");
             vid.setAttribute("x-webkit-airplay", "deny");
             vid.setAttribute("disablePictureInPicture", "");
             vid.setAttribute("controlsList", "nodownload nofullscreen noremoteplayback");
-            vid.src = currentUrl + "#t=0.001";
+            vid.src = currentUrl;
 
-            vid.onloadeddata = () => {
-              vid.play().catch(() => {});
+            vid.onended = () => {
+              if (typeof videoOptions.onVideoEnded === "function") {
+                videoOptions.onVideoEnded();
+              }
             };
             vid.onerror = () => {
               tryNext();
             };
             containerEl.appendChild(vid);
-            vid.play().catch(() => {});
+
+            const showTapToUnmuteBadge = () => {
+              if (!soundEnabled || containerEl.querySelector("[data-unmute-badge]")) return;
+              const slotEl = document.getElementById("meme-sticker-slot");
+              if (slotEl) slotEl.style.setProperty("pointer-events", "auto", "important");
+              const badge = document.createElement("button");
+              badge.type = "button";
+              badge.dataset.unmuteBadge = "1";
+              badge.className = "absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full bg-black/90 border border-[#e2b857] text-[10px] font-extrabold text-[#f5e09d] whitespace-nowrap shadow-lg pointer-events-auto active:scale-95";
+              badge.textContent = "🔊 Увімкнути звук";
+              badge.addEventListener("click", e => {
+                e.stopPropagation();
+                vid.muted = false;
+                vid.volume = 1.0;
+                vid.play().catch(() => {});
+                badge.remove();
+                if (slotEl) slotEl.style.setProperty("pointer-events", "none", "important");
+              });
+              containerEl.appendChild(badge);
+            };
+
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                vid.muted = true;
+                vid.setAttribute("muted", "");
+                vid.play().then(() => {
+                  showTapToUnmuteBadge();
+                }).catch(() => {
+                  tryNext();
+                });
+              });
+            }
           } else {
             let img = containerEl.querySelector("img");
             if (!img) {
               containerEl.innerHTML = "";
               img = document.createElement("img");
               img.alt = "";
-              img.loading = "eager";
+              img.loading = "lazy";
               containerEl.appendChild(img);
             }
             img.className = cssClass || "w-full h-full object-cover block";
@@ -1628,6 +1751,23 @@
         tryNext();
       }
 
+      function dismissActiveMemePopup(immediate = false) {
+        clearTimeout(maybeRenderMemeEvent._clearT);
+        const slot = document.getElementById("meme-sticker-slot");
+        if (!slot) return;
+        slot.style.setProperty("pointer-events", "none", "important");
+        const box = slot.firstElementChild;
+        if (!box) return;
+        if (immediate) {
+          slot.innerHTML = "";
+          return;
+        }
+        box.classList.add("closing");
+        setTimeout(() => {
+          if (slot.firstElementChild === box) slot.innerHTML = "";
+        }, 380);
+      }
+
       function maybeRenderMemeEvent(st) {
         if (!memesEnabled || !st || !st.memeEvent) return;
         const ev = st.memeEvent;
@@ -1635,9 +1775,9 @@
         const now = Date.now();
         if (!ev.manual && now - lastMemeShownAt < 3400) return;
 
-        // Never mount active popup video while the meme picker drawer is open
         const pickerModal = document.getElementById("meme-picker-modal");
-        if (pickerModal && !pickerModal.classList.contains("hidden") && isVideoUrl(ev.file)) {
+        const isVideo = isVideoUrl(ev.file);
+        if (pickerModal && !pickerModal.classList.contains("hidden") && isVideo) {
           return;
         }
 
@@ -1650,8 +1790,11 @@
         const slot = document.getElementById("meme-sticker-slot");
         if (!slot) return;
 
+        clearTimeout(maybeRenderMemeEvent._clearT);
+        slot.style.setProperty("pointer-events", "none", "important");
+
         slot.innerHTML = `
-          <div id="memePopup" class="meme-card-box">
+          <div id="memePopup" class="meme-card-box ${isVideo ? "video-popup" : ""}">
             <div class="px-2 py-1 text-[10px] font-extrabold text-[#f3dc96] truncate text-center bg-black/95 border-b border-[#e2b857]/30">
               від ${escapeHtml(ev.senderName)}
             </div>
@@ -1663,14 +1806,26 @@
         const mediaBox = document.getElementById("active-meme-media");
         if (mediaBox) {
           attachSmartMedia(mediaBox, urls, "", () => {
-            slot.innerHTML = "";
-          }, true);
+            dismissActiveMemePopup(true);
+          }, true, {
+            onVideoEnded: () => {
+              clearTimeout(maybeRenderMemeEvent._clearT);
+              maybeRenderMemeEvent._clearT = setTimeout(() => {
+                dismissActiveMemePopup(false);
+              }, 600);
+            }
+          });
         }
 
-        clearTimeout(maybeRenderMemeEvent._clearT);
-        maybeRenderMemeEvent._clearT = setTimeout(() => {
-          if (slot.firstElementChild) slot.innerHTML = "";
-        }, 3400);
+        if (isVideo) {
+          maybeRenderMemeEvent._clearT = setTimeout(() => {
+            dismissActiveMemePopup(false);
+          }, 25000);
+        } else {
+          maybeRenderMemeEvent._clearT = setTimeout(() => {
+            dismissActiveMemePopup(true);
+          }, 3400);
+        }
       }
 
       /* ==================== 4. GAME ENGINE & RULES ==================== */
@@ -2296,17 +2451,28 @@
         }, 700);
       }
 
-      /* ==================== 7. MULTI-CDN WSS MQTT MULTIPLAYER ==================== */
+      /* ==================== 7. FAST NON-HANGING MULTI-CDN + MULTI-BROKER WSS MQTT ==================== */
       const MQTT_CDNS = [
-        "https://unpkg.com/mqtt/dist/mqtt.min.js",
-        "https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js",
+        "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+        "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js",
         "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"
       ];
       const BROKERS = [
+        "wss://broker.emqx.io:8084/mqtt",
         "wss://broker.hivemq.com:8884/mqtt",
-        "wss://broker.emqx.io:8084/mqtt"
+        "wss://test.mosquitto.org:8081/mqtt"
       ];
       let mqttScriptLoading = false;
+      let activeFailoverTimer = null;
+
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          localChannel = new BroadcastChannel("duren_office_club_local_v2");
+          localChannel.onmessage = e => {
+            if (e && e.data) handleMqttMessage(e.data);
+          };
+        }
+      } catch (_) {}
 
       function setMqttBadge(status) {
         const badge = document.getElementById("connStatus");
@@ -2315,8 +2481,8 @@
           badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
           badge.innerHTML = "<span>🟢 Онлайн</span>";
         } else if (status === "err") {
-          badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-200 border border-red-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
-          badge.innerHTML = "<span>🔴 Офлайн</span>";
+          badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
+          badge.innerHTML = "<span>🟠 Офлайн (натисніть)</span>";
         } else {
           badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
           badge.innerHTML = "<span>🟡 Підключення...</span>";
@@ -2338,18 +2504,36 @@
         const s = document.createElement("script");
         s.src = MQTT_CDNS[idx];
         s.async = true;
+
+        let settled = false;
+        const scriptTimeout = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          mqttScriptLoading = false;
+          s.remove();
+          loadMqttScriptChain(idx + 1);
+        }, 2500);
+
         s.onload = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(scriptTimeout);
           mqttScriptLoading = false;
           connectMqttBroker();
         };
         s.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(scriptTimeout);
           mqttScriptLoading = false;
+          s.remove();
           loadMqttScriptChain(idx + 1);
         };
         document.head.appendChild(s);
       }
 
       function initMqttWithDynamicLoader() {
+        clearTimeout(activeFailoverTimer);
         if (typeof window.mqtt === "undefined" || !window.mqtt.connect) {
           loadMqttScriptChain(0);
         } else {
@@ -2359,59 +2543,67 @@
 
       function connectMqttBroker() {
         try {
+          clearTimeout(activeFailoverTimer);
           if (typeof window.mqtt === "undefined" || !window.mqtt.connect) {
             setMqttBadge("err");
             return;
           }
           if (mqttClient) {
             try { mqttClient.end(true); } catch (_) {}
+            mqttClient = null;
           }
 
           setMqttBadge("connecting");
           const url = BROKERS[brokerIdx % BROKERS.length];
-          mqttClient = window.mqtt.connect(url, {
+          const client = window.mqtt.connect(url, {
             clientId: "durak_" + myClientId + "_" + Math.random().toString(36).slice(2, 6),
             clean: true,
-            connectTimeout: 4000,
+            connectTimeout: 3500,
             reconnectPeriod: 0
           });
+          mqttClient = client;
 
-          const failoverTimer = setTimeout(() => {
+          activeFailoverTimer = setTimeout(() => {
+            if (mqttClient !== client) return;
             if (!mqttConnected) {
+              try { client.end(true); } catch (_) {}
               mqttRetryCount++;
-              if (mqttRetryCount <= 4) {
+              if (mqttRetryCount < BROKERS.length) {
                 brokerIdx++;
                 connectMqttBroker();
               } else {
                 setMqttBadge("err");
               }
             }
-          }, 3800);
+          }, 3500);
 
-          mqttClient.on("connect", () => {
-            clearTimeout(failoverTimer);
+          client.on("connect", () => {
+            if (mqttClient !== client) return;
+            clearTimeout(activeFailoverTimer);
             mqttConnected = true;
             mqttRetryCount = 0;
             setMqttBadge("ok");
             if (roomCode) {
-              mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
+              client.subscribe(`duren-office-club-v2/${roomCode}/#`);
               if (!isHost) publishRoomMsg({ type: "join_req", id: myClientId, name: getPlayerName() });
               else broadcastRoomSnapshot(false);
             }
           });
 
-          mqttClient.on("message", (topic, payload) => {
+          client.on("message", (topic, payload) => {
+            if (mqttClient !== client) return;
             try {
               handleMqttMessage(JSON.parse(payload.toString()));
             } catch (_) {}
           });
 
-          mqttClient.on("error", () => {
+          client.on("error", () => {
+            if (mqttClient !== client) return;
             mqttConnected = false;
-            setMqttBadge("err");
           });
 
-          mqttClient.on("close", () => {
+          client.on("close", () => {
+            if (mqttClient !== client) return;
             if (mqttConnected) {
               mqttConnected = false;
               setMqttBadge("err");
@@ -2423,10 +2615,16 @@
       }
 
       function publishRoomMsg(obj) {
-        if (!mqttClient || !mqttConnected || !roomCode) return;
-        try {
-          mqttClient.publish(`durak_office_club/${roomCode}/bus`, JSON.stringify(obj), { qos: 0 });
-        } catch (_) {}
+        if (!roomCode) return;
+        const envelope = { ...obj, _room: roomCode, _sender: myClientId };
+        if (mqttClient && mqttConnected) {
+          try {
+            mqttClient.publish(`duren-office-club-v2/${roomCode}/bus`, JSON.stringify(envelope), { qos: 0 });
+          } catch (_) {}
+        }
+        if (localChannel) {
+          try { localChannel.postMessage(envelope); } catch (_) {}
+        }
       }
 
       function broadcastRoomSnapshot(forceResetUI = false) {
@@ -2464,6 +2662,8 @@
 
       function handleMqttMessage(msg) {
         if (!msg || !roomCode) return;
+        if (msg._room && msg._room !== roomCode) return;
+        if (msg._sender && msg._sender === myClientId) return;
 
         if (msg.type === "MEME_EVENT" && msg.memeEvent) {
           if (gameState) {
@@ -3300,12 +3500,12 @@
           const iVoted = votes.includes(myClientId);
           votesEl.textContent = `Готові до реваншу: ${votes.length} / ${humanPlayers.length}`;
           rematchBtn.textContent = isHost
-            ? (votes.length > 0 ? `Почати реванш (${votes.length}/${humanPlayers.length})` : "Реванш")
-            : (iVoted ? "Очікуємо інших..." : "Реванш");
+            ? (votes.length > 0 ? `Почати реванш (${votes.length}/${humanPlayers.length})` : "🔄 Реванш")
+            : (iVoted ? "Очікуємо інших..." : "🔄 Реванш");
           rematchBtn.disabled = !isHost && iVoted;
         } else {
           votesEl.textContent = "";
-          rematchBtn.textContent = "Реванш";
+          rematchBtn.textContent = "🔄 Реванш";
           rematchBtn.disabled = false;
         }
       }
@@ -3336,7 +3536,8 @@
         renderResultModal();
       }
 
-      /* ==================== 10. MOBILE-ERGONOMIC MANUAL MEME DRAWER ==================== */
+      /* ==================== 10. MEME DRAWER + VISUAL LABELING & GITHUB STUDIO ==================== */
+      let drawerMode = "throw"; // "throw" | "studio"
       let activePickerCat = "ALL";
       let pickerSearchQuery = "";
       let selectedPickerMeme = null;
@@ -3366,7 +3567,7 @@
         const title = document.getElementById("memeConfirmTitle");
         if (!bar || !thumb || !title) return;
 
-        if (!selectedPickerMeme) {
+        if (!selectedPickerMeme || drawerMode !== "throw") {
           bar.classList.add("hidden");
           bar.classList.remove("flex");
           return;
@@ -3374,7 +3575,7 @@
 
         bar.classList.remove("hidden");
         bar.classList.add("flex");
-        title.textContent = selectedPickerMeme.label;
+        title.textContent = getDisplayTitle(selectedPickerMeme);
         thumb.innerHTML = "";
         const urls = resolveCandidateUrls(selectedPickerMeme.file);
         attachSmartMedia(thumb, urls, "w-full h-full object-cover block", () => {
@@ -3382,16 +3583,49 @@
         }, false);
       }
 
-      function openMemePicker() {
-        selectedPickerMeme = null;
+      function setDrawerMode(newMode) {
+        drawerMode = newMode === "studio" ? "studio" : "throw";
+        const btnThrow = document.getElementById("drawer-mode-throw");
+        const btnStudio = document.getElementById("drawer-mode-studio");
+        const studioBar = document.getElementById("studioToolbar");
+        const grid = document.getElementById("memeGrid");
+
+        if (btnThrow) btnThrow.classList.toggle("active", drawerMode === "throw");
+        if (btnStudio) btnStudio.classList.toggle("active", drawerMode === "studio");
+
+        if (drawerMode === "studio") {
+          selectedPickerMeme = null;
+          if (studioBar) {
+            studioBar.classList.remove("hidden");
+            studioBar.classList.add("flex");
+          }
+          if (grid) grid.classList.add("studio-mode");
+          if (!STUDIO_CHIPS.some(c => c.id === activePickerCat)) {
+            activePickerCat = "UNLABELED";
+          }
+          updateMemeCountersUI();
+        } else {
+          if (studioBar) {
+            studioBar.classList.add("hidden");
+            studioBar.classList.remove("flex");
+          }
+          if (grid) grid.classList.remove("studio-mode");
+          if (!THROW_CHIPS.some(c => c.id === activePickerCat)) {
+            activePickerCat = "ALL";
+          }
+        }
+
         updateMemeConfirmBar();
-        // Clear any active video popup before opening drawer so iOS Safari cannot promote it to fullscreen
-        const slot = document.getElementById("meme-sticker-slot");
-        if (slot) slot.innerHTML = "";
-        const modal = document.getElementById("meme-picker-modal");
-        modal.classList.remove("hidden");
         renderMemePickerTabs();
         renderMemePickerGrid();
+      }
+
+      function openMemePicker(requestedMode = "throw") {
+        selectedPickerMeme = null;
+        dismissActiveMemePopup(true);
+        const modal = document.getElementById("meme-picker-modal");
+        if (modal) modal.classList.remove("hidden");
+        setDrawerMode(requestedMode);
       }
 
       function closeMemePicker() {
@@ -3404,7 +3638,8 @@
       function renderMemePickerTabs() {
         const tabsEl = document.getElementById("meme-picker-tabs");
         if (!tabsEl) return;
-        tabsEl.innerHTML = PICKER_CHIPS.map(chip => `
+        const chips = drawerMode === "studio" ? STUDIO_CHIPS : THROW_CHIPS;
+        tabsEl.innerHTML = chips.map(chip => `
           <button type="button" data-picker-cat="${chip.id}" class="seg-btn ${activePickerCat === chip.id ? "active" : ""} px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0">
             ${chip.label}
           </button>
@@ -3419,6 +3654,43 @@
         });
       }
 
+      function openMemeLightbox(item) {
+        const lb = document.getElementById("memeLightbox");
+        const media = document.getElementById("lightboxMedia");
+        const cap = document.getElementById("lightboxCaption");
+        if (!lb || !media || !cap) return;
+
+        media.innerHTML = "";
+        const urls = resolveCandidateUrls(item.file);
+        const isVid = isVideoUrl(item.file);
+
+        if (isVid && urls.length > 0) {
+          const v = document.createElement("video");
+          v.src = urls[0];
+          v.controls = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          v.setAttribute("playsinline", "");
+          v.setAttribute("webkit-playsinline", "");
+          v.className = "max-w-[92vw] max-h-[70vh] rounded-2xl border border-[#e2b857]/50";
+          media.appendChild(v);
+        } else {
+          attachSmartMedia(media, urls, "max-w-[92vw] max-h-[70vh] rounded-2xl object-contain border border-[#e2b857]/50", () => {
+            media.innerHTML = `<div class="p-6 text-xs text-white/70">Не вдалося завантажити прев'ю</div>`;
+          }, false);
+        }
+
+        cap.textContent = `${item.file}${item.label ? " — " + item.label : ""}`;
+        lb.classList.remove("hidden");
+      }
+
+      function closeMemeLightbox() {
+        const lb = document.getElementById("memeLightbox");
+        const media = document.getElementById("lightboxMedia");
+        if (media) media.innerHTML = "";
+        if (lb) lb.classList.add("hidden");
+      }
+
       function renderMemePickerGrid() {
         const grid = document.getElementById("memeGrid");
         if (!grid) return;
@@ -3426,28 +3698,139 @@
 
         let items = [...MEME_CATALOG];
 
-        if (activePickerCat === "RECENT") {
-          const recentFiles = getRecentMemeFiles();
-          const mapByFile = new Map(MEME_CATALOG.map(it => [it.file, it]));
-          items = recentFiles.map(f => mapByFile.get(f)).filter(Boolean);
-        } else if (activePickerCat === "VIDEO") {
-          items = items.filter(it => /\.(mp4|gif|webp)$/i.test(it.file));
-        } else if (activePickerCat !== "ALL") {
-          items = items.filter(it => it.cat === activePickerCat);
+        if (drawerMode === "studio") {
+          if (activePickerCat === "UNLABELED") {
+            items = items.filter(it => !it.labeled || !it.label || !it.label.trim());
+          } else if (activePickerCat === "LABELED") {
+            items = items.filter(it => it.labeled && it.label && it.label.trim().length > 0);
+          } else if (activePickerCat === "VIDEO") {
+            items = items.filter(it => /\.(mp4|mov|gif|webp)$/i.test(it.file));
+          }
+        } else {
+          if (activePickerCat === "RECENT") {
+            const recentFiles = getRecentMemeFiles();
+            const mapByFile = new Map(MEME_CATALOG.map(it => [it.file, it]));
+            items = recentFiles.map(f => mapByFile.get(f)).filter(Boolean);
+          } else if (activePickerCat === "VIDEO") {
+            items = items.filter(it => /\.(mp4|mov|gif|webp)$/i.test(it.file));
+          } else if (activePickerCat !== "ALL") {
+            items = items.filter(it => it.cat === activePickerCat);
+          }
         }
 
         if (pickerSearchQuery) {
           const q = pickerSearchQuery.toLowerCase();
-          items = items.filter(it => it.label.toLowerCase().includes(q) || it.file.toLowerCase().includes(q));
+          items = items.filter(it =>
+            getDisplayTitle(it).toLowerCase().includes(q) ||
+            it.file.toLowerCase().includes(q)
+          );
         }
 
         if (items.length === 0) {
-          grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs font-semibold text-emerald-100/60">
-            ${activePickerCat === "RECENT" ? "Тут з'являться меми, які ви вже кидали" : "Нічого не знайдено за цим запитом"}
+          grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs font-semibold text-emerald-100/65">
+            ${drawerMode === "studio" && activePickerCat === "UNLABELED"
+              ? "Усі меми з репозиторію вже підписані! 🎉"
+              : (activePickerCat === "RECENT" ? "Тут з'являться меми, які ви вже кидали" : "Нічого не знайдено за цим запитом")}
           </div>`;
           return;
         }
 
+        if (drawerMode === "studio") {
+          const STUDIO_CATS = [
+            { id: "sarcasm", label: "Стьоб" },
+            { id: "shock", label: "Шок" },
+            { id: "flex", label: "Пафос" },
+            { id: "thinking", label: "Думаю" }
+          ];
+
+          items.forEach((it, idx) => {
+            const row = document.createElement("div");
+            const isLabeled = Boolean(it.labeled && it.label && it.label.trim());
+            row.className = `studio-card ${isLabeled ? "is-labeled" : ""}`;
+
+            const thumb = document.createElement("div");
+            thumb.className = "studio-thumb";
+            thumb.title = "Натисніть, щоб збільшити";
+            thumb.addEventListener("click", () => openMemeLightbox(it));
+
+            const urls = resolveCandidateUrls(it.file);
+            attachSmartMedia(thumb, urls, "w-full h-full object-cover block", () => {
+              thumb.innerHTML = `<div class="w-full h-full flex items-center justify-center p-1 text-[10px] text-white/50 text-center break-all">${escapeHtml(getStemAndExt(it.file).base)}</div>`;
+            }, false);
+
+            const numBadge = document.createElement("span");
+            numBadge.className = "absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9.5px] font-black text-[#f3dc96]";
+            numBadge.textContent = `#${idx + 1}`;
+            thumb.appendChild(numBadge);
+
+            if (isVideoUrl(it.file)) {
+              const vBadge = document.createElement("span");
+              vBadge.className = "absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] font-black text-[#f3dc96]";
+              vBadge.textContent = "▶ MP4";
+              thumb.appendChild(vBadge);
+            } else if (it.file.toLowerCase().endsWith(".gif")) {
+              const gBadge = document.createElement("span");
+              gBadge.className = "absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/85 text-[9px] font-black text-[#f3dc96]";
+              gBadge.textContent = "GIF";
+              thumb.appendChild(gBadge);
+            }
+
+            const fields = document.createElement("div");
+            fields.className = "flex-1 min-w-0 flex flex-col justify-between gap-1.5";
+
+            const topMeta = document.createElement("div");
+            topMeta.className = "flex items-center justify-between gap-1";
+            const fileLabel = document.createElement("span");
+            fileLabel.className = "text-[10.5px] font-mono text-emerald-100/60 truncate";
+            fileLabel.textContent = getStemAndExt(it.file).base;
+            const statusDot = document.createElement("span");
+            statusDot.className = "text-[10.5px] font-extrabold text-emerald-300 shrink-0";
+            statusDot.textContent = isLabeled ? "✓ Підписано" : "";
+            topMeta.append(fileLabel, statusDot);
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "studio-label-input w-full px-2.5 py-1.5 rounded-xl bg-black/60 border border-[#e2b857]/35 font-semibold text-white placeholder-white/35 focus:outline-none focus:border-[#e2b857]";
+            input.value = it.label || "";
+            input.placeholder = "Впиши назву або ключові слова...";
+            input.addEventListener("input", () => {
+              it.label = input.value;
+              it.labeled = Boolean(it.label.trim());
+              row.classList.toggle("is-labeled", it.labeled);
+              statusDot.textContent = it.labeled ? "✓ Підписано" : "";
+              if (!it.pools || it.pools.length === 0) {
+                it.pools = [...(DEFAULT_CAT_POOLS[it.cat] || ["spectator_roast"])];
+              }
+              saveLocalStudioEdits();
+              rebuildMemePools();
+            });
+
+            const catRow = document.createElement("div");
+            catRow.className = "grid grid-cols-4 gap-1";
+            STUDIO_CATS.forEach(c => {
+              const cb = document.createElement("button");
+              cb.type = "button";
+              cb.className = `seg-btn ${it.cat === c.id ? "active" : ""} py-1 rounded-lg text-[10.5px]`;
+              cb.textContent = c.label;
+              cb.addEventListener("click", () => {
+                it.cat = c.id;
+                it.pools = [...(DEFAULT_CAT_POOLS[c.id] || ["spectator_roast"])];
+                catRow.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+                cb.classList.add("active");
+                saveLocalStudioEdits();
+                rebuildMemePools();
+              });
+              catRow.appendChild(cb);
+            });
+
+            fields.append(topMeta, input, catRow);
+            row.append(thumb, fields);
+            grid.appendChild(row);
+          });
+          return;
+        }
+
+        // THROW MODE: 2-Column Large Cards with Confirm Bar
         items.forEach(it => {
           const cardBtn = document.createElement("button");
           cardBtn.type = "button";
@@ -3476,17 +3859,16 @@
 
           const captionBox = document.createElement("div");
           captionBox.className = "meme-caption-box";
-          captionBox.textContent = it.label;
+          captionBox.textContent = getDisplayTitle(it);
 
           cardBtn.appendChild(thumbWrap);
           cardBtn.appendChild(captionBox);
 
-          // 1st tap selects & opens big confirm bar; 2nd tap on already selected sends immediately
           cardBtn.addEventListener("click", () => {
             if (selectedPickerMeme && selectedPickerMeme.file === it.file) {
               const chosen = selectedPickerMeme;
               closeMemePicker();
-              sendManualMeme(chosen.file, chosen.label);
+              sendManualMeme(chosen.file, getDisplayTitle(chosen));
               return;
             }
             selectedPickerMeme = it;
@@ -3500,8 +3882,98 @@
         });
       }
 
+      function buildLabelsExportObject() {
+        const out = {};
+        MEME_CATALOG.forEach(it => {
+          if (it.labeled && it.label && it.label.trim()) {
+            out[it.file] = {
+              title: it.label.trim(),
+              cat: it.cat
+            };
+          }
+        });
+        return out;
+      }
+
+      async function commitLabelsToGitHub() {
+        const tokenInput = document.getElementById("ghTokenInput");
+        const statusEl = document.getElementById("ghPushStatus");
+        const commitBtn = document.getElementById("btn-commit-github");
+        if (!tokenInput || !statusEl) return;
+
+        const token = tokenInput.value.trim();
+        if (!token) {
+          statusEl.textContent = "⚠️ Вставте GitHub Token";
+          statusEl.classList.remove("hidden");
+          return;
+        }
+        try { localStorage.setItem(GH_TOKEN_KEY, token); } catch (_) {}
+
+        statusEl.textContent = "⏳ Зберігаю memes_labels.json у KKyrylo/Duren...";
+        statusEl.classList.remove("hidden");
+        if (commitBtn) commitBtn.disabled = true;
+
+        try {
+          const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/memes_labels.json`;
+          let currentSha = remoteLabelsSha;
+
+          const getRes = await fetch(apiUrl, {
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json"
+            }
+          });
+          if (getRes.ok) {
+            const getJson = await getRes.json();
+            if (getJson && getJson.sha) currentSha = getJson.sha;
+          }
+
+          const payloadObj = buildLabelsExportObject();
+          const jsonStr = JSON.stringify(payloadObj, null, 2);
+          const utf8Bytes = new TextEncoder().encode(jsonStr);
+          let binStr = "";
+          utf8Bytes.forEach(b => { binStr += String.fromCharCode(b); });
+          const base64Content = btoa(binStr);
+
+          const body = {
+            message: `Update memes_labels.json (${Object.keys(payloadObj).length} labeled memes)`,
+            content: base64Content
+          };
+          if (currentSha) body.sha = currentSha;
+
+          const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            throw new Error(errData.message || `HTTP ${putRes.status}`);
+          }
+
+          const putJson = await putRes.json();
+          if (putJson && putJson.content && putJson.content.sha) {
+            remoteLabelsSha = putJson.content.sha;
+          }
+
+          statusEl.textContent = `✅ Збережено в GitHub! Усі гравці тепер бачать ${Object.keys(payloadObj).length} назв.`;
+        } catch (err) {
+          statusEl.textContent = `❌ Помилка: ${err.message}`;
+        } finally {
+          if (commitBtn) commitBtn.disabled = false;
+        }
+      }
+
       function sendManualMeme(file, label) {
-        if (!gameState) return;
+        if (!gameState) {
+          showLobbyToast(`Мем «${label}» готовий — зайдіть у гру, щоб кинути в кімнату!`);
+          return;
+        }
         recordRecentMeme(file);
         const senderName = getPlayerName();
         queueDirectMeme(gameState, file, senderName, label);
@@ -3546,6 +4018,7 @@
         document.getElementById("game-view").classList.add("hidden");
         document.getElementById("lobby-view").classList.remove("hidden");
         syncRulesUI();
+        updateMemeCountersUI();
       }
 
       function bindGameControls() {
@@ -3568,8 +4041,11 @@
             }
           });
 
-          document.getElementById("btn-open-meme-picker").addEventListener("click", openMemePicker);
+          document.getElementById("btn-open-meme-picker").addEventListener("click", () => openMemePicker("throw"));
           document.getElementById("btn-close-meme-picker").addEventListener("click", closeMemePicker);
+          document.getElementById("drawer-mode-throw").addEventListener("click", () => setDrawerMode("throw"));
+          document.getElementById("drawer-mode-studio").addEventListener("click", () => setDrawerMode("studio"));
+
           document.getElementById("meme-picker-modal").addEventListener("click", e => {
             if (e.target.id === "meme-picker-modal") closeMemePicker();
           });
@@ -3581,7 +4057,60 @@
             if (!selectedPickerMeme) return;
             const chosen = selectedPickerMeme;
             closeMemePicker();
-            sendManualMeme(chosen.file, chosen.label);
+            sendManualMeme(chosen.file, getDisplayTitle(chosen));
+          });
+
+          document.getElementById("btn-sync-github-now").addEventListener("click", async e => {
+            const btn = e.currentTarget;
+            btn.textContent = "⏳...";
+            await syncRepoMemes(true);
+            btn.textContent = "✅ Готово";
+            setTimeout(() => { btn.textContent = "🔄 GitHub"; }, 1800);
+          });
+
+          document.getElementById("btn-toggle-gh-push").addEventListener("click", () => {
+            const panel = document.getElementById("ghPushPanel");
+            if (!panel) return;
+            const isHidden = panel.classList.contains("hidden");
+            panel.classList.toggle("hidden", !isHidden);
+            panel.classList.toggle("flex", isHidden);
+            try {
+              const savedPat = localStorage.getItem(GH_TOKEN_KEY);
+              const inp = document.getElementById("ghTokenInput");
+              if (savedPat && inp && !inp.value) inp.value = savedPat;
+            } catch (_) {}
+          });
+
+          document.getElementById("btn-commit-github").addEventListener("click", commitLabelsToGitHub);
+
+          document.getElementById("btn-copy-labels").addEventListener("click", e => {
+            const btn = e.currentTarget;
+            const lines = MEME_CATALOG
+              .filter(it => it.labeled && it.label && it.label.trim())
+              .map(it => `${it.file} => ${it.label.trim()} [${it.cat}]`)
+              .join("\n");
+            const ta = document.createElement("textarea");
+            ta.value = lines;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            btn.textContent = "✅ Скопійовано";
+            setTimeout(() => { btn.textContent = "📋 Список"; }, 2000);
+          });
+
+          document.getElementById("btn-download-json").addEventListener("click", () => {
+            const jsonStr = JSON.stringify(buildLabelsExportObject(), null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "memes_labels.json";
+            a.click();
+          });
+
+          document.getElementById("btnCloseLightbox").addEventListener("click", closeMemeLightbox);
+          document.getElementById("memeLightbox").addEventListener("click", e => {
+            if (e.target.id === "memeLightbox") closeMemeLightbox();
           });
 
           document.getElementById("btn-toggle-sound").addEventListener("click", e => {
@@ -3619,8 +4148,9 @@
         }
       }
 
+      bindLobbyUIImmediate();
       bindGameControls();
-      try { syncRepoMemes(); } catch (_) {}
+      try { syncRepoMemes(false); } catch (_) {}
       try { initMqttWithDynamicLoader(); } catch (_) {}
     })();
   </script>
