@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ДУРЕНЬ — Офісний Клуб</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --felt-center: #0e3225;
+      --felt-mid: #092219;
+      --felt-edge: #05130e;
+      --gold: #d4af37;
+      --gold-soft: #e6c975;
+      --gold-border: rgba(212, 175, 55, 0.26);
+      --glass-bg: rgba(9, 18, 14, 0.84);
+      --ivory: #fbfaf5;
+      --crimson: #b91c1c;
+      --obsidian: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--felt-edge);
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 40%, var(--felt-center) 0%, var(--felt-mid) 54%, var(--felt-edge) 100%);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow: hidden;
+    }
+
+    /* Subtle felt grain (strictly pointer-events: none) */
+    #app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    #table-frame {
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--gold-border);
+      border-radius: 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-border);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #e5c665 0%, #c8a24b 55%, #a88234 100%);
+      color: #091410;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+    .gold-btn:disabled {
+      opacity: 0.38;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+    }
+
+    .dark-btn {
+      background: rgba(15, 30, 24, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      color: #f3efe4;
+      font-weight: 600;
+      transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+    }
+    .dark-btn:active:not(:disabled) {
+      transform: scale(0.97);
+      background: rgba(24, 48, 38, 0.95);
+    }
+    .dark-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .crimson-btn {
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fef2f2;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(127, 29, 29, 0.35);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .crimson-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .seg-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: #f8e7b0;
+      font-weight: 600;
+    }
+
+    .turn-glow {
+      box-shadow: 0 0 0 1.5px var(--gold), 0 0 16px rgba(212, 175, 55, 0.38);
+    }
+
+    /* Playing cards */
+    .playing-card {
+      position: relative;
+      border-radius: 10px;
+      background: var(--ivory);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .playing-card svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    @keyframes cardDrop {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter {
+      animation: cardDrop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes goldPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.95), 0 0 18px rgba(212, 175, 55, 0.5); }
+    }
+    .target-highlight {
+      animation: goldPulse 1.3s infinite ease-in-out;
+      cursor: pointer;
+    }
+
+    .hand-card {
+      cursor: grab;
+      transform-origin: bottom center;
+      will-change: transform, left, bottom;
+      touch-action: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), left 0.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .hand-card.illegal {
+      opacity: 0.56;
+      filter: brightness(0.84);
+      cursor: default;
+    }
+    .hand-card.selected {
+      z-index: 60 !important;
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.62), 0 0 0 2px var(--gold);
+    }
+
+    .dragging-card {
+      position: fixed;
+      z-index: 45;
+      pointer-events: none;
+      transition: none !important;
+      will-change: transform;
+      box-shadow: 0 22px 42px rgba(0, 0, 0, 0.68), 0 0 0 1.5px rgba(212, 175, 55, 0.7);
+    }
+
+    #battleground {
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      border: 1.5px dashed transparent;
+      border-radius: 22px;
+    }
+    #battleground.drop-zone-active {
+      background: rgba(212, 175, 55, 0.08);
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: inset 0 0 26px rgba(212, 175, 55, 0.12);
+    }
+    .drop-target-hover {
+      box-shadow: 0 0 0 3px #f3d27a, 0 0 24px rgba(212, 175, 55, 0.72) !important;
+      transform: scale(1.07) !important;
+      z-index: 30 !important;
+    }
+
+    @keyframes proiznyiPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      18% { opacity: 1; transform: scale(1.04) translateY(0); }
+      82% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.92) translateY(-16px); }
+    }
+    .proiznyi-anim {
+      animation: proiznyiPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, -10px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.22s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="table-frame"></div>
+
+    <!-- TOP HUD -->
+    <header class="relative z-20 flex items-center justify-between px-3 pt-2 pb-1">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-menu" type="button" aria-label="Меню"
+          class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-[#e7d49e] active:scale-95 transition">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <button id="btn-rules" type="button" aria-label="Правила"
+          class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-[#e7d49e] font-serif font-bold text-base active:scale-95 transition">
+          ?
+        </button>
+      </div>
+
+      <button id="btn-room-pill" type="button" class="glass-panel px-3 py-1.5 rounded-full text-[11px] tracking-wide text-[#e8d59e] font-medium flex items-center gap-1.5 active:scale-95 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#d4af37]"></span>
+        <span id="mode-pill-text">Переводний • 5/6</span>
+      </button>
+
+      <button id="btn-sound" type="button" aria-label="Звук"
+        class="glass-panel w-10 h-10 rounded-xl flex items-center justify-center text-[#e7d49e] active:scale-95 transition">
+        <svg id="icon-sound-on" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- OPPONENTS ZONE -->
+    <section id="opponents-zone" class="relative z-10 flex items-center justify-center flex-wrap gap-1.5 px-2.5 py-1 min-h-[70px]">
+      <!-- Rendered dynamically -->
+    </section>
+
+    <!-- TABLE CENTER (DECK + BATTLEGROUND) -->
+    <main class="relative z-10 flex-1 flex flex-col justify-center px-3 min-h-0">
+      <div class="flex items-center justify-between px-1 mb-1.5">
+        <div id="deck-area" class="flex items-center gap-2">
+          <!-- Deck & Trump -->
+        </div>
+        <div class="glass-panel px-2.5 py-1 rounded-lg text-[11px] text-emerald-100/75 flex items-center gap-1.5">
+          <span>Відбій:</span>
+          <strong id="discard-count" class="text-[#e8d59e]">0</strong>
+        </div>
+      </div>
+
+      <div id="battleground" class="relative flex-1 flex items-center justify-center min-h-[168px] max-h-[260px] px-2 py-2">
+        <div id="drop-hint-badge" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 glass-panel px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#f5df9c] tracking-wide pointer-events-none shadow-lg">
+          Атакувати
+        </div>
+        <div id="transfer-drop-zone" class="hidden absolute bottom-2 right-2 z-30 glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-[#f5df9c] border border-[#d4af37]/60 shadow-lg transition-transform pointer-events-none">
+          Перевести →
+        </div>
+        <div id="table-pairs" class="grid grid-cols-3 gap-x-3 gap-y-2.5 items-center justify-items-center w-full max-w-[360px]">
+          <!-- Attack/Defense pairs -->
+        </div>
+        <div id="table-empty-hint" class="hidden text-center text-emerald-200/30 text-xs tracking-widest uppercase serif pointer-events-none">
+          Стіл вільний
+        </div>
+      </div>
+
+      <!-- Floating Choice Popover (Transfer vs Beat) -->
+      <div id="choice-popover" class="hidden absolute left-1/2 bottom-2 -translate-x-1/2 z-40 glass-panel rounded-2xl p-2 flex items-center gap-2 shadow-2xl">
+        <button id="btn-choice-transfer" type="button" class="gold-btn px-4 py-2.5 rounded-xl text-xs tracking-wide min-h-[42px]">
+          Перевести
+        </button>
+        <button id="btn-choice-beat" type="button" class="dark-btn px-4 py-2.5 rounded-xl text-xs tracking-wide min-h-[42px]">
+          Побити
+        </button>
+        <button id="btn-choice-cancel" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+    </main>
+
+    <!-- STATUS & ACTION BAR -->
+    <section class="relative z-20 px-3.5 pb-1">
+      <div class="flex flex-col items-center gap-1.5">
+        <div id="status-bar" class="glass-panel px-3.5 py-1.5 rounded-full text-xs text-center text-[#f3ecd8] font-medium max-w-full truncate">
+          Оберіть режим гри
+        </div>
+        <div id="action-buttons" class="flex items-center justify-center gap-2.5 w-full max-w-[380px] min-h-[46px]">
+          <!-- Contextual buttons -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAYER HAND (BOTTOM FAN) -->
+    <footer class="relative z-20 w-full h-[138px] sm:h-[152px] flex items-end justify-center pb-2 px-2 overflow-visible">
+      <div id="player-hand" class="relative w-full max-w-[430px] h-[124px] flex items-end justify-center">
+        <!-- Human cards -->
+      </div>
+    </footer>
+
+    <!-- DRAG LAYER (strictly pointer-events: none and below modals) -->
+    <div id="drag-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] glass-panel px-4 py-2 rounded-full text-xs text-[#f6e5b3] font-medium shadow-xl pointer-events-none whitespace-nowrap">
+    </div>
+
+    <!-- PROIZNYI OVERLAY (pointer-events: none) -->
+    <div id="proiznyi-overlay" class="hidden fixed inset-0 z-[65] flex flex-col items-center justify-center pointer-events-none bg-black/40 backdrop-blur-[2px]">
+      <div id="proiznyi-content" class="flex flex-col items-center gap-3">
+        <div id="proiznyi-card-slot" class="w-[96px] h-[138px] rounded-xl shadow-[0_0_32px_rgba(212,175,55,0.65)] ring-2 ring-[#d4af37]"></div>
+        <div id="proiznyi-label" class="glass-panel px-5 py-2 rounded-full text-sm font-semibold text-[#f5df9c] tracking-wide shadow-2xl">
+          Проїзний! Хід переведено
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN LOBBY MODAL (z-50) -->
+    <div id="lobby-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-black/75 backdrop-blur-sm">
+      <div class="glass-panel w-full max-w-[400px] rounded-3xl p-5 shadow-2xl max-h-[92dvh] overflow-y-auto">
+        <div class="flex items-start justify-between mb-3.5">
+          <div>
+            <h1 class="serif text-2xl font-bold tracking-[0.14em] text-[#e8cf86]">ДУРЕНЬ</h1>
+            <p class="text-[11px] text-emerald-200/65 tracking-wider uppercase mt-0.5">Офісний клуб</p>
+          </div>
+          <button id="btn-close-lobby" type="button" class="hidden w-9 h-9 rounded-xl bg-white/10 text-gray-200 flex items-center justify-center active:scale-95">
+            ✕
+          </button>
+        </div>
+
+        <!-- Tabs: Online vs Solo -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/35 border border-white/10 mb-4">
+          <button id="tab-online" type="button" class="seg-btn active py-2 rounded-xl text-xs">Онлайн з колегами</button>
+          <button id="tab-solo" type="button" class="seg-btn py-2 rounded-xl text-xs">Швидка гра (боти)</button>
+        </div>
+
+        <!-- TAB 1: ONLINE MULTIPLAYER -->
+        <div id="panel-online" class="space-y-4">
+          <div id="online-auth-status" class="text-[11px] text-emerald-200/70 text-center hidden">
+            Підключення до сервера...
+          </div>
+
+          <!-- Pre-room view -->
+          <div id="online-entry" class="space-y-3.5">
+            <div>
+              <label for="input-nickname" class="block text-[11px] uppercase tracking-wider text-emerald-100/70 mb-1.5">Твоє ім'я</label>
+              <input id="input-nickname" type="text" maxlength="14" placeholder="Наприклад: Тарас"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-[#d4af37]/35 text-sm text-white placeholder-emerald-100/35 focus:outline-none focus:border-[#d4af37]" />
+            </div>
+
+            <button id="btn-create-room" type="button" class="gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
+              Створити кімнату
+            </button>
+
+            <div class="flex items-center gap-2 py-0.5">
+              <div class="h-px flex-1 bg-white/10"></div>
+              <span class="text-[10px] uppercase tracking-widest text-emerald-100/45">або увійти за кодом</span>
+              <div class="h-px flex-1 bg-white/10"></div>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="input-room-code" type="text" maxlength="4" placeholder="КОД (4 симв.)"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-[#d4af37]/35 text-sm text-center font-bold tracking-[0.25em] uppercase text-[#f4df9b] placeholder-emerald-100/35 focus:outline-none focus:border-[#d4af37]" />
+              <button id="btn-join-room" type="button" class="dark-btn px-5 py-2.5 rounded-xl text-xs whitespace-nowrap">
+                Приєднатись
+              </button>
+            </div>
+          </div>
+
+          <!-- Waiting Room view -->
+          <div id="online-waiting" class="hidden space-y-3.5">
+            <div class="p-3.5 rounded-2xl bg-black/40 border border-[#d4af37]/35 text-center">
+              <div class="text-[10px] uppercase tracking-widest text-emerald-100/60 mb-1">Код кімнати</div>
+              <div id="waiting-room-code" class="serif text-3xl font-bold tracking-[0.28em] text-[#e8cf86] mb-2">----</div>
+              <button id="btn-copy-code" type="button" class="dark-btn px-4 py-1.5 rounded-xl text-[11px]">
+                Скопіювати код
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] uppercase tracking-wider text-emerald-100/70">Гравці (<span id="waiting-player-count">1</span>/6)</span>
+                <button id="btn-add-bot" type="button" class="hidden text-[11px] text-[#e8cf86] font-semibold px-2.5 py-1 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/35 active:scale-95">
+                  + Додати бота
+                </button>
+              </div>
+              <div id="waiting-players-list" class="space-y-1.5 max-h-[150px] overflow-y-auto">
+                <!-- Player rows -->
+              </div>
+            </div>
+
+            <!-- Host Rule Settings -->
+            <div id="online-rules-section" class="space-y-2.5 pt-1 border-t border-white/10">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-emerald-100/60 mb-1">Режим</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <button type="button" data-online-setting="mode" data-val="throwin" class="seg-btn py-1.5 rounded-lg text-[11px]">Підкид.</button>
+                    <button type="button" data-online-setting="mode" data-val="transfer" class="seg-btn py-1.5 rounded-lg text-[11px] active">Перевод.</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-emerald-100/60 mb-1">Підкидають</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <button type="button" data-online-setting="throwInMode" data-val="all" class="seg-btn py-1.5 rounded-lg text-[11px] active">Всі</button>
+                    <button type="button" data-online-setting="throwInMode" data-val="neighbors" class="seg-btn py-1.5 rounded-lg text-[11px]">Сусіди</button>
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-emerald-100/60 mb-1">Перший відбій</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <button type="button" data-online-setting="firstDiscardLimit" data-val="5" class="seg-btn py-1.5 rounded-lg text-[11px] active">5 карт</button>
+                    <button type="button" data-online-setting="firstDiscardLimit" data-val="6" class="seg-btn py-1.5 rounded-lg text-[11px]">6 карт</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase tracking-wider text-emerald-100/60 mb-1">Проїзний (1 раз)</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <button type="button" data-online-setting="allowProiznyi" data-val="true" class="seg-btn py-1.5 rounded-lg text-[11px] active">Увімк.</button>
+                    <button type="button" data-online-setting="allowProiznyi" data-val="false" class="seg-btn py-1.5 rounded-lg text-[11px]">Вимк.</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button id="btn-leave-room" type="button" class="dark-btn px-4 py-3 rounded-2xl text-xs">
+                Вийти
+              </button>
+              <button id="btn-start-online" type="button" disabled class="gold-btn flex-1 py-3 rounded-2xl text-sm tracking-wide">
+                Почати партію
+              </button>
+            </div>
+            <p id="waiting-guest-hint" class="hidden text-[11px] text-center text-emerald-200/65">
+              Очікуємо, поки хост почне партію...
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 2: SOLO VS BOTS -->
+        <div id="panel-solo" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-emerald-100/70 mb-1.5">Режим гри</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-solo-setting="mode" data-val="throwin" class="seg-btn py-2.5 rounded-xl text-xs">Підкидний</button>
+              <button type="button" data-solo-setting="mode" data-val="transfer" class="seg-btn py-2.5 rounded-xl text-xs active">Переводний</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-emerald-100/70 mb-1.5">Кількість гравців</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-solo-setting="playerCount" data-val="2" class="seg-btn py-2.5 rounded-xl text-xs">2 гравці</button>
+              <button type="button" data-solo-setting="playerCount" data-val="3" class="seg-btn py-2.5 rounded-xl text-xs">3 гравці</button>
+              <button type="button" data-solo-setting="playerCount" data-val="4" class="seg-btn py-2.5 rounded-xl text-xs active">4 гравці</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-emerald-100/70 mb-1.5">Хто підкидає</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-solo-setting="throwInMode" data-val="all" class="seg-btn py-2.5 rounded-xl text-xs active">Всі гравці</button>
+              <button type="button" data-solo-setting="throwInMode" data-val="neighbors" class="seg-btn py-2.5 rounded-xl text-xs">Тільки сусіди</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-emerald-100/70 mb-1.5">Перший відбій</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-solo-setting="firstDiscardLimit" data-val="5" class="seg-btn py-2.5 rounded-xl text-xs active">5 карт</button>
+              <button type="button" data-solo-setting="firstDiscardLimit" data-val="6" class="seg-btn py-2.5 rounded-xl text-xs">6 карт</button>
+            </div>
+          </div>
+
+          <div id="solo-proiznyi-wrap" class="p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-medium text-[#f1e4bc]">Перевод «проїзним» (1 раз за гру)</span>
+              <div class="flex gap-1.5">
+                <button type="button" data-solo-setting="allowProiznyi" data-val="true" class="seg-btn px-2.5 py-1 rounded-lg text-[11px] active">Увімк.</button>
+                <button type="button" data-solo-setting="allowProiznyi" data-val="false" class="seg-btn px-2.5 py-1 rounded-lg text-[11px]">Вимк.</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-emerald-100/55 leading-snug">
+              Показати козир того ж номіналу, щоб перевести хід без викладання карти.
+            </p>
+          </div>
+
+          <button id="btn-start-solo" type="button" class="gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
+            Почати партію з ботами
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULES MODAL -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="glass-panel w-full max-w-[380px] rounded-3xl p-5 shadow-2xl max-h-[85dvh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="serif text-lg font-bold text-[#e8cf86]">Керування та правила</h2>
+          <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-xl bg-white/10 text-gray-200 flex items-center justify-center">✕</button>
+        </div>
+        <ul class="space-y-2.5 text-xs text-emerald-50/85 leading-relaxed">
+          <li><strong class="text-[#e8cf86]">Перетягування пальцем:</strong> потягніть підсвічену карту вгору на стіл або прямо на карту суперника, щоб побити її.</li>
+          <li><strong class="text-[#e8cf86]">Хід тапом:</strong> торкніться карти, щоб підняти її, і торкніться ще раз (або цільової карти на столі), щоб зіграти.</li>
+          <li><strong class="text-[#e8cf86]">Козирі:</strong> автоматично згруповані праворуч у руці та позначені золотою крапкою.</li>
+          <li><strong class="text-[#e8cf86]">Переводний:</strong> поки жодна карта не бита, можна перевести хід картою того ж номіналу (якщо у наступного гравця достатньо карт).</li>
+          <li><strong class="text-[#e8cf86]">Проїзний:</strong> 1 раз за гру можна показати козир того ж номіналу кнопкою «Проїзний» — хід перейде далі без викладання карти.</li>
+        </ul>
+        <button id="btn-rules-ok" type="button" class="gold-btn w-full py-3 rounded-xl text-xs mt-4">Зрозуміло</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameover-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="glass-panel w-full max-w-[360px] rounded-3xl p-6 text-center shadow-2xl">
+        <div id="gameover-icon" class="text-4xl mb-2">👑</div>
+        <h2 id="gameover-title" class="serif text-2xl font-bold text-[#e8cf86] mb-1">Партію завершено</h2>
+        <p id="gameover-subtitle" class="text-xs text-emerald-100/75 mb-4"></p>
+        <div id="gameover-standings" class="space-y-1.5 mb-5 text-left"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-gameover-menu" type="button" class="dark-btn py-3 rounded-xl text-xs">Меню</button>
+          <button id="btn-gameover-rematch" type="button" class="gold-btn py-3 rounded-xl text-xs">Ще партію</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+     * 1. FIREBASE INIT (STRICT RULES: AUTH FIRST, SHARED PUBLIC PATH)
+     * ========================================================================= */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'durak-office-club';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          return false;
+        }
+        const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const fbApp = initializeApp(config);
+        db = getFirestore(fbApp);
+        auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        firebaseReady = true;
+        return true;
+      } catch (err) {
+        console.warn('Firebase init skipped:', err);
+        firebaseReady = false;
+        return false;
+      }
+    }
+
+    function getRoomRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'durak_rooms', code);
+    }
+
+    /* =========================================================================
+     * 2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+     * ========================================================================= */
+    const Sound = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playFlick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const len = Math.floor(this.ctx.sampleRate * 0.045);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, t);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(t);
+        } catch (e) {}
+      },
+      playThud() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(52, t + 0.09);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.095);
+        } catch (e) {}
+      },
+      playChime() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t + idx * 0.06);
+            gain.gain.setValueAtTime(0.08, t + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.06 + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + idx * 0.06);
+            osc.stop(t + idx * 0.06 + 0.36);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /* =========================================================================
+     * 3. HIGH-CRAFT SVG PLAYING CARDS
+     * ========================================================================= */
+    const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+    const SUIT_SYMBOL = { spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' };
+    const SUIT_COLOR = { spades: '#111827', clubs: '#111827', hearts: '#b91c1c', diamonds: '#b91c1c' };
+    const RANK_LABEL = { 6: '6', 7: '7', 8: '8', 9: '9', 10: '10', 11: 'В', 12: 'Д', 13: 'К', 14: 'Т' };
+
+    function suitPath(suit, cx, cy, size, fill) {
+      const s = size / 24;
+      if (suit === 'hearts') {
+        return `<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" fill="${fill}"/>`;
+      }
+      if (suit === 'diamonds') {
+        return `<path d="M12 2L20 12L12 22L4 12Z" transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" fill="${fill}"/>`;
+      }
+      if (suit === 'spades') {
+        return `<path d="M12 2C12 2 4 9.2 4 14.2C4 17.3 6.5 19.2 9.1 19.2C10.5 19.2 11.4 18.6 12 17.8C12.6 18.6 13.5 19.2 14.9 19.2C17.5 19.2 20 17.3 20 14.2C20 9.2 12 2 12 2ZM10.4 18.5L9 22H15L13.6 18.5H10.4Z" transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" fill="${fill}"/>`;
+      }
+      return `<path d="M12 3C9.8 3 8 4.8 8 7C8 8.2 8.5 9.3 9.4 10C8.8 9.8 8.1 9.7 7.4 9.7C5.2 9.7 3.4 11.5 3.4 13.7C3.4 15.9 5.2 17.7 7.4 17.7C9.1 17.7 10.6 16.6 11.2 15.1L9.6 21.5H14.4L12.8 15.1C13.4 16.6 14.9 17.7 16.6 17.7C18.8 17.7 20.6 15.9 20.6 13.7C20.6 11.5 18.8 9.7 16.6 9.7C15.9 9.7 15.2 9.8 14.6 10C15.5 9.3 16 8.2 16 7C16 4.8 14.2 3 12 3Z" transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" fill="${fill}"/>`;
+    }
+
+    function renderCardCenterArt(card) {
+      const color = SUIT_COLOR[card.suit];
+      const gold = '#c5a059';
+      if (card.rank === 14) {
+        return `
+          <circle cx="50" cy="70" r="24" fill="none" stroke="${gold}" stroke-width="1" opacity="0.45"/>
+          <circle cx="50" cy="70" r="20" fill="none" stroke="${gold}" stroke-width="0.6" stroke-dasharray="2 2" opacity="0.5"/>
+          ${suitPath(card.suit, 50, 70, 34, color)}
+        `;
+      }
+      if (card.rank === 13) {
+        return `
+          <rect x="26" y="42" width="48" height="56" rx="6" fill="none" stroke="${gold}" stroke-width="1" opacity="0.45"/>
+          <path d="M33 66 L36 52 L44 59 L50 47 L56 59 L64 52 L67 66 Z" fill="${gold}" stroke="${color}" stroke-width="1.2"/>
+          <rect x="33" y="68" width="34" height="4" rx="1.5" fill="${color}"/>
+          ${suitPath(card.suit, 50, 84, 18, color)}
+        `;
+      }
+      if (card.rank === 12) {
+        return `
+          <rect x="26" y="42" width="48" height="56" rx="6" fill="none" stroke="${gold}" stroke-width="1" opacity="0.45"/>
+          <path d="M35 65 Q42 50 50 58 Q58 50 65 65 Z" fill="none" stroke="${gold}" stroke-width="2"/>
+          <circle cx="50" cy="50" r="3" fill="${gold}"/>
+          <circle cx="37" cy="55" r="2.2" fill="${color}"/>
+          <circle cx="63" cy="55" r="2.2" fill="${color}"/>
+          <line x1="35" y1="68" x2="65" y2="68" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+          ${suitPath(card.suit, 50, 83, 18, color)}
+        `;
+      }
+      if (card.rank === 11) {
+        return `
+          <rect x="26" y="42" width="48" height="56" rx="6" fill="none" stroke="${gold}" stroke-width="1" opacity="0.45"/>
+          <path d="M38 52 H62 V66 C62 74 50 80 50 80 C50 80 38 74 38 66 Z" fill="none" stroke="${gold}" stroke-width="1.8"/>
+          <path d="M43 58 L50 53 L57 58" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>
+          ${suitPath(card.suit, 50, 68, 16, color)}
+        `;
+      }
+      return `
+        <rect x="28" y="44" width="44" height="52" rx="8" fill="none" stroke="${gold}" stroke-width="0.8" opacity="0.32"/>
+        ${suitPath(card.suit, 50, 70, 28, color)}
+      `;
+    }
+
+    function createCardSVG(card, isTrump) {
+      const color = SUIT_COLOR[card.suit];
+      const label = RANK_LABEL[card.rank];
+      const fontSize = label === '10' ? 18 : 21;
+      const trumpDot = isTrump
+        ? `<circle cx="84" cy="16" r="4" fill="#d4af37" stroke="#fbfaf5" stroke-width="1"/>`
+        : '';
+      return `
+        <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="98" height="138" rx="9" fill="#fbfaf5" stroke="#e5e0d0" stroke-width="1.5"/>
+          <rect x="4.5" y="4.5" width="91" height="131" rx="6.5" fill="none" stroke="#d4af37" stroke-opacity="0.22" stroke-width="0.8"/>
+          ${trumpDot}
+          <text x="14" y="25" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fontSize}" fill="${color}">${label}</text>
+          ${suitPath(card.suit, 14, 38, 14, color)}
+          ${renderCardCenterArt(card)}
+          <g transform="rotate(180 50 70)">
+            <text x="14" y="25" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${fontSize}" fill="${color}">${label}</text>
+            ${suitPath(card.suit, 14, 38, 14, color)}
+          </g>
+        </svg>
+      `;
+    }
+
+    function createCardBackSVG() {
+      return `
+        <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="lattice" width="14" height="14" patternUnits="userSpaceOnUse">
+              <path d="M7 0 L14 7 L7 14 L0 7 Z" fill="none" stroke="#d4af37" stroke-opacity="0.28" stroke-width="0.8"/>
+              <circle cx="7" cy="7" r="1.1" fill="#d4af37" fill-opacity="0.32"/>
+            </pattern>
+          </defs>
+          <rect x="1" y="1" width="98" height="138" rx="9" fill="#091c16" stroke="#c5a059" stroke-width="1.6"/>
+          <rect x="6" y="6" width="88" height="128" rx="6" fill="url(#lattice)" stroke="#d4af37" stroke-opacity="0.45" stroke-width="1"/>
+          <path d="M50 48 L64 70 L50 92 L36 70 Z" fill="#0d2920" stroke="#d4af37" stroke-width="1.3"/>
+          <circle cx="50" cy="70" r="6" fill="none" stroke="#e6c86e" stroke-width="1.2"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+     * 4. APP STATE & SETTINGS
+     * ========================================================================= */
+    const BOT_NAMES = ['Олег', 'Іра', 'Макс', 'Оля', 'Діма'];
+
+    const soloSettings = {
+      mode: 'transfer',
+      playerCount: 4,
+      throwInMode: 'all',
+      firstDiscardLimit: 5,
+      allowProiznyi: true
+    };
+
+    let modeType = 'online'; // 'online' | 'solo'
+    let roomCode = null;
+    let roomUnsub = null;
+    let gameState = null;    // Current active game state (both solo & online)
+    let myPlayerId = 'local-human';
+    let lastProiznyiTs = 0;
+
+    let selectedCardId = null;
+    let pendingChoiceCard = null;
+    let dragState = null;
+    let activeTimers = [];
+
+    function schedule(fn, ms) {
+      const id = setTimeout(() => {
+        activeTimers = activeTimers.filter(t => t !== id);
+        fn();
+      }, ms);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    /* =========================================================================
+     * 5. PURE DURAK RULES ENGINE (WORKS IDENTICALLY FOR SOLO & FIRESTORE)
+     * ========================================================================= */
+    function buildDeck() {
+      const deck = [];
+      let uid = 1;
+      for (const suit of SUITS) {
+        for (let rank = 6; rank <= 14; rank++) {
+          deck.push({ id: `c${uid++}`, suit, rank });
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function sortHand(hand, trumpSuit) {
+      const suitOrder = { spades: 0, hearts: 1, clubs: 2, diamonds: 3 };
+      return hand.sort((a, b) => {
+        const aT = a.suit === trumpSuit ? 1 : 0;
+        const bT = b.suit === trumpSuit ? 1 : 0;
+        if (aT !== bT) return aT - bT;
+        if (a.suit !== b.suit) return suitOrder[a.suit] - suitOrder[b.suit];
+        return a.rank - b.rank;
+      });
+    }
+
+    function createInitialGameState(playerSpecs, rules) {
+      const deck = buildDeck();
+      const trumpCard = deck[0];
+      const trumpSuit = trumpCard.suit;
+
+      const players = playerSpecs.map((spec, index) => ({
+        id: spec.id,
+        index,
+        name: spec.name,
+        isBot: !!spec.isBot,
+        hand: [],
+        finished: false,
+        usedProiznyi: false
+      }));
+
+      for (let c = 0; c < 6; c++) {
+        for (let p = 0; p < players.length; p++) {
+          if (deck.length > 0) players[p].hand.push(deck.pop());
+        }
+      }
+      players.forEach(p => sortHand(p.hand, trumpSuit));
+
+      let firstIdx = -1;
+      let lowestTrump = 99;
+      players.forEach(p => {
+        p.hand.forEach(card => {
+          if (card.suit === trumpSuit && card.rank < lowestTrump) {
+            lowestTrump = card.rank;
+            firstIdx = p.index;
+          }
+        });
+      });
+      if (firstIdx === -1) firstIdx = Math.floor(Math.random() * players.length);
+      const defenderIdx = (firstIdx + 1) % players.length;
+
+      return {
+        status: 'playing',
+        rules: { ...rules },
+        deck,
+        trumpCard,
+        trumpSuit,
+        discardCount: 0,
+        firstDiscardDone: false,
+        players,
+        attackerIdx: firstIdx,
+        defenderIdx,
+        defenderCardsAtBoutStart: players[defenderIdx].hand.length,
+        table: [],
+        defenderTaking: false,
+        passedPlayers: [],
+        finishOrder: [],
+        gameOver: false,
+        proiznyiEvent: null,
+        lastActionText: `Перший хід: ${players[firstIdx].name} (козир ${SUIT_SYMBOL[trumpSuit]})`
+      };
+    }
+
+    function getActivePlayers(st) {
+      return st.players.filter(p => !p.finished);
+    }
+
+    function nextActiveIndex(st, fromIdx) {
+      const n = st.players.length;
+      for (let step = 1; step <= n; step++) {
+        const idx = (fromIdx + step) % n;
+        if (!st.players[idx].finished) return idx;
+      }
+      return -1;
+    }
+
+    function getBoutLimit(st) {
+      const base = st.firstDiscardDone ? 6 : st.rules.firstDiscardLimit;
+      return Math.min(base, st.defenderCardsAtBoutStart);
+    }
+
+    function canBeat(st, attackCard, defenseCard) {
+      if (defenseCard.suit === attackCard.suit) {
+        return defenseCard.rank > attackCard.rank;
+      }
+      return defenseCard.suit === st.trumpSuit && attackCard.suit !== st.trumpSuit;
+    }
+
+    function getTableRanks(st) {
+      const ranks = new Set();
+      st.table.forEach(pair => {
+        ranks.add(pair.attack.rank);
+        if (pair.defense) ranks.add(pair.defense.rank);
+      });
+      return ranks;
+    }
+
+    function getEligibleAttackers(st) {
+      const active = getActivePlayers(st);
+      if (active.length <= 1) return [];
+      const defIdx = st.defenderIdx;
+      if (st.rules.throwInMode === 'all') {
+        return active.filter(p => p.index !== defIdx).map(p => p.index);
+      }
+      const res = [];
+      if (!st.players[st.attackerIdx].finished && st.attackerIdx !== defIdx) {
+        res.push(st.attackerIdx);
+      }
+      const afterDef = nextActiveIndex(st, defIdx);
+      if (afterDef !== -1 && afterDef !== defIdx && !res.includes(afterDef)) {
+        res.push(afterDef);
+      }
+      return res;
+    }
+
+    function canPlayerThrowIn(st, playerIdx) {
+      if (st.gameOver) return false;
+      if (playerIdx === st.defenderIdx) return false;
+      const p = st.players[playerIdx];
+      if (!p || p.finished || p.hand.length === 0) return false;
+      if (st.table.length === 0) return playerIdx === st.attackerIdx;
+      if (st.table.length >= getBoutLimit(st)) return false;
+      return getEligibleAttackers(st).includes(playerIdx);
+    }
+
+    function canCardThrowIn(st, card) {
+      if (st.table.length === 0) return true;
+      return getTableRanks(st).has(card.rank);
+    }
+
+    function canTransferRegular(st, playerIdx, card) {
+      if (st.rules.mode !== 'transfer') return false;
+      if (playerIdx !== st.defenderIdx) return false;
+      if (st.defenderTaking) return false;
+      if (st.table.length === 0) return false;
+      if (st.table.some(p => p.defense !== null)) return false;
+      if (card.rank !== st.table[0].attack.rank) return false;
+      const baseLimit = st.firstDiscardDone ? 6 : st.rules.firstDiscardLimit;
+      if (st.table.length + 1 > baseLimit) return false;
+      const nextDef = nextActiveIndex(st, playerIdx);
+      if (nextDef === -1 || nextDef === playerIdx) return false;
+      return st.players[nextDef].hand.length >= st.table.length + 1;
+    }
+
+    function getProiznyiCard(st, playerIdx) {
+      if (st.rules.mode !== 'transfer' || !st.rules.allowProiznyi) return null;
+      if (playerIdx !== st.defenderIdx) return null;
+      if (st.defenderTaking) return null;
+      const p = st.players[playerIdx];
+      if (!p || p.usedProiznyi || p.finished) return null;
+      if (st.table.length === 0) return null;
+      if (st.table.some(pair => pair.defense !== null)) return null;
+      const nextDef = nextActiveIndex(st, playerIdx);
+      if (nextDef === -1 || nextDef === playerIdx) return null;
+      if (st.players[nextDef].hand.length < st.table.length) return null;
+      const targetRank = st.table[0].attack.rank;
+      return p.hand.find(c => c.suit === st.trumpSuit && c.rank === targetRank) || null;
+    }
+
+    function getUncoveredPairs(st) {
+      return st.table
+        .map((pair, idx) => ({ pair, idx }))
+        .filter(item => item.pair.defense === null);
+    }
+
+    function getMyPlayerIndex(st) {
+      if (!st || !st.players) return -1;
+      return st.players.findIndex(p => p.id === myPlayerId);
+    }
+
+    function getLegalCardsForMe(st) {
+      const myIdx = getMyPlayerIndex(st);
+      if (myIdx === -1 || st.gameOver) return new Set();
+      const me = st.players[myIdx];
+      if (!me || me.finished) return new Set();
+      const legal = new Set();
+
+      if (st.defenderIdx === myIdx) {
+        if (st.defenderTaking) return legal;
+        const uncovered = getUncoveredPairs(st);
+        if (uncovered.length === 0) return legal;
+        me.hand.forEach(card => {
+          const beatsAny = uncovered.some(u => canBeat(st, u.pair.attack, card));
+          const transfers = canTransferRegular(st, myIdx, card);
+          if (beatsAny || transfers) legal.add(card.id);
+        });
+      } else {
+        if (!canPlayerThrowIn(st, myIdx)) return legal;
+        if (st.passedPlayers.includes(myIdx)) return legal;
+        if (st.table.length === 0 && st.attackerIdx !== myIdx) return legal;
+        me.hand.forEach(card => {
+          if (canCardThrowIn(st, card)) legal.add(card.id);
+        });
+      }
+      return legal;
+    }
+
+    /* Pure state mutators (used both locally and inside Firestore runTransaction) */
+    function checkImmediateWin(st, player) {
+      if (st.deck.length === 0 && player.hand.length === 0 && !player.finished) {
+        player.finished = true;
+        if (!st.finishOrder.includes(player.index)) {
+          st.finishOrder.push(player.index);
+        }
+      }
+    }
+
+    function shouldEndBoutNow(st) {
+      if (st.gameOver || st.table.length === 0) return false;
+      const uncovered = getUncoveredPairs(st);
+      const defender = st.players[st.defenderIdx];
+      if (uncovered.length === 0 && defender.hand.length === 0) return true;
+      if (uncovered.length > 0 && !st.defenderTaking) return false;
+
+      const eligible = getEligibleAttackers(st);
+      const limitReached = st.table.length >= getBoutLimit(st);
+      const remaining = eligible.filter(idx => {
+        if (st.passedPlayers.includes(idx)) return false;
+        const p = st.players[idx];
+        if (p.finished || p.hand.length === 0) return false;
+        if (limitReached) return false;
+        return p.hand.some(c => canCardThrowIn(st, c));
+      });
+      return remaining.length === 0;
+    }
+
+    function resolveEndBout(st) {
+      const defenderTook = st.defenderTaking;
+      const defender = st.players[st.defenderIdx];
+
+      if (defenderTook) {
+        st.table.forEach(pair => {
+          defender.hand.push(pair.attack);
+          if (pair.defense) defender.hand.push(pair.defense);
+        });
+        sortHand(defender.hand, st.trumpSuit);
+      } else {
+        st.table.forEach(pair => {
+          st.discardCount += pair.defense ? 2 : 1;
+        });
+        st.firstDiscardDone = true;
+      }
+
+      st.table = [];
+      st.defenderTaking = false;
+      st.passedPlayers = [];
+
+      // Draw order: attacker first, other attackers clockwise, defender LAST
+      const drawOrder = [];
+      const n = st.players.length;
+      for (let step = 0; step < n; step++) {
+        const idx = (st.attackerIdx + step) % n;
+        if (idx !== st.defenderIdx && !st.players[idx].finished) {
+          drawOrder.push(idx);
+        }
+      }
+      if (!defender.finished) drawOrder.push(st.defenderIdx);
+
+      drawOrder.forEach(idx => {
+        const p = st.players[idx];
+        while (p.hand.length < 6 && st.deck.length > 0) {
+          p.hand.push(st.deck.pop());
+        }
+        sortHand(p.hand, st.trumpSuit);
+      });
+
+      st.players.forEach(p => checkImmediateWin(st, p));
+
+      const active = getActivePlayers(st);
+      if (active.length <= 1) {
+        st.gameOver = true;
+        st.status = 'finished';
+        return;
+      }
+
+      let nextAttacker;
+      if (defenderTook) {
+        nextAttacker = nextActiveIndex(st, st.defenderIdx);
+      } else {
+        nextAttacker = defender.finished ? nextActiveIndex(st, st.defenderIdx) : st.defenderIdx;
+      }
+      const nextDefender = nextActiveIndex(st, nextAttacker);
+      st.attackerIdx = nextAttacker;
+      st.defenderIdx = nextDefender;
+      st.defenderCardsAtBoutStart = st.players[nextDefender].hand.length;
+    }
+
+    function applyMoveToState(st, action) {
+      if (st.gameOver) return false;
+      const p = st.players[action.playerIdx];
+      if (!p || p.finished) return false;
+
+      if (action.type === 'attack') {
+        if (!canPlayerThrowIn(st, action.playerIdx)) return false;
+        const idx = p.hand.findIndex(c => c.id === action.cardId);
+        if (idx === -1) return false;
+        if (!canCardThrowIn(st, p.hand[idx])) return false;
+        const [card] = p.hand.splice(idx, 1);
+        const rot = (Math.random() * 4 - 2).toFixed(1);
+        st.table.push({ attack: card, defense: null, rot });
+        st.passedPlayers = [];
+        st.lastActionText = `${p.name} походив ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`;
+        checkImmediateWin(st, p);
+      } else if (action.type === 'beat') {
+        if (action.playerIdx !== st.defenderIdx || st.defenderTaking) return false;
+        const pair = st.table[action.pairIdx];
+        if (!pair || pair.defense !== null) return false;
+        const idx = p.hand.findIndex(c => c.id === action.cardId);
+        if (idx === -1) return false;
+        if (!canBeat(st, pair.attack, p.hand[idx])) return false;
+        const [card] = p.hand.splice(idx, 1);
+        pair.defense = card;
+        st.passedPlayers = [];
+        st.lastActionText = `${p.name} побив ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`;
+        checkImmediateWin(st, p);
+      } else if (action.type === 'transfer') {
+        const idx = p.hand.findIndex(c => c.id === action.cardId);
+        if (idx === -1) return false;
+        if (!canTransferRegular(st, action.playerIdx, p.hand[idx])) return false;
+        const [card] = p.hand.splice(idx, 1);
+        const rot = (Math.random() * 4 - 2).toFixed(1);
+        st.table.push({ attack: card, defense: null, rot });
+        const nextDef = nextActiveIndex(st, action.playerIdx);
+        st.attackerIdx = action.playerIdx;
+        st.defenderIdx = nextDef;
+        st.defenderCardsAtBoutStart = st.players[nextDef].hand.length;
+        st.passedPlayers = [];
+        st.lastActionText = `${p.name} перевів на ${st.players[nextDef].name}!`;
+        checkImmediateWin(st, p);
+      } else if (action.type === 'proiznyi') {
+        const card = getProiznyiCard(st, action.playerIdx);
+        if (!card) return false;
+        p.usedProiznyi = true;
+        const nextDef = nextActiveIndex(st, action.playerIdx);
+        st.attackerIdx = action.playerIdx;
+        st.defenderIdx = nextDef;
+        st.defenderCardsAtBoutStart = st.players[nextDef].hand.length;
+        st.passedPlayers = [];
+        st.proiznyiEvent = {
+          card,
+          byName: p.name,
+          toName: st.players[nextDef].name,
+          ts: Date.now()
+        };
+        st.lastActionText = `${p.name} показав проїзний!`;
+      } else if (action.type === 'take') {
+        if (action.playerIdx !== st.defenderIdx || st.defenderTaking) return false;
+        st.defenderTaking = true;
+        st.passedPlayers = [];
+        st.lastActionText = `${p.name} бере карти`;
+      } else if (action.type === 'pass') {
+        if (!st.passedPlayers.includes(action.playerIdx)) {
+          st.passedPlayers.push(action.playerIdx);
+        }
+      } else if (action.type === 'endBout') {
+        resolveEndBout(st);
+      } else {
+        return false;
+      }
+
+      return true;
+    }
+
+    /* =========================================================================
+     * 6. DISPATCHER (LOCAL SOLO VS ATOMIC FIRESTORE TRANSACTION)
+     * ========================================================================= */
+    async function dispatchAction(action) {
+      if (!gameState) return;
+      if (modeType === 'solo') {
+        const ok = applyMoveToState(gameState, action);
+        if (!ok) return;
+        playSoundForAction(action);
+        handlePostStateUpdate();
+        renderAll();
+        scheduleBotOrBoutEnd();
+      } else {
+        if (!firebaseReady || !currentUser || !roomCode) return;
+        try {
+          const ref = getRoomRef(roomCode);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (!data.game) return;
+            const st = JSON.parse(JSON.stringify(data.game));
+            const ok = applyMoveToState(st, action);
+            if (!ok) return;
+            tx.update(ref, { game: st, updatedAt: Date.now() });
+          });
+          playSoundForAction(action);
+        } catch (err) {
+          console.error('Transaction failed:', err);
+        }
+      }
+    }
+
+    function playSoundForAction(action) {
+      if (action.type === 'attack' || action.type === 'transfer') Sound.playFlick();
+      else if (action.type === 'beat' || action.type === 'take') Sound.playThud();
+      else if (action.type === 'proiznyi') Sound.playChime();
+    }
+
+    function handlePostStateUpdate() {
+      if (!gameState) return;
+      if (gameState.proiznyiEvent && gameState.proiznyiEvent.ts > lastProiznyiTs) {
+        lastProiznyiTs = gameState.proiznyiEvent.ts;
+        showProiznyiBanner(gameState.proiznyiEvent);
+      }
+      if (gameState.gameOver) {
+        const active = getActivePlayers(gameState);
+        showGameOver(active.length === 1 ? active[0] : null);
+      } else {
+        document.getElementById('gameover-modal').classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+     * 7. SMART AI BOTS & AUTO BOUT-END SCHEDULER
+     * ========================================================================= */
+    let currentRoomMeta = null;
+
+    function isHostOrSolo() {
+      if (modeType === 'solo') return true;
+      return currentRoomMeta && currentUser && currentRoomMeta.hostId === currentUser.uid;
+    }
+
+    function scheduleBotOrBoutEnd() {
+      clearAllTimers();
+      if (!gameState || gameState.gameOver) return;
+      if (!isHostOrSolo()) return;
+
+      // 1) Auto-end bout if everyone passed or defender has 0 cards
+      if (shouldEndBoutNow(gameState)) {
+        schedule(() => dispatchAction({ type: 'endBout', playerIdx: 0 }), 650);
+        return;
+      }
+
+      const uncovered = getUncoveredPairs(gameState);
+      const defender = gameState.players[gameState.defenderIdx];
+
+      // 2) Initial attack by bot
+      if (gameState.table.length === 0) {
+        const attacker = gameState.players[gameState.attackerIdx];
+        if (attacker && attacker.isBot) {
+          schedule(() => runBotInitialAttack(attacker), 650);
+        }
+        return;
+      }
+
+      // 3) Bot defense
+      if (uncovered.length > 0 && !gameState.defenderTaking) {
+        if (defender && defender.isBot) {
+          schedule(() => runBotDefend(defender), 680);
+        }
+        return;
+      }
+
+      // 4) Bot throw-in
+      const eligible = getEligibleAttackers(gameState);
+      const limitReached = gameState.table.length >= getBoutLimit(gameState);
+      const nextBotIdx = eligible.find(idx => {
+        if (gameState.passedPlayers.includes(idx)) return false;
+        const p = gameState.players[idx];
+        if (!p.isBot || p.finished || p.hand.length === 0 || limitReached) return false;
+        return p.hand.some(c => canCardThrowIn(gameState, c));
+      });
+      if (nextBotIdx !== undefined) {
+        schedule(() => runBotThrowIn(gameState.players[nextBotIdx]), 650);
+      }
+    }
+
+    function runBotInitialAttack(bot) {
+      if (!gameState || gameState.gameOver || gameState.table.length > 0) return;
+      const nonTrumps = bot.hand.filter(c => c.suit !== gameState.trumpSuit);
+      const pool = nonTrumps.length > 0 ? nonTrumps : bot.hand;
+      const sorted = [...pool].sort((a, b) => a.rank - b.rank);
+      if (sorted[0]) {
+        dispatchAction({ type: 'attack', playerIdx: bot.index, cardId: sorted[0].id });
+      }
+    }
+
+    function runBotDefend(bot) {
+      if (!gameState || gameState.gameOver || gameState.defenderTaking) return;
+      const uncovered = getUncoveredPairs(gameState);
+      if (uncovered.length === 0) return;
+
+      const proiznyi = getProiznyiCard(gameState, bot.index);
+      if (proiznyi) {
+        dispatchAction({ type: 'proiznyi', playerIdx: bot.index });
+        return;
+      }
+
+      const transferCards = bot.hand.filter(c => canTransferRegular(gameState, bot.index, c));
+      if (transferCards.length > 0) {
+        const nonTrumpT = transferCards.find(c => c.suit !== gameState.trumpSuit);
+        const chosen = nonTrumpT || (gameState.deck.length < 10 ? transferCards[0] : null);
+        if (chosen) {
+          dispatchAction({ type: 'transfer', playerIdx: bot.index, cardId: chosen.id });
+          return;
+        }
+      }
+
+      const target = uncovered[0];
+      const valid = bot.hand.filter(c => canBeat(gameState, target.pair.attack, c));
+      if (valid.length === 0) {
+        dispatchAction({ type: 'take', playerIdx: bot.index });
+        return;
+      }
+      valid.sort((a, b) => {
+        const aT = a.suit === gameState.trumpSuit ? 1 : 0;
+        const bT = b.suit === gameState.trumpSuit ? 1 : 0;
+        if (aT !== bT) return aT - bT;
+        return a.rank - b.rank;
+      });
+      const best = valid[0];
+      if (best.suit === gameState.trumpSuit && best.rank >= 13 && gameState.deck.length > 14 && uncovered.length > 1) {
+        dispatchAction({ type: 'take', playerIdx: bot.index });
+        return;
+      }
+      dispatchAction({ type: 'beat', playerIdx: bot.index, cardId: best.id, pairIdx: target.idx });
+    }
+
+    function runBotThrowIn(bot) {
+      if (!gameState || gameState.gameOver) return;
+      if (!canPlayerThrowIn(gameState, bot.index)) {
+        dispatchAction({ type: 'pass', playerIdx: bot.index });
+        return;
+      }
+      const valid = bot.hand.filter(c => canCardThrowIn(gameState, c));
+      if (valid.length === 0) {
+        dispatchAction({ type: 'pass', playerIdx: bot.index });
+        return;
+      }
+      const nonTrumps = valid.filter(c => c.suit !== gameState.trumpSuit);
+      if (nonTrumps.length > 0) {
+        nonTrumps.sort((a, b) => a.rank - b.rank);
+        dispatchAction({ type: 'attack', playerIdx: bot.index, cardId: nonTrumps[0].id });
+      } else if (gameState.deck.length <= 4 && valid[0].rank <= 11) {
+        dispatchAction({ type: 'attack', playerIdx: bot.index, cardId: valid[0].id });
+      } else {
+        dispatchAction({ type: 'pass', playerIdx: bot.index });
+      }
+    }
+
+    /* =========================================================================
+     * 8. ONLINE ROOM MANAGEMENT (CREATE / JOIN / WAITING LOBBY / START)
+     * ========================================================================= */
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getNickname() {
+      const val = document.getElementById('input-nickname').value.trim();
+      return val || `Гравець ${Math.floor(10 + Math.random() * 89)}`;
+    }
+
+    async function createOnlineRoom() {
+      if (!firebaseReady || !currentUser) {
+        showToast('Онлайн-сервер ще підключається, спробуйте за секунду');
+        return;
+      }
+      const name = getNickname();
+      const code = generateRoomCode();
+      const ref = getRoomRef(code);
+
+      const roomData = {
+        code,
+        hostId: currentUser.uid,
+        status: 'waiting',
+        rules: {
+          mode: 'transfer',
+          throwInMode: 'all',
+          firstDiscardLimit: 5,
+          allowProiznyi: true
+        },
+        lobbyPlayers: [
+          { id: currentUser.uid, name, isBot: false }
+        ],
+        game: null,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(ref, roomData);
+        subscribeToRoom(code);
+        showToast(`Кімнату ${code} створено!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Не вдалося створити кімнату');
+      }
+    }
+
+    async function joinOnlineRoom() {
+      if (!firebaseReady || !currentUser) {
+        showToast('Онлайн-сервер ще підключається...');
+        return;
+      }
+      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('Введіть 4-значний код кімнати');
+        return;
+      }
+      const name = getNickname();
+      const ref = getRoomRef(code);
+
+      try {
+        let joined = false;
+        let errMsg = '';
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) {
+            errMsg = 'Кімнату не знайдено';
+            return;
+          }
+          const data = snap.data();
+          const exists = data.lobbyPlayers.some(p => p.id === currentUser.uid);
+          if (!exists) {
+            if (data.status !== 'waiting') {
+              errMsg = 'Партія вже почалася';
+              return;
+            }
+            if (data.lobbyPlayers.length >= 6) {
+              errMsg = 'Кімната заповнена (макс. 6)';
+              return;
+            }
+            data.lobbyPlayers.push({ id: currentUser.uid, name, isBot: false });
+            tx.update(ref, { lobbyPlayers: data.lobbyPlayers, updatedAt: Date.now() });
+          }
+          joined = true;
+        });
+
+        if (!joined) {
+          showToast(errMsg || 'Не вдалося приєднатись');
+          return;
+        }
+        subscribeToRoom(code);
+        showToast(`Ви у кімнаті ${code}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Помилка підключення');
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (roomUnsub) roomUnsub();
+      modeType = 'online';
+      roomCode = code;
+      myPlayerId = currentUser.uid;
+
+      document.getElementById('online-entry').classList.add('hidden');
+      document.getElementById('online-waiting').classList.remove('hidden');
+
+      const ref = getRoomRef(code);
+      roomUnsub = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          leaveOnlineRoom();
+          showToast('Кімнату закрито');
+          return;
+        }
+        const data = snap.data();
+        currentRoomMeta = data;
+        renderWaitingRoom(data);
+
+        if (data.status === 'playing' || data.status === 'finished') {
+          if (data.game) {
+            gameState = data.game;
+            document.getElementById('lobby-modal').classList.add('hidden');
+            document.getElementById('btn-close-lobby').classList.remove('hidden');
+            handlePostStateUpdate();
+            renderAll();
+            scheduleBotOrBoutEnd();
+          }
+        }
+      }, (err) => {
+        console.error('Room snapshot error:', err);
+        showToast('Втрачено звʼязок із кімнатою');
+      });
+    }
+
+    function leaveOnlineRoom() {
+      if (roomUnsub) {
+        roomUnsub();
+        roomUnsub = null;
+      }
+      clearAllTimers();
+      roomCode = null;
+      currentRoomMeta = null;
+      document.getElementById('online-waiting').classList.add('hidden');
+      document.getElementById('online-entry').classList.remove('hidden');
+    }
+
+    async function addBotToOnlineRoom() {
+      if (!firebaseReady || !currentUser || !roomCode || !currentRoomMeta) return;
+      if (currentRoomMeta.hostId !== currentUser.uid) return;
+      if (currentRoomMeta.lobbyPlayers.length >= 6) return;
+
+      const botCount = currentRoomMeta.lobbyPlayers.filter(p => p.isBot).length;
+      const botName = `${BOT_NAMES[botCount % BOT_NAMES.length]} (бот)`;
+      const newPlayers = [
+        ...currentRoomMeta.lobbyPlayers,
+        { id: `bot-${Date.now()}`, name: botName, isBot: true }
+      ];
+      await updateDoc(getRoomRef(roomCode), { lobbyPlayers: newPlayers, updatedAt: Date.now() });
+    }
+
+    async function updateOnlineRule(key, val) {
+      if (!firebaseReady || !currentUser || !roomCode || !currentRoomMeta) return;
+      if (currentRoomMeta.hostId !== currentUser.uid) return;
+      const rules = { ...currentRoomMeta.rules, [key]: val };
+      await updateDoc(getRoomRef(roomCode), { rules, updatedAt: Date.now() });
+    }
+
+    async function startOnlineGame() {
+      if (!firebaseReady || !currentUser || !roomCode || !currentRoomMeta) return;
+      if (currentRoomMeta.hostId !== currentUser.uid) return;
+      if (currentRoomMeta.lobbyPlayers.length < 2) {
+        showToast('Потрібно мінімум 2 гравці');
+        return;
+      }
+      const newGame = createInitialGameState(currentRoomMeta.lobbyPlayers, currentRoomMeta.rules);
+      await updateDoc(getRoomRef(roomCode), {
+        status: 'playing',
+        game: newGame,
+        updatedAt: Date.now()
+      });
+    }
+
+    function renderWaitingRoom(data) {
+      const isHost = currentUser && data.hostId === currentUser.uid;
+      document.getElementById('waiting-room-code').textContent = data.code;
+      document.getElementById('waiting-player-count').textContent = data.lobbyPlayers.length;
+
+      const listEl = document.getElementById('waiting-players-list');
+      listEl.innerHTML = '';
+      data.lobbyPlayers.forEach((p, idx) => {
+        const isMe = currentUser && p.id === currentUser.uid;
+        const badge = p.id === data.hostId ? 'Хост' : (p.isBot ? 'Бот' : 'Гравець');
+        listEl.innerHTML += `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs">
+            <span class="font-medium text-gray-100">${idx + 1}. ${p.name} ${isMe ? '<span class="text-[#e8cf86]">(ви)</span>' : ''}</span>
+            <span class="text-[10px] uppercase tracking-wider text-emerald-200/65">${badge}</span>
+          </div>
+        `;
+      });
+
+      const addBotBtn = document.getElementById('btn-add-bot');
+      addBotBtn.classList.toggle('hidden', !isHost || data.lobbyPlayers.length >= 6);
+
+      const startBtn = document.getElementById('btn-start-online');
+      const guestHint = document.getElementById('waiting-guest-hint');
+      startBtn.classList.toggle('hidden', !isHost);
+      guestHint.classList.toggle('hidden', isHost);
+      startBtn.disabled = data.lobbyPlayers.length < 2;
+
+      const rulesSection = document.getElementById('online-rules-section');
+      rulesSection.style.opacity = isHost ? '1' : '0.6';
+      rulesSection.style.pointerEvents = isHost ? 'auto' : 'none';
+
+      document.querySelectorAll('[data-online-setting]').forEach(btn => {
+        const key = btn.dataset.onlineSetting;
+        const val = btn.dataset.val;
+        btn.classList.toggle('active', String(data.rules[key]) === val);
+      });
+    }
+
+    /* =========================================================================
+     * 9. SOLO GAME START
+     * ========================================================================= */
+    function startSoloGame() {
+      leaveOnlineRoom();
+      modeType = 'solo';
+      myPlayerId = 'local-human';
+      selectedCardId = null;
+      pendingChoiceCard = null;
+      cancelActiveDrag();
+      hideChoicePopover();
+
+      const specs = [{ id: 'local-human', name: 'Ви', isBot: false }];
+      for (let i = 1; i < soloSettings.playerCount; i++) {
+        specs.push({ id: `bot-${i}`, name: BOT_NAMES[i - 1], isBot: true });
+      }
+      gameState = createInitialGameState(specs, soloSettings);
+
+      document.getElementById('lobby-modal').classList.add('hidden');
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('btn-close-lobby').classList.remove('hidden');
+
+      Sound.playFlick();
+      showToast(gameState.lastActionText);
+      renderAll();
+      scheduleBotOrBoutEnd();
+    }
+
+    /* =========================================================================
+     * 10. POINTER EVENTS DRAG-AND-DROP (SAFE FOR iOS SAFARI)
+     * ========================================================================= */
+    function vibrateLight() {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(12); } catch (e) {}
+      }
+    }
+
+    function cancelActiveDrag() {
+      if (!dragState) return;
+      if (dragState.clone) dragState.clone.remove();
+      clearDropHighlights();
+      dragState = null;
+    }
+
+    function clearDropHighlights() {
+      const bg = document.getElementById('battleground');
+      const badge = document.getElementById('drop-hint-badge');
+      const tZone = document.getElementById('transfer-drop-zone');
+      if (bg) bg.classList.remove('drop-zone-active');
+      if (badge) badge.classList.add('hidden');
+      if (tZone) {
+        tZone.classList.add('hidden');
+        tZone.classList.remove('scale-110');
+      }
+      document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
+    }
+
+    function getDragDropInfo(card, clientX, clientY) {
+      const myIdx = getMyPlayerIndex(gameState);
+      const bg = document.getElementById('battleground');
+      const bgRect = bg.getBoundingClientRect();
+      const insideTable = clientX >= bgRect.left - 18 && clientX <= bgRect.right + 18 &&
+                          clientY >= bgRect.top - 24 && clientY <= bgRect.bottom + 36;
+
+      if (gameState.defenderIdx !== myIdx) {
+        return {
+          valid: insideTable,
+          action: 'attack',
+          hint: gameState.table.length === 0 ? 'Атакувати' : 'Підкинути',
+          targetEl: bg
+        };
+      }
+
+      const uncovered = getUncoveredPairs(gameState);
+      const beatable = uncovered.filter(u => canBeat(gameState, u.pair.attack, card));
+      const canTrans = canTransferRegular(gameState, myIdx, card);
+
+      if (canTrans) {
+        const tZone = document.getElementById('transfer-drop-zone');
+        const tRect = tZone.getBoundingClientRect();
+        if (tRect.width > 0 && clientX >= tRect.left - 14 && clientX <= tRect.right + 14 &&
+            clientY >= tRect.top - 14 && clientY <= tRect.bottom + 14) {
+          return { valid: true, action: 'transfer', hint: 'Перевести →', targetEl: tZone };
+        }
+      }
+
+      for (const u of beatable) {
+        const cardEl = document.querySelector(`[data-pair-idx="${u.idx}"]`);
+        if (!cardEl) continue;
+        const r = cardEl.getBoundingClientRect();
+        if (clientX >= r.left - 14 && clientX <= r.right + 14 &&
+            clientY >= r.top - 14 && clientY <= r.bottom + 14) {
+          return { valid: true, action: 'beat', pairIdx: u.idx, hint: 'Побити', targetEl: cardEl };
+        }
+      }
+
+      if (insideTable) {
+        if (canTrans && beatable.length === 0) {
+          return { valid: true, action: 'transfer', hint: 'Перевести →', targetEl: bg };
+        }
+        if (beatable.length > 0 && !canTrans) {
+          const cardEl = document.querySelector(`[data-pair-idx="${beatable[0].idx}"]`);
+          return { valid: true, action: 'beat', pairIdx: beatable[0].idx, hint: 'Побити', targetEl: cardEl || bg };
+        }
+        if (canTrans && beatable.length > 0) {
+          return { valid: true, action: 'transfer', hint: 'Перевести →', targetEl: bg };
+        }
+      }
+
+      return { valid: false, action: null, hint: null, targetEl: null };
+    }
+
+    function onCardPointerDown(e, card, isLegal, el) {
+      if (!gameState || gameState.gameOver || !isLegal) return;
+      if (e.button !== undefined && e.button !== 0) return;
+
+      el.setPointerCapture(e.pointerId);
+      const rect = el.getBoundingClientRect();
+
+      dragState = {
+        pointerId: e.pointerId,
+        card,
+        isLegal,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        tilt: 0,
+        originRect: rect,
+        dragging: false,
+        clone: null
+      };
+    }
+
+    function onCardPointerMove(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+
+      if (!dragState.dragging) {
+        if (Math.hypot(dx, dy) < 8) return;
+        dragState.dragging = true;
+        selectedCardId = null;
+        hideChoicePopover();
+        Sound.playFlick();
+
+        const clone = document.createElement('div');
+        clone.className = 'playing-card dragging-card';
+        clone.style.width = `${dragState.originRect.width}px`;
+        clone.style.height = `${dragState.originRect.height}px`;
+        clone.style.left = `${dragState.originRect.left}px`;
+        clone.style.top = `${dragState.originRect.top}px`;
+        clone.innerHTML = createCardSVG(dragState.card, dragState.card.suit === gameState.trumpSuit);
+        document.getElementById('drag-layer').appendChild(clone);
+        dragState.clone = clone;
+
+        renderPlayerHand(dragState.card.id);
+
+        const myIdx = getMyPlayerIndex(gameState);
+        document.getElementById('battleground').classList.add('drop-zone-active');
+        const badge = document.getElementById('drop-hint-badge');
+        badge.textContent = gameState.defenderIdx === myIdx
+          ? (canTransferRegular(gameState, myIdx, dragState.card) ? 'Побити або перевести' : 'Побити карту')
+          : (gameState.table.length === 0 ? 'Атакувати' : 'Підкинути');
+        badge.classList.remove('hidden');
+
+        if (gameState.defenderIdx === myIdx && canTransferRegular(gameState, myIdx, dragState.card)) {
+          document.getElementById('transfer-drop-zone').classList.remove('hidden');
+        }
+      }
+
+      const vx = e.clientX - dragState.lastX;
+      dragState.lastX = e.clientX;
+      const targetTilt = Math.max(-18, Math.min(18, vx * 1.15));
+      dragState.tilt = dragState.tilt * 0.7 + targetTilt * 0.3;
+
+      dragState.clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.1) rotate(${dragState.tilt.toFixed(1)}deg)`;
+
+      document.querySelectorAll('.drop-target-hover').forEach(el => el.classList.remove('drop-target-hover'));
+      const tZone = document.getElementById('transfer-drop-zone');
+      tZone.classList.remove('scale-110');
+
+      const info = getDragDropInfo(dragState.card, e.clientX, e.clientY);
+      if (info.valid && info.hint) {
+        document.getElementById('drop-hint-badge').textContent = info.hint;
+        if (info.action === 'beat' && info.targetEl && info.targetEl.dataset.pairIdx !== undefined) {
+          info.targetEl.classList.add('drop-target-hover');
+        } else if (info.action === 'transfer' && !tZone.classList.contains('hidden')) {
+          tZone.classList.add('scale-110');
+        }
+      }
+    }
+
+    function onCardPointerUp(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const ds = dragState;
+      dragState = null;
+
+      // Single tap fallback
+      if (!ds.dragging) {
+        hideChoicePopover();
+        if (selectedCardId === ds.card.id) {
+          handleHumanCardTapPlay(ds.card);
+        } else {
+          selectedCardId = ds.card.id;
+          Sound.playFlick();
+          renderPlayerHand();
+          renderTable();
+        }
+        return;
+      }
+
+      const info = getDragDropInfo(ds.card, e.clientX, e.clientY);
+      clearDropHighlights();
+
+      if (info.valid) {
+        vibrateLight();
+        const myIdx = getMyPlayerIndex(gameState);
+        const targetRect = (info.targetEl || document.getElementById('battleground')).getBoundingClientRect();
+        const tx = (targetRect.left + targetRect.width / 2 - ds.originRect.width / 2) - ds.originRect.left;
+        const ty = (targetRect.top + targetRect.height / 2 - ds.originRect.height / 2) - ds.originRect.top;
+
+        ds.clone.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease';
+        ds.clone.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(0.92) rotate(0deg)`;
+        ds.clone.style.opacity = '0.85';
+
+        setTimeout(() => {
+          ds.clone.remove();
+          if (info.action === 'attack') {
+            dispatchAction({ type: 'attack', playerIdx: myIdx, cardId: ds.card.id });
+          } else if (info.action === 'beat') {
+            dispatchAction({ type: 'beat', playerIdx: myIdx, cardId: ds.card.id, pairIdx: info.pairIdx });
+          } else if (info.action === 'transfer') {
+            dispatchAction({ type: 'transfer', playerIdx: myIdx, cardId: ds.card.id });
+          }
+        }, 175);
+      } else {
+        ds.clone.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        ds.clone.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        setTimeout(() => {
+          ds.clone.remove();
+          renderPlayerHand();
+        }, 215);
+      }
+    }
+
+    function handleHumanCardTapPlay(card) {
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) return;
+      selectedCardId = null;
+
+      if (gameState.defenderIdx !== myIdx) {
+        dispatchAction({ type: 'attack', playerIdx: myIdx, cardId: card.id });
+        return;
+      }
+
+      const uncovered = getUncoveredPairs(gameState);
+      const beatable = uncovered.filter(u => canBeat(gameState, u.pair.attack, card));
+      const canTrans = canTransferRegular(gameState, myIdx, card);
+
+      if (canTrans && beatable.length > 0) {
+        pendingChoiceCard = { card, beatable, myIdx };
+        document.getElementById('choice-popover').classList.remove('hidden');
+        return;
+      }
+      if (canTrans) {
+        dispatchAction({ type: 'transfer', playerIdx: myIdx, cardId: card.id });
+        return;
+      }
+      if (beatable.length > 0) {
+        dispatchAction({ type: 'beat', playerIdx: myIdx, cardId: card.id, pairIdx: beatable[0].idx });
+      }
+    }
+
+    function hideChoicePopover() {
+      document.getElementById('choice-popover').classList.add('hidden');
+      pendingChoiceCard = null;
+    }
+
+    /* =========================================================================
+     * 11. RENDERING
+     * ========================================================================= */
+    function renderAll() {
+      if (!gameState) return;
+      const modeLabel = gameState.rules.mode === 'transfer' ? 'Переводний' : 'Підкидний';
+      const codeSuffix = modeType === 'online' && roomCode ? ` • Код: ${roomCode}` : ` • ${gameState.rules.firstDiscardLimit}/6`;
+      document.getElementById('mode-pill-text').textContent = `${modeLabel}${codeSuffix}`;
+
+      renderOpponents();
+      renderDeck();
+      renderTable();
+      renderStatusAndActions();
+      renderPlayerHand();
+    }
+
+    function renderOpponents() {
+      const zone = document.getElementById('opponents-zone');
+      zone.innerHTML = '';
+      const myIdx = getMyPlayerIndex(gameState);
+      const others = gameState.players.filter(p => p.index !== myIdx);
+
+      others.forEach(p => {
+        const isAttacker = gameState.attackerIdx === p.index && !gameState.gameOver;
+        const isDefender = gameState.defenderIdx === p.index && !gameState.gameOver;
+        const isTurn = (isDefender && getUncoveredPairs(gameState).length > 0 && !gameState.defenderTaking) ||
+                       (isAttacker && gameState.table.length === 0);
+
+        let statusText = '';
+        let statusClass = 'text-emerald-200/60';
+        if (p.finished) { statusText = 'Вийшов'; statusClass = 'text-[#e8cf86]'; }
+        else if (isDefender && gameState.defenderTaking) { statusText = 'Бере'; statusClass = 'text-red-300'; }
+        else if (isDefender) { statusText = 'Відбивається'; statusClass = 'text-amber-200'; }
+        else if (gameState.passedPlayers.includes(p.index)) { statusText = 'Пас'; statusClass = 'text-gray-400'; }
+        else if (isAttacker) { statusText = 'Атакує'; statusClass = 'text-emerald-300'; }
+
+        const el = document.createElement('div');
+        el.className = `glass-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-2 min-w-[96px] max-w-[134px] flex-1 transition-all ${isTurn ? 'turn-glow' : ''} ${p.finished ? 'opacity-50' : ''}`;
+        el.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#1b4636] to-[#0a1d16] border border-[#d4af37]/45 flex items-center justify-center text-xs font-serif font-bold text-[#e8cf86] shrink-0">
+            ${p.name[0].toUpperCase()}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-gray-100 truncate">${p.name}</span>
+              <span class="text-[11px] font-bold text-[#e8cf86] bg-black/40 px-1.5 rounded-md">${p.hand.length}</span>
+            </div>
+            <div class="text-[10px] ${statusClass} truncate">${statusText || '&nbsp;'}</div>
+          </div>
+        `;
+        zone.appendChild(el);
+      });
+    }
+
+    function renderDeck() {
+      const deckArea = document.getElementById('deck-area');
+      document.getElementById('discard-count').textContent = gameState.discardCount;
+      const suitSym = SUIT_SYMBOL[gameState.trumpSuit];
+      const suitCol = SUIT_COLOR[gameState.trumpSuit] === '#b91c1c' ? '#ef4444' : '#e5e7eb';
+
+      if (gameState.deck.length === 0) {
+        deckArea.innerHTML = `
+          <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-lg leading-none" style="color:${suitCol}">${suitSym}</span>
+            <span class="text-[11px] text-emerald-100/65">Колода порожня</span>
+          </div>
+        `;
+        return;
+      }
+
+      deckArea.innerHTML = `
+        <div class="relative flex items-center h-[52px] w-[74px]">
+          <div class="playing-card w-[35px] h-[48px] absolute left-[24px] top-[2px]" style="transform: rotate(90deg);">
+            ${createCardSVG(gameState.trumpCard, false)}
+          </div>
+          ${gameState.deck.length > 1 ? `
+            <div class="playing-card w-[37px] h-[50px] absolute left-0 top-[1px] z-10">
+              ${createCardBackSVG()}
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="bg-black/75 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/40">${gameState.deck.length}</span>
+              </div>
+            </div>
+          ` : `
+            <div class="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-black/75 text-[#f0d88b] text-[11px] font-bold px-1.5 py-0.5 rounded-md border border-[#d4af37]/40">1</div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const container = document.getElementById('table-pairs');
+      const emptyHint = document.getElementById('table-empty-hint');
+      container.innerHTML = '';
+
+      if (gameState.table.length === 0) {
+        emptyHint.classList.remove('hidden');
+        return;
+      }
+      emptyHint.classList.add('hidden');
+
+      const myIdx = getMyPlayerIndex(gameState);
+      const me = myIdx !== -1 ? gameState.players[myIdx] : null;
+      const humanDefending = gameState.defenderIdx === myIdx && !gameState.defenderTaking && !gameState.gameOver;
+      const selectedCard = (selectedCardId && me) ? me.hand.find(c => c.id === selectedCardId) : null;
+
+      gameState.table.forEach((pair, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'relative w-[72px] h-[100px] sm:w-[80px] sm:h-[112px]';
+
+        const isTargetable = humanDefending && !pair.defense && selectedCard && canBeat(gameState, pair.attack, selectedCard);
+
+        const atkEl = document.createElement('div');
+        atkEl.dataset.pairIdx = idx;
+        atkEl.className = `playing-card w-[64px] h-[90px] sm:w-[70px] sm:h-[98px] absolute top-0 left-0 card-enter ${isTargetable ? 'target-highlight' : ''}`;
+        atkEl.style.transform = `rotate(${pair.rot}deg)`;
+        atkEl.innerHTML = createCardSVG(pair.attack, pair.attack.suit === gameState.trumpSuit);
+
+        if (humanDefending && !pair.defense) {
+          atkEl.addEventListener('click', () => {
+            if (selectedCard && canBeat(gameState, pair.attack, selectedCard)) {
+              selectedCardId = null;
+              dispatchAction({ type: 'beat', playerIdx: myIdx, cardId: selectedCard.id, pairIdx: idx });
+            }
+          });
+        }
+
+        slot.appendChild(atkEl);
+
+        if (pair.defense) {
+          const defEl = document.createElement('div');
+          defEl.className = 'playing-card w-[64px] h-[90px] sm:w-[70px] sm:h-[98px] absolute top-[14px] left-[11px] z-10 card-enter';
+          defEl.style.transform = `rotate(${(parseFloat(pair.rot) + 4).toFixed(1)}deg)`;
+          defEl.innerHTML = createCardSVG(pair.defense, pair.defense.suit === gameState.trumpSuit);
+          slot.appendChild(defEl);
+        }
+
+        container.appendChild(slot);
+      });
+    }
+
+    function renderStatusAndActions() {
+      const statusEl = document.getElementById('status-bar');
+      const actionsEl = document.getElementById('action-buttons');
+      actionsEl.innerHTML = '';
+
+      if (gameState.gameOver) {
+        statusEl.textContent = 'Партію завершено';
+        return;
+      }
+
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) return;
+      const me = gameState.players[myIdx];
+      const defender = gameState.players[gameState.defenderIdx];
+      const uncovered = getUncoveredPairs(gameState);
+
+      if (me.finished) {
+        statusEl.textContent = 'Ви вже вийшли! Дограють суперники...';
+        return;
+      }
+
+      if (gameState.defenderIdx === myIdx) {
+        if (gameState.defenderTaking) {
+          statusEl.textContent = 'Ви берете карти — суперники підкидають...';
+          return;
+        }
+        if (uncovered.length === 0) {
+          statusEl.textContent = gameState.table.length === 0
+            ? `Хід ${gameState.players[gameState.attackerIdx].name}...`
+            : 'Відбито! Очікуємо суперників...';
+          return;
+        }
+
+        const proiznyiCard = getProiznyiCard(gameState, myIdx);
+        statusEl.textContent = gameState.rules.mode === 'transfer' && gameState.table.every(p => !p.defense)
+          ? 'Відбивайтесь або переведіть хід'
+          : 'Ваш захист — побийте карти або беріть';
+
+        const takeBtn = document.createElement('button');
+        takeBtn.type = 'button';
+        takeBtn.className = 'crimson-btn px-6 py-2.5 rounded-xl text-xs min-h-[44px] flex-1 max-w-[160px]';
+        takeBtn.textContent = 'Беру';
+        takeBtn.addEventListener('click', () => dispatchAction({ type: 'take', playerIdx: myIdx }));
+        actionsEl.appendChild(takeBtn);
+
+        if (proiznyiCard) {
+          const pBtn = document.createElement('button');
+          pBtn.type = 'button';
+          pBtn.className = 'gold-btn px-5 py-2.5 rounded-xl text-xs min-h-[44px] flex-1 max-w-[175px]';
+          pBtn.textContent = `Проїзний (${RANK_LABEL[proiznyiCard.rank]}${SUIT_SYMBOL[proiznyiCard.suit]})`;
+          pBtn.addEventListener('click', () => dispatchAction({ type: 'proiznyi', playerIdx: myIdx }));
+          actionsEl.appendChild(pBtn);
+        }
+      } else {
+        if (gameState.table.length === 0) {
+          statusEl.textContent = gameState.attackerIdx === myIdx
+            ? `Ваш хід — атакуйте ${defender.name}`
+            : `Хід ${gameState.players[gameState.attackerIdx].name}...`;
+          return;
+        }
+        if (uncovered.length > 0 && !gameState.defenderTaking) {
+          statusEl.textContent = `${defender.name} відбивається...`;
+          return;
+        }
+
+        const canAct = canPlayerThrowIn(gameState, myIdx) && !gameState.passedPlayers.includes(myIdx);
+        const hasValidThrow = me.hand.some(c => canCardThrowIn(gameState, c)) && gameState.table.length < getBoutLimit(gameState);
+
+        if (gameState.defenderTaking) {
+          statusEl.textContent = canAct && hasValidThrow
+            ? `${defender.name} бере — підкиньте або Пас`
+            : `${defender.name} бере карти...`;
+        } else {
+          statusEl.textContent = canAct && hasValidThrow
+            ? 'Можете підкинути ще або натисніть Бито'
+            : 'Очікуємо завершення ходу...';
+        }
+
+        if (canAct) {
+          const passBtn = document.createElement('button');
+          passBtn.type = 'button';
+          passBtn.className = 'gold-btn px-7 py-2.5 rounded-xl text-xs min-h-[44px] min-w-[150px]';
+          passBtn.textContent = gameState.defenderTaking ? 'Пас' : 'Бито';
+          passBtn.addEventListener('click', () => dispatchAction({ type: 'pass', playerIdx: myIdx }));
+          actionsEl.appendChild(passBtn);
+        }
+      }
+    }
+
+    function renderPlayerHand(hiddenCardId = null) {
+      const container = document.getElementById('player-hand');
+      container.innerHTML = '';
+      const myIdx = getMyPlayerIndex(gameState);
+      if (myIdx === -1) return;
+
+      const fullHand = gameState.players[myIdx].hand;
+      const hand = hiddenCardId ? fullHand.filter(c => c.id !== hiddenCardId) : fullHand;
+      if (hand.length === 0) return;
+
+      const legalSet = getLegalCardsForMe(gameState);
+      const count = hand.length;
+      const containerW = Math.min(container.clientWidth || 360, 420);
+      const cardW = count > 9 ? 66 : 74;
+      const cardH = Math.round(cardW * 1.4);
+
+      const maxSpan = containerW - cardW - 12;
+      const step = count > 1 ? Math.min(cardW * 0.62, maxSpan / (count - 1)) : 0;
+      const totalW = step * (count - 1) + cardW;
+      const startX = (containerW - totalW) / 2;
+
+      hand.forEach((card, i) => {
+        const isLegal = legalSet.has(card.id);
+        const isSelected = selectedCardId === card.id;
+        const mid = (count - 1) / 2;
+        const norm = count > 1 ? (i - mid) / mid : 0;
+        const angle = norm * Math.min(11, count * 1.5);
+        const arcY = Math.abs(norm) * Math.abs(norm) * Math.min(14, count * 1.5);
+        const liftY = isSelected ? -24 : (isLegal ? -5 : 0);
+
+        const el = document.createElement('div');
+        el.className = `playing-card hand-card ${!isLegal ? 'illegal' : ''} ${isSelected ? 'selected' : ''}`;
+        el.style.position = 'absolute';
+        el.style.width = `${cardW}px`;
+        el.style.height = `${cardH}px`;
+        el.style.left = `${startX + i * step}px`;
+        el.style.bottom = `${4 - arcY}px`;
+        el.style.zIndex = isSelected ? 60 : i + 1;
+        el.style.transform = `translateY(${liftY}px) rotate(${isSelected ? 0 : angle}deg)`;
+        el.innerHTML = createCardSVG(card, card.suit === gameState.trumpSuit);
+
+        if (isLegal) {
+          el.addEventListener('pointerdown', (e) => onCardPointerDown(e, card, true, el));
+          el.addEventListener('pointermove', onCardPointerMove);
+          el.addEventListener('pointerup', onCardPointerUp);
+          el.addEventListener('pointercancel', onCardPointerUp);
+        }
+
+        container.appendChild(el);
+      });
+    }
+
+    /* =========================================================================
+     * 12. MODALS, TOAST, PROIZNYI BANNER & CLIPBOARD
+     * ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function showProiznyiBanner(ev) {
+      Sound.playChime();
+      const overlay = document.getElementById('proiznyi-overlay');
+      const content = document.getElementById('proiznyi-content');
+      const slot = document.getElementById('proiznyi-card-slot');
+      const label = document.getElementById('proiznyi-label');
+      slot.innerHTML = createCardSVG(ev.card, true);
+      label.textContent = `${ev.byName}: Проїзний → ${ev.toName}!`;
+      content.classList.remove('proiznyi-anim');
+      void content.offsetWidth;
+      content.classList.add('proiznyi-anim');
+      overlay.classList.remove('hidden');
+      setTimeout(() => overlay.classList.add('hidden'), 2100);
+    }
+
+    function showGameOver(loser) {
+      const modal = document.getElementById('gameover-modal');
+      const icon = document.getElementById('gameover-icon');
+      const title = document.getElementById('gameover-title');
+      const subtitle = document.getElementById('gameover-subtitle');
+      const standings = document.getElementById('gameover-standings');
+      const rematchBtn = document.getElementById('btn-gameover-rematch');
+
+      Sound.playChime();
+      const myIdx = getMyPlayerIndex(gameState);
+
+      if (!loser) {
+        icon.textContent = '🤝';
+        title.textContent = 'Нічия!';
+        subtitle.textContent = 'Останні гравці вийшли одночасно.';
+      } else if (loser.index === myIdx) {
+        icon.textContent = '🃏';
+        title.textContent = 'Ви залишились у дурнях';
+        subtitle.textContent = 'Час на реванш!';
+      } else {
+        icon.textContent = '👑';
+        title.textContent = 'Перемога!';
+        subtitle.textContent = `У дурнях залишився ${loser.name}.`;
+      }
+
+      standings.innerHTML = '';
+      gameState.finishOrder.forEach((pIdx, rank) => {
+        const p = gameState.players[pIdx];
+        standings.innerHTML += `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.04] text-xs">
+            <span class="text-[#e8cf86] font-semibold">${rank + 1} місце</span>
+            <span class="text-gray-100">${p.name}</span>
+          </div>
+        `;
+      });
+      if (loser) {
+        standings.innerHTML += `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-red-950/40 border border-red-500/25 text-xs">
+            <span class="text-red-300 font-semibold">Дурень</span>
+            <span class="text-red-100">${loser.name}</span>
+          </div>
+        `;
+      }
+
+      rematchBtn.disabled = !isHostOrSolo();
+      rematchBtn.textContent = isHostOrSolo() ? 'Ще партію' : 'Чекаємо хоста...';
+      modal.classList.remove('hidden');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Код ${text} скопійовано!`);
+      } catch (e) {
+        showToast(`Код кімнати: ${text}`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* =========================================================================
+     * 13. UI EVENT LISTENERS
+     * ========================================================================= */
+    function syncSoloSettingsUI() {
+      document.querySelectorAll('[data-solo-setting]').forEach(btn => {
+        const key = btn.dataset.soloSetting;
+        const val = btn.dataset.val;
+        btn.classList.toggle('active', String(soloSettings[key]) === val);
+      });
+      const pWrap = document.getElementById('solo-proiznyi-wrap');
+      pWrap.style.opacity = soloSettings.mode === 'transfer' ? '1' : '0.4';
+      pWrap.style.pointerEvents = soloSettings.mode === 'transfer' ? 'auto' : 'none';
+    }
+
+    // Lobby tabs
+    const tabOnline = document.getElementById('tab-online');
+    const tabSolo = document.getElementById('tab-solo');
+    const panelOnline = document.getElementById('panel-online');
+    const panelSolo = document.getElementById('panel-solo');
+
+    tabOnline.addEventListener('click', () => {
+      tabOnline.classList.add('active');
+      tabSolo.classList.remove('active');
+      panelOnline.classList.remove('hidden');
+      panelSolo.classList.add('hidden');
+    });
+
+    tabSolo.addEventListener('click', () => {
+      tabSolo.classList.add('active');
+      tabOnline.classList.remove('active');
+      panelSolo.classList.remove('hidden');
+      panelOnline.classList.add('hidden');
+    });
+
+    // Solo settings buttons
+    document.querySelectorAll('[data-solo-setting]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.soloSetting;
+        let val = btn.dataset.val;
+        if (val === 'true') val = true;
+        else if (val === 'false') val = false;
+        else if (!isNaN(Number(val))) val = Number(val);
+        soloSettings[key] = val;
+        syncSoloSettingsUI();
+      });
+    });
+
+    // Online settings buttons (host only)
+    document.querySelectorAll('[data-online-setting]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.onlineSetting;
+        let val = btn.dataset.val;
+        if (val === 'true') val = true;
+        else if (val === 'false') val = false;
+        else if (!isNaN(Number(val))) val = Number(val);
+        updateOnlineRule(key, val);
+      });
+    });
+
+    document.getElementById('btn-create-room').addEventListener('click', createOnlineRoom);
+    document.getElementById('btn-join-room').addEventListener('click', joinOnlineRoom);
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      if (roomCode) copyTextToClipboard(roomCode);
+    });
+    document.getElementById('btn-add-bot').addEventListener('click', addBotToOnlineRoom);
+    document.getElementById('btn-leave-room').addEventListener('click', leaveOnlineRoom);
+    document.getElementById('btn-start-online').addEventListener('click', startOnlineGame);
+    document.getElementById('btn-start-solo').addEventListener('click', startSoloGame);
+
+    document.getElementById('btn-menu').addEventListener('click', () => {
+      syncSoloSettingsUI();
+      document.getElementById('lobby-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-lobby').addEventListener('click', () => {
+      document.getElementById('lobby-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-room-pill').addEventListener('click', () => {
+      if (modeType === 'online' && roomCode) copyTextToClipboard(roomCode);
+    });
+
+    document.getElementById('btn-rules').addEventListener('click', () => {
+      document.getElementById('rules-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-rules').addEventListener('click', () => {
+      document.getElementById('rules-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-rules-ok').addEventListener('click', () => {
+      document.getElementById('rules-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      Sound.enabled = !Sound.enabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !Sound.enabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', Sound.enabled);
+      if (Sound.enabled) Sound.playFlick();
+    });
+
+    document.getElementById('btn-choice-transfer').addEventListener('click', () => {
+      if (pendingChoiceCard) {
+        const { card, myIdx } = pendingChoiceCard;
+        hideChoicePopover();
+        dispatchAction({ type: 'transfer', playerIdx: myIdx, cardId: card.id });
+      }
+    });
+    document.getElementById('btn-choice-beat').addEventListener('click', () => {
+      if (pendingChoiceCard) {
+        const { card, beatable, myIdx } = pendingChoiceCard;
+        hideChoicePopover();
+        dispatchAction({ type: 'beat', playerIdx: myIdx, cardId: card.id, pairIdx: beatable[0].idx });
+      }
+    });
+    document.getElementById('btn-choice-cancel').addEventListener('click', hideChoicePopover);
+
+    document.getElementById('btn-gameover-rematch').addEventListener('click', () => {
+      if (modeType === 'solo') startSoloGame();
+      else startOnlineGame();
+    });
+    document.getElementById('btn-gameover-menu').addEventListener('click', () => {
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('lobby-modal').classList.remove('hidden');
+    });
+
+    window.addEventListener('resize', () => {
+      if (gameState) renderPlayerHand();
+    });
+
+    // Boot
+    syncSoloSettingsUI();
+    initFirebase();
+  </script>
+</body>
+</html>
