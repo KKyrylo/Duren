@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ДУРЕНЬ — Офісний Клуб</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';document.head.appendChild(s);"></script>
   <style>
     :root {
-      --felt-center: #0e3225;
-      --felt-mid: #092219;
-      --felt-edge: #05130e;
-      --gold: #d4af37;
-      --gold-soft: #e6c975;
-      --gold-border: rgba(212, 175, 55, 0.34);
-      --glass-bg: rgba(9, 18, 14, 0.88);
+      --felt-center: #0b2b1f;
+      --felt-mid: #071e15;
+      --felt-edge: #04130d;
+      --gold: #e2b857;
+      --gold-soft: #f5e09d;
+      --gold-border: rgba(226, 184, 87, 0.36);
+      --glass-bg: rgba(7, 17, 13, 0.92);
       --ivory: #fbfaf5;
     }
 
@@ -34,8 +33,8 @@
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 50% 42%, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 38%, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
       color: var(--ivory);
     }
 
@@ -49,15 +48,15 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--gold-border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .gold-btn {
-      background: linear-gradient(135deg, #f3dc96 0%, #d4af37 100%);
-      color: #0b1913 !important;
+      background: linear-gradient(135deg, #f5e09d 0%, #e2b857 100%);
+      color: #091711 !important;
       font-weight: 800;
-      border: 1px solid rgba(255, 248, 220, 0.52);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 248, 220, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.48);
       transition: transform 0.12s ease, opacity 0.15s ease;
       cursor: pointer;
     }
@@ -65,22 +64,22 @@
       transform: scale(0.96);
     }
     .gold-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
     .take-compact-btn {
       margin-left: auto;
       height: 36px;
-      padding: 0 13px;
+      padding: 0 14px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1;
-      border-radius: 11px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
-      border: 1px solid rgba(212, 175, 55, 0.55);
+      border: 1px solid rgba(226, 184, 87, 0.6);
       color: #fef2f2 !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -94,26 +93,30 @@
 
     .seg-btn {
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(212, 175, 55, 0.22);
+      border: 1px solid rgba(226, 184, 87, 0.22);
       color: rgba(251, 250, 245, 0.78);
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .seg-btn.active {
-      background: rgba(212, 175, 55, 0.22);
-      border-color: #d4af37;
-      color: #f7e4a3;
-      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.3);
+      background: rgba(226, 184, 87, 0.24);
+      border-color: #e2b857;
+      color: #f8e6a8;
+      box-shadow: 0 0 0 1px rgba(226, 184, 87, 0.32);
     }
 
     .playing-card {
       border-radius: 11px;
       background: var(--ivory);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.54), 0 1px 2px rgba(0, 0, 0, 0.4);
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
+      will-change: transform;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transform: translateZ(0);
     }
     .playing-card svg {
       width: 100%;
@@ -131,19 +134,21 @@
       touch-action: none;
       cursor: grab;
       will-change: transform;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.18s ease;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), left 0.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
     }
     .hand-card.dragging {
       transition: none !important;
       cursor: grabbing;
       z-index: 90 !important;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 0 2px #f3dc96;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.74), 0 0 0 2px #f5e09d;
     }
     .hand-card.legal-glow {
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(212, 175, 55, 0.72);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.56), 0 0 0 1.6px rgba(226, 184, 87, 0.76);
     }
     .hand-card.selected {
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.68), 0 0 0 2.2px #f3dc96;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7), 0 0 0 2.3px #f5e09d;
     }
     .hand-card.dimmed {
       filter: brightness(0.76);
@@ -151,20 +156,26 @@
 
     #battleground {
       border-radius: 22px;
-      border: 1.5px dashed rgba(212, 175, 55, 0.2);
+      border: 1.5px dashed rgba(226, 184, 87, 0.22);
       transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
     }
     #battleground.drop-active {
-      border-color: rgba(243, 220, 150, 0.88);
-      background: rgba(212, 175, 55, 0.12);
-      box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.2), 0 0 20px rgba(212, 175, 55, 0.18);
+      border-color: rgba(245, 224, 157, 0.9);
+      background: rgba(226, 184, 87, 0.12);
+      box-shadow: inset 0 0 28px rgba(226, 184, 87, 0.2), 0 0 20px rgba(226, 184, 87, 0.18);
+    }
+
+    .sender-tag {
+      pointer-events: none;
+      will-change: opacity, transform;
+      transition: opacity 0.25s ease;
     }
 
     @keyframes memePopFade {
-      0% { opacity: 0; transform: translate3d(-12px, 10px, 0) scale(0.75) rotate(-3deg); }
-      12% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03) rotate(1deg); }
-      18% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-      84% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      0% { opacity: 0; transform: translate3d(-14px, 10px, 0) scale(0.74) rotate(-3deg); }
+      10% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.03) rotate(1deg); }
+      16% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+      86% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
       100% { opacity: 0; transform: translate3d(-8px, -10px, 0) scale(0.88) rotate(-2deg); }
     }
     #meme-sticker-slot {
@@ -172,14 +183,14 @@
       z-index: 45;
     }
     .meme-card-box {
-      width: 136px;
-      background: rgba(9, 18, 14, 0.96);
-      border: 1.5px solid rgba(212, 175, 55, 0.88);
-      border-radius: 15px;
+      width: 148px;
+      background: rgba(7, 17, 13, 0.97);
+      border: 1.5px solid rgba(226, 184, 87, 0.9);
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
       pointer-events: none !important;
-      animation: memePopFade 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: memePopFade 3.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -190,19 +201,19 @@
 
   <!-- ==================== LOBBY VIEW ==================== -->
   <div id="lobby-view" class="w-full h-full flex flex-col items-center justify-center p-3.5 overflow-y-auto no-scrollbar">
-    <div class="glass-panel w-full max-w-[430px] rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+    <div class="glass-panel w-full max-w-[435px] rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6c975]/80 font-bold">Офісний Клуб</div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#e2b857]/85 font-bold">Офісний Клуб</div>
           <h1 class="text-2xl font-black tracking-tight text-[#fbfaf5]">ДУРЕНЬ</h1>
         </div>
-        <button id="mqtt-status-badge" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 flex items-center gap-1.5 cursor-pointer active:scale-95">
+        <button id="connStatus" type="button" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95">
           <span>🟡 Підключення...</span>
         </button>
       </div>
 
       <!-- Mode Tabs -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/35 border border-[#d4af37]/20">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/40 border border-[#e2b857]/20">
         <button id="tab-online" type="button" class="seg-btn active py-2 rounded-xl text-xs font-bold">Онлайн з колегами</button>
         <button id="tab-solo" type="button" class="seg-btn py-2 rounded-xl text-xs font-bold">Швидка гра (боти)</button>
       </div>
@@ -210,24 +221,24 @@
       <!-- Player Name -->
       <div>
         <label class="block text-[11px] uppercase tracking-wider text-emerald-100/70 font-semibold mb-1">Ваше ім'я</label>
-        <input id="player-name-input" type="text" maxlength="14" placeholder="Введіть ім'я..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-[#d4af37]/35 text-sm font-semibold text-white placeholder-white/35 focus:outline-none focus:border-[#d4af37]" />
+        <input id="player-name-input" type="text" maxlength="14" placeholder="Введіть ім'я..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-[#e2b857]/35 text-sm font-semibold text-white placeholder-white/35 focus:outline-none focus:border-[#e2b857]" />
       </div>
 
       <!-- ONLINE TAB PANEL -->
-      <div id="panel-online" class="flex flex-col gap-3">
-        <div id="online-entry-box" class="flex flex-col gap-2.5">
+      <div id="panel-online" class="flex flex-col gap-2.5">
+        <div id="online-entry-box" class="flex flex-col gap-2">
           <button id="btn-create-room" type="button" class="gold-btn w-full py-3 rounded-2xl text-sm tracking-wide">
             Створити кімнату
           </button>
 
           <div class="flex items-center gap-2 my-0.5">
-            <div class="h-px flex-1 bg-[#d4af37]/20"></div>
+            <div class="h-px flex-1 bg-[#e2b857]/20"></div>
             <span class="text-[11px] text-emerald-100/50 uppercase tracking-wider">або увійти за кодом</span>
-            <div class="h-px flex-1 bg-[#d4af37]/20"></div>
+            <div class="h-px flex-1 bg-[#e2b857]/20"></div>
           </div>
 
           <div class="flex items-center gap-2 w-full">
-            <input id="join-code-input" type="text" maxlength="4" autocapitalize="characters" placeholder="КОД (4 СИМВ.)" class="min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-black/45 border border-[#d4af37]/35 text-center text-sm font-black tracking-[0.22em] uppercase text-[#f3dc96] placeholder-white/30 focus:outline-none focus:border-[#d4af37]" />
+            <input id="join-code-input" type="text" maxlength="4" autocapitalize="characters" placeholder="КОД (4 СИМВ.)" class="min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-black/45 border border-[#e2b857]/35 text-center text-sm font-black tracking-[0.22em] uppercase text-[#f3dc96] placeholder-white/30 focus:outline-none focus:border-[#e2b857]" />
             <button id="btn-join-room" type="button" class="gold-btn px-4 py-2.5 rounded-xl text-sm shrink-0">
               Увійти
             </button>
@@ -235,14 +246,14 @@
         </div>
 
         <!-- Active Room Box -->
-        <div id="online-room-box" class="hidden flex-col gap-3 p-3 rounded-2xl bg-black/35 border border-[#d4af37]/30">
+        <div id="online-room-box" class="hidden flex-col gap-2.5 p-3 rounded-2xl bg-black/40 border border-[#e2b857]/30">
           <div class="flex items-center justify-between">
             <div>
               <div class="text-[10px] uppercase tracking-wider text-emerald-100/65">Код кімнати</div>
               <div id="room-code-display" class="text-2xl font-black tracking-[0.2em] text-[#f3dc96]">----</div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btn-copy-code" type="button" class="px-3 py-2 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/50 text-xs font-bold text-[#f3dc96] active:scale-95">
+              <button id="btn-copy-code" type="button" class="px-3 py-2 rounded-xl bg-[#e2b857]/20 border border-[#e2b857]/50 text-xs font-bold text-[#f3dc96] active:scale-95">
                 Копіювати
               </button>
               <button id="btn-leave-room" type="button" class="px-2.5 py-2 rounded-xl bg-red-950/60 border border-red-400/30 text-xs font-bold text-red-200 active:scale-95">
@@ -253,8 +264,8 @@
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] uppercase tracking-wider text-emerald-100/70 font-semibold">Гравці у кімнаті</span>
-              <button id="btn-add-bot" type="button" class="hidden text-[11px] font-bold text-[#f3dc96] bg-[#d4af37]/15 border border-[#d4af37]/40 px-2.5 py-1 rounded-lg active:scale-95">
+              <span class="text-[11px] uppercase tracking-wider text-emerald-100/70 font-semibold">Гравці у кімнаті (до 6)</span>
+              <button id="btn-add-bot" type="button" class="hidden text-[11px] font-bold text-[#f3dc96] bg-[#e2b857]/15 border border-[#e2b857]/40 px-2.5 py-1 rounded-lg active:scale-95">
                 + Додати бота
               </button>
             </div>
@@ -270,10 +281,29 @@
         </div>
       </div>
 
-      <!-- RULES CONFIGURATOR -->
-      <div id="rules-box" class="flex flex-col gap-2.5 pt-2 border-t border-[#d4af37]/20">
+      <!-- SOLO BOT PANEL -->
+      <div id="panel-solo" class="hidden flex-col gap-2.5 p-3 rounded-2xl bg-black/35 border border-[#e2b857]/25">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] uppercase tracking-wider text-[#e6c975] font-bold">Правила партії</span>
+          <span class="text-xs font-bold text-[#f3dc96]">Офлайн-партія з ботами</span>
+          <span class="text-[10px] text-emerald-200/75 font-semibold">Без інтернету</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] text-emerald-100/65">Кількість суперників-ботів</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-rule="botCount" data-val="1" class="rule-btn seg-btn active py-2 rounded-xl text-xs">1 бот (1v1)</button>
+            <button type="button" data-rule="botCount" data-val="2" class="rule-btn seg-btn py-2 rounded-xl text-xs">2 боти</button>
+            <button type="button" data-rule="botCount" data-val="3" class="rule-btn seg-btn py-2 rounded-xl text-xs">3 боти</button>
+          </div>
+        </div>
+        <button id="btn-start-solo" type="button" class="gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
+          Почати гру з ботами
+        </button>
+      </div>
+
+      <!-- RULES CONFIGURATOR -->
+      <div id="rules-box" class="flex flex-col gap-2 pt-2 border-t border-[#e2b857]/20">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-wider text-[#e2b857] font-bold">Правила партії</span>
           <span id="rules-lock-hint" class="hidden text-[10px] text-emerald-100/55">Налаштовує хост</span>
         </div>
 
@@ -284,14 +314,14 @@
 
         <div class="grid grid-cols-2 gap-1.5">
           <div class="flex flex-col gap-1">
-            <span class="text-[10px] text-emerald-100/60">Хто підкидає</span>
+            <span class="text-[10px] text-emerald-100/65">Хто підкидає</span>
             <div class="grid grid-cols-2 gap-1">
               <button type="button" data-rule="throwIn" data-val="all" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">Всі</button>
               <button type="button" data-rule="throwIn" data-val="neighbors" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">Сусіди</button>
             </div>
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-[10px] text-emerald-100/60">Перший відбій</span>
+            <span class="text-[10px] text-emerald-100/65">Перший відбій</span>
             <div class="grid grid-cols-2 gap-1">
               <button type="button" data-rule="firstDiscard" data-val="5" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">5 карт</button>
               <button type="button" data-rule="firstDiscard" data-val="6" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">6 карт</button>
@@ -299,30 +329,27 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 items-end">
-          <div id="solo-count-wrap" class="hidden flex-col gap-1">
-            <span class="text-[10px] text-emerald-100/60">Гравців з ботами</span>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" data-rule="botCount" data-val="2" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">2</button>
-              <button type="button" data-rule="botCount" data-val="3" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">3</button>
-              <button type="button" data-rule="botCount" data-val="4" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">4</button>
-            </div>
+        <!-- Turn Timer Selector -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] text-emerald-100/65">Таймер ходу</span>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-rule="turnTimer" data-val="0" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">Вимк</button>
+            <button type="button" data-rule="turnTimer" data-val="20" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">20с</button>
+            <button type="button" data-rule="turnTimer" data-val="30" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">30с</button>
+            <button type="button" data-rule="turnTimer" data-val="45" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">45с</button>
           </div>
-          <div id="proizdnyi-wrap" class="col-span-2 flex flex-col gap-1">
-            <span class="text-[10px] text-emerald-100/60">Перевод «проїзним» (1 раз за гру)</span>
-            <div class="grid grid-cols-2 gap-1">
-              <button type="button" data-rule="proizdnyi" data-val="true" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">Увімкнено</button>
-              <button type="button" data-rule="proizdnyi" data-val="false" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">Вимкнено</button>
-            </div>
+        </div>
+
+        <div id="proizdnyi-wrap" class="flex flex-col gap-1">
+          <span class="text-[10px] text-emerald-100/65">Перевод «проїзним» (1 раз за гру)</span>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" data-rule="proizdnyi" data-val="true" class="rule-btn seg-btn active py-1.5 rounded-lg text-[11px]">Увімкнено</button>
+            <button type="button" data-rule="proizdnyi" data-val="false" class="rule-btn seg-btn py-1.5 rounded-lg text-[11px]">Вимкнено</button>
           </div>
         </div>
       </div>
 
-      <button id="btn-start-solo" type="button" class="hidden gold-btn w-full py-3.5 rounded-2xl text-sm tracking-wide">
-        Грати проти ботів
-      </button>
-
-      <div id="lobby-toast" class="hidden text-center text-xs font-semibold text-[#f3dc96] bg-black/50 border border-[#d4af37]/40 rounded-xl py-2 px-3"></div>
+      <div id="lobby-toast" class="hidden text-center text-xs font-semibold text-[#f3dc96] bg-black/55 border border-[#e2b857]/40 rounded-xl py-2 px-3"></div>
     </div>
   </div>
 
@@ -332,11 +359,15 @@
     <header class="w-full px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20">
       <div class="glass-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 min-w-0">
         <span id="game-mode-badge" class="text-xs font-bold text-[#f3dc96] truncate">Підкидний • 5/6</span>
-        <span id="game-room-badge" class="hidden text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded bg-[#d4af37]/20 text-[#f3dc96] border border-[#d4af37]/40">----</span>
+        <span id="game-room-badge" class="hidden text-[10px] font-black tracking-wider px-1.5 py-0.5 rounded bg-[#e2b857]/20 text-[#f3dc96] border border-[#e2b857]/40">----</span>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-toggle-memes" type="button" title="Меми" class="glass-panel w-9 h-9 rounded-xl flex items-center justify-center text-base active:scale-95">
+        <button id="btn-open-meme-picker" type="button" class="glass-panel px-2.5 h-9 rounded-xl flex items-center justify-center gap-1 text-xs font-bold text-[#f3dc96] border-[#e2b857]/50 active:scale-95">
+          <span>🎭</span>
+          <span>Меми</span>
+        </button>
+        <button id="btn-toggle-memes" type="button" title="Авто-меми" class="glass-panel w-9 h-9 rounded-xl flex items-center justify-center text-base active:scale-95">
           😂
         </button>
         <button id="btn-toggle-sound" type="button" title="Звук" class="glass-panel w-9 h-9 rounded-xl flex items-center justify-center text-sm active:scale-95">
@@ -348,26 +379,50 @@
       </div>
     </header>
 
-    <section id="opponents-bar" class="w-full px-3 py-1 flex items-center justify-center gap-2 flex-wrap z-20 min-h-[54px]"></section>
+    <!-- Opponents Bar with Clear Role Badges -->
+    <section id="opponents-bar" class="w-full px-3 py-1 flex items-center justify-center gap-2 flex-wrap z-20 min-h-[58px]"></section>
 
+    <!-- Center Playfield -->
     <main class="relative flex-1 w-full px-3 flex flex-col justify-between min-h-0 z-10">
       <div id="meme-sticker-slot" class="absolute top-1 left-3"></div>
 
-      <div class="flex items-center justify-between px-0.5 pt-1">
-        <div id="deck-area" class="flex items-center min-h-[114px]"></div>
-        <div class="glass-panel px-3 py-1.5 rounded-xl text-xs text-emerald-100/85 flex items-center gap-1.5">
+      <!-- Deck, Turn Timer & Discard -->
+      <div class="flex items-center justify-between gap-2 px-0.5 pt-1">
+        <div id="deck-area" class="flex items-center min-h-[112px]"></div>
+
+        <!-- Visual Turn Countdown Pill -->
+        <div id="turn-timer-box" class="hidden glass-panel px-3 py-1.5 rounded-2xl flex flex-col items-center gap-1 min-w-[92px] border border-[#e2b857]/45">
+          <div class="flex items-center gap-1 text-[11px] font-extrabold text-[#f3dc96]">
+            <span>⏱</span>
+            <span id="turnTimerText">30с</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
+            <div id="turnTimerBar" class="h-full bg-[#e2b857] transition-all duration-200" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div id="discard-pill" class="glass-panel px-3 py-1.5 rounded-xl text-xs text-emerald-100/85 flex items-center gap-1.5">
           <span>Відбій:</span>
           <strong id="discard-count" class="text-[#f3dc96] font-extrabold">0</strong>
         </div>
       </div>
 
-      <div id="battleground" class="relative flex-1 my-1.5 flex items-center justify-center px-2 py-2 min-h-[146px]">
+      <!-- Role Matchup Banner -->
+      <div class="w-full flex justify-center my-0.5">
+        <div id="matchup-banner" class="glass-panel px-3.5 py-1 rounded-full text-[11.5px] font-extrabold tracking-wide text-[#f8e6a8] border-[#e2b857]/45 text-center truncate max-w-full">
+          ⚔️ Очікування початку...
+        </div>
+      </div>
+
+      <!-- Battleground Table -->
+      <div id="battleground" class="relative flex-1 my-1 flex items-center justify-center px-2 py-2 min-h-[144px]">
         <div id="table-pairs" class="w-full max-w-[440px] grid grid-cols-3 gap-2 sm:gap-3 place-items-center"></div>
         <div id="table-empty-hint" class="text-xs font-semibold text-emerald-100/35 tracking-wide pointer-events-none">
           Перетягніть карту сюди
         </div>
       </div>
 
+      <!-- Status & Right-Aligned Action Bar -->
       <div class="w-full max-w-[460px] mx-auto flex flex-col gap-1.5 pb-1">
         <button id="tap-confirm-pill" type="button" class="hidden mx-auto gold-btn px-4 py-1.5 rounded-full text-xs tracking-wide shadow-lg">
           Кинути карту
@@ -382,30 +437,55 @@
       </div>
     </main>
 
-    <footer id="hand-footer" class="relative z-20 w-full h-[170px] sm:h-[186px] flex items-end justify-center pb-2 px-1 overflow-visible">
-      <div id="player-hand" class="relative w-full max-w-[460px] h-[162px] sm:h-[178px] flex items-end justify-center"></div>
+    <!-- Player Hand Footer -->
+    <footer id="hand-footer" class="relative z-20 w-full h-[168px] sm:h-[184px] flex items-end justify-center pb-2 px-1 overflow-visible">
+      <div id="player-hand" class="relative w-full max-w-[460px] h-[160px] sm:h-[176px] flex items-end justify-center"></div>
     </footer>
 
+    <!-- Bout Clear Ghost Layer -->
+    <div id="bout-clear-layer" class="pointer-events-none fixed inset-0 z-50 overflow-hidden"></div>
+
+    <!-- Proizdnyi Flash Banner -->
     <div id="proizdnyi-banner" class="hidden pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-black/45">
-      <div class="glass-panel px-5 py-4 rounded-3xl flex flex-col items-center gap-2 border-2 border-[#d4af37] shadow-2xl">
+      <div class="glass-panel px-5 py-4 rounded-3xl flex flex-col items-center gap-2 border-2 border-[#e2b857] shadow-2xl">
         <div class="text-xs uppercase tracking-widest text-[#f3dc96] font-extrabold">Проїзний!</div>
         <div id="proizdnyi-card-preview" class="playing-card w-[78px] h-[112px]"></div>
         <div id="proizdnyi-text" class="text-xs font-bold text-white text-center"></div>
       </div>
     </div>
 
-    <div id="gameover-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-      <div class="glass-panel w-full max-w-[360px] rounded-3xl p-5 flex flex-col items-center text-center gap-3.5 border-2 border-[#d4af37]/60">
+    <!-- Manual Meme Picker Drawer -->
+    <div id="meme-picker-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/65 backdrop-blur-xs">
+      <div class="glass-panel w-full max-w-[520px] mx-auto rounded-t-3xl p-4 flex flex-col gap-3 max-h-[78dvh] border-t-2 border-[#e2b857]/75">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-black text-[#f3dc96] tracking-wide">🎭 Кинути мем у кімнату</div>
+          <button id="btn-close-meme-picker" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white active:scale-95">
+            Закрити ✕
+          </button>
+        </div>
+
+        <input id="meme-search-input" type="text" placeholder="Пошук мему або категорії..." class="w-full px-3 py-2 rounded-xl bg-black/50 border border-[#e2b857]/30 text-xs font-semibold text-white placeholder-white/40 focus:outline-none focus:border-[#e2b857]" />
+
+        <div id="meme-picker-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div id="meme-picker-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 overflow-y-auto pr-0.5 flex-1 min-h-[200px]"></div>
+      </div>
+    </div>
+
+    <!-- Game Over / Synchronized Rematch Modal -->
+    <div id="gameOverModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/72 backdrop-blur-sm">
+      <div class="glass-panel w-full max-w-[365px] rounded-3xl p-5 flex flex-col items-center text-center gap-3.5 border-2 border-[#e2b857]/65">
         <div class="text-3xl">🏆</div>
         <div>
-          <div class="text-[11px] uppercase tracking-widest text-[#e6c975] font-bold">Партію завершено</div>
+          <div class="text-[11px] uppercase tracking-widest text-[#e2b857] font-bold">Партію завершено</div>
           <h2 id="gameover-title" class="text-xl font-black text-white mt-0.5">Перемога!</h2>
           <p id="gameover-subtitle" class="text-xs text-emerald-100/75 mt-1"></p>
         </div>
         <div id="gameover-standings" class="w-full flex flex-col gap-1.5 text-left"></div>
+        <div id="rematch-votes-info" class="text-[11px] font-semibold text-[#f3dc96]"></div>
         <div class="w-full flex gap-2 pt-1">
           <button id="btn-rematch" type="button" class="gold-btn flex-1 py-3 rounded-2xl text-sm">
-            Зіграти ще раз
+            Реванш
           </button>
           <button id="btn-gameover-lobby" type="button" class="seg-btn px-4 py-3 rounded-2xl text-xs font-bold">
             В лобі
@@ -419,7 +499,7 @@
     (() => {
       "use strict";
 
-      /* ==================== CONSTANTS & AUDIO ==================== */
+      /* ==================== 1. CORE STATE & BULLETPROOF INSTANT LOBBY UI ==================== */
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const SUIT_SYMBOL = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const SUIT_COLOR = { spades: "#111827", clubs: "#111827", hearts: "#b91c1c", diamonds: "#b91c1c" };
@@ -427,10 +507,294 @@
       const RANK_LABEL = { 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "В", 12: "Д", 13: "К", 14: "Т" };
       const BOT_NAMES = ["Олег", "Іра", "Тарас", "Софія", "Макс"];
 
+      const rules = {
+        mode: "throwin",
+        throwIn: "all",
+        firstDiscard: 5,
+        proizdnyi: true,
+        turnTimer: 30,
+        botCount: 1
+      };
+
+      let myClientId = "u_" + Math.random().toString(36).slice(2, 9);
+      try {
+        const storedId = localStorage.getItem("durak_cid");
+        if (storedId) myClientId = storedId;
+        else localStorage.setItem("durak_cid", myClientId);
+      } catch (_) {}
+
+      let roomCode = null;
+      let isHost = false;
+      let roomRoster = [];
+      let gameState = null;
+
+      let dragState = null;
+      let pendingStateRender = false;
+      let selectedCardId = null;
+
+      const animatedCardKeys = new Set();
+      let lastLocalPlayOrigin = null;
+      let lastRenderedDeckSig = "";
+      let lastRenderedActionsSig = "";
+
       let soundEnabled = true;
       let memesEnabled = true;
       let audioCtx = null;
 
+      let mqttClient = null;
+      let mqttConnected = false;
+      let brokerIdx = 0;
+      let mqttRetryCount = 0;
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
+      }
+
+      function showLobbyToast(msg) {
+        const el = document.getElementById("lobby-toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showLobbyToast._t);
+        showLobbyToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+      }
+
+      function getPlayerName() {
+        const input = document.getElementById("player-name-input");
+        const val = input ? input.value.trim() : "";
+        const name = val || "Гравець";
+        try { localStorage.setItem("durak_name", name); } catch (_) {}
+        return name;
+      }
+
+      function syncRulesUI() {
+        document.querySelectorAll(".rule-btn").forEach(btn => {
+          const r = btn.dataset.rule;
+          const v = btn.dataset.val;
+          btn.classList.toggle("active", String(rules[r]) === v);
+          btn.disabled = Boolean(roomCode && !isHost);
+        });
+        const pWrap = document.getElementById("proizdnyi-wrap");
+        if (pWrap) pWrap.style.opacity = rules.mode === "transfer" ? "1" : "0.45";
+      }
+
+      function renderLobbyRoster() {
+        const list = document.getElementById("room-players-list");
+        if (!list) return;
+        list.innerHTML = roomRoster.map((r, idx) => `
+          <div class="px-3 py-1.5 rounded-xl bg-black/45 border border-[#e2b857]/20 flex items-center justify-between text-xs">
+            <span class="font-bold text-white">${escapeHtml(r.name)} ${r.id === myClientId ? "<span class=\"text-[#f3dc96]\">(Ви)</span>" : ""}</span>
+            <span class="text-[10px] text-emerald-100/60">${idx === 0 ? "Хост" : (r.isBot ? "Бот" : "Гравець")}</span>
+          </div>
+        `).join("");
+
+        const addBotBtn = document.getElementById("btn-add-bot");
+        const startOnlineBtn = document.getElementById("btn-start-online");
+        const guestMsg = document.getElementById("guest-wait-msg");
+        const lockHint = document.getElementById("rules-lock-hint");
+
+        if (addBotBtn) addBotBtn.classList.toggle("hidden", !isHost || roomRoster.length >= 6);
+        if (startOnlineBtn) startOnlineBtn.classList.toggle("hidden", !isHost);
+        if (guestMsg) guestMsg.classList.toggle("hidden", isHost);
+        if (lockHint) lockHint.classList.toggle("hidden", !roomCode || isHost);
+      }
+
+      function setLobbyTab(mode) {
+        const tabOnline = document.getElementById("tab-online");
+        const tabSolo = document.getElementById("tab-solo");
+        const panelOnline = document.getElementById("panel-online");
+        const panelSolo = document.getElementById("panel-solo");
+        const lockHint = document.getElementById("rules-lock-hint");
+
+        if (mode === "solo") {
+          if (tabSolo) tabSolo.classList.add("active");
+          if (tabOnline) tabOnline.classList.remove("active");
+          if (panelOnline) panelOnline.classList.add("hidden");
+          if (panelSolo) {
+            panelSolo.classList.remove("hidden");
+            panelSolo.classList.add("flex");
+          }
+          if (lockHint) lockHint.classList.add("hidden");
+          if (!roomCode) {
+            isHost = true;
+            syncRulesUI();
+          }
+        } else {
+          if (tabOnline) tabOnline.classList.add("active");
+          if (tabSolo) tabSolo.classList.remove("active");
+          if (panelSolo) {
+            panelSolo.classList.add("hidden");
+            panelSolo.classList.remove("flex");
+          }
+          if (panelOnline) panelOnline.classList.remove("hidden");
+          syncRulesUI();
+        }
+      }
+
+      function bindLobbyUIImmediate() {
+        try {
+          try {
+            const savedName = localStorage.getItem("durak_name");
+            const nameInput = document.getElementById("player-name-input");
+            if (savedName && nameInput) nameInput.value = savedName;
+          } catch (_) {}
+
+          const connBadge = document.getElementById("connStatus");
+          if (connBadge) {
+            connBadge.addEventListener("click", () => {
+              brokerIdx++;
+              mqttRetryCount = 0;
+              initMqttWithDynamicLoader();
+            });
+          }
+
+          const tabOnline = document.getElementById("tab-online");
+          const tabSolo = document.getElementById("tab-solo");
+          if (tabOnline) tabOnline.addEventListener("click", () => setLobbyTab("online"));
+          if (tabSolo) tabSolo.addEventListener("click", () => setLobbyTab("solo"));
+
+          document.querySelectorAll(".rule-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (roomCode && !isHost) return;
+              const r = btn.dataset.rule;
+              let v = btn.dataset.val;
+              if (v === "true") v = true;
+              else if (v === "false") v = false;
+              else if (!isNaN(Number(v))) v = Number(v);
+              rules[r] = v;
+              syncRulesUI();
+              if (roomCode && isHost) broadcastRoomSnapshot(false);
+            });
+          });
+
+          const btnStartSolo = document.getElementById("btn-start-solo");
+          if (btnStartSolo) {
+            btnStartSolo.addEventListener("click", () => {
+              roomCode = null;
+              isHost = true;
+              const numBots = Math.max(1, Math.min(3, Number(rules.botCount || 1)));
+              const roster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
+              for (let i = 0; i < numBots; i++) {
+                roster.push({ id: "bot_" + (i + 1), name: BOT_NAMES[i % BOT_NAMES.length], isBot: true });
+              }
+              animatedCardKeys.clear();
+              lastRenderedDeckSig = "";
+              lastRenderedActionsSig = "";
+              gameState = createInitialGameState(roster, rules, 1);
+              enterGameView();
+            });
+          }
+
+          const btnCreateRoom = document.getElementById("btn-create-room");
+          if (btnCreateRoom) {
+            btnCreateRoom.addEventListener("click", () => {
+              if (!mqttConnected) {
+                showLobbyToast("Сервер підключається — зачекайте мить або оберіть «Швидка гра (боти)»");
+                initMqttWithDynamicLoader();
+                return;
+              }
+              const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+              let code = "";
+              for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+              roomCode = code;
+              isHost = true;
+              roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
+
+              mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
+              document.getElementById("room-code-display").textContent = roomCode;
+              document.getElementById("online-entry-box").classList.add("hidden");
+              document.getElementById("online-room-box").classList.remove("hidden");
+              document.getElementById("online-room-box").classList.add("flex");
+              renderLobbyRoster();
+              syncRulesUI();
+              broadcastRoomSnapshot(false);
+            });
+          }
+
+          const btnJoinRoom = document.getElementById("btn-join-room");
+          if (btnJoinRoom) {
+            btnJoinRoom.addEventListener("click", () => {
+              const code = document.getElementById("join-code-input").value.trim().toUpperCase();
+              if (code.length !== 4) {
+                showLobbyToast("Введіть 4-значний код кімнати");
+                return;
+              }
+              if (!mqttConnected) {
+                showLobbyToast("Сервер підключається — зачекайте мить або оберіть «Швидка гра (боти)»");
+                initMqttWithDynamicLoader();
+                return;
+              }
+              roomCode = code;
+              isHost = false;
+              roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
+
+              mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
+              publishRoomMsg({ type: "join_req", id: myClientId, name: getPlayerName() });
+
+              document.getElementById("room-code-display").textContent = roomCode;
+              document.getElementById("online-entry-box").classList.add("hidden");
+              document.getElementById("online-room-box").classList.remove("hidden");
+              document.getElementById("online-room-box").classList.add("flex");
+              renderLobbyRoster();
+              syncRulesUI();
+            });
+          }
+
+          const btnCopy = document.getElementById("btn-copy-code");
+          if (btnCopy) {
+            btnCopy.addEventListener("click", () => {
+              if (!roomCode) return;
+              const ta = document.createElement("textarea");
+              ta.value = roomCode;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+              showLobbyToast(`Код ${roomCode} скопійовано!`);
+            });
+          }
+
+          const btnLeave = document.getElementById("btn-leave-room");
+          if (btnLeave) btnLeave.addEventListener("click", returnToLobby);
+
+          const btnAddBot = document.getElementById("btn-add-bot");
+          if (btnAddBot) {
+            btnAddBot.addEventListener("click", () => {
+              if (!isHost || roomRoster.length >= 6) return;
+              const botName = BOT_NAMES[(roomRoster.length - 1) % BOT_NAMES.length];
+              roomRoster.push({ id: "bot_" + Math.random().toString(36).slice(2, 6), name: botName, isBot: true });
+              renderLobbyRoster();
+              broadcastRoomSnapshot(false);
+            });
+          }
+
+          const btnStartOnline = document.getElementById("btn-start-online");
+          if (btnStartOnline) {
+            btnStartOnline.addEventListener("click", () => {
+              if (!isHost) return;
+              if (roomRoster.length < 2) {
+                showLobbyToast("Додайте хоча б 1 гравця або бота");
+                return;
+              }
+              animatedCardKeys.clear();
+              lastRenderedDeckSig = "";
+              lastRenderedActionsSig = "";
+              gameState = createInitialGameState(roomRoster, rules, 1);
+              broadcastRoomSnapshot(true);
+              enterGameView();
+            });
+          }
+
+          syncRulesUI();
+        } catch (err) {
+          console.error("Lobby bind error:", err);
+        }
+      }
+
+      // Bind lobby UI immediately before anything else executes
+      bindLobbyUIImmediate();
+
+      /* ==================== 2. AUDIO & VECTOR SVG CARDS ==================== */
       function playTone(freq, dur = 0.08, type = "triangle", gainVal = 0.06) {
         if (!soundEnabled) return;
         try {
@@ -457,7 +821,6 @@
         else if (kind === "discard") playTone(540, 0.09, "sine", 0.05);
       }
 
-      /* ==================== VECTOR SVG CARDS ==================== */
       function suitPath(suit, cx, cy, size, color) {
         const s = size / 24;
         if (suit === "hearts") {
@@ -476,12 +839,12 @@
         const color = SUIT_COLOR[card.suit];
         const label = RANK_LABEL[card.rank];
         const fontSize = label === "10" ? 23 : 27;
-        const borderStroke = isTrump ? "#d4af37" : "#e5e7eb";
+        const borderStroke = isTrump ? "#e2b857" : "#e5e7eb";
         const borderWidth = isTrump ? 3 : 1.5;
 
         return `<svg viewBox="0 0 100 144" xmlns="http://www.w3.org/2000/svg">
           <rect x="1.5" y="1.5" width="97" height="141" rx="9" fill="#fbfaf5" stroke="${borderStroke}" stroke-width="${borderWidth}"/>
-          ${isTrump ? `<rect x="5" y="5" width="90" height="134" rx="6" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="1"/>` : ""}
+          ${isTrump ? `<rect x="5" y="5" width="90" height="134" rx="6" fill="none" stroke="rgba(226,184,87,0.35)" stroke-width="1"/>` : ""}
           <text x="17" y="29" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="${fontSize}" fill="${color}">${label}</text>
           ${suitPath(card.suit, 17, 47, 17, color)}
           ${suitPath(card.suit, 54, 76, 42, color)}
@@ -494,126 +857,476 @@
 
       function createCardBackSVG() {
         return `<svg viewBox="0 0 100 144" xmlns="http://www.w3.org/2000/svg">
-          <rect x="1.5" y="1.5" width="97" height="141" rx="9" fill="#0b281d" stroke="#d4af37" stroke-width="2.2"/>
-          <rect x="7" y="7" width="86" height="130" rx="6" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <circle cx="50" cy="72" r="19" fill="none" stroke="rgba(212,175,55,0.4)" stroke-width="1.4"/>
-          <polygon points="50,56 62,72 50,88 38,72" fill="rgba(212,175,55,0.22)" stroke="#d4af37" stroke-width="1.2"/>
+          <rect x="1.5" y="1.5" width="97" height="141" rx="9" fill="#0b281d" stroke="#e2b857" stroke-width="2.2"/>
+          <rect x="7" y="7" width="86" height="130" rx="6" fill="none" stroke="rgba(226,184,87,0.45)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <circle cx="50" cy="72" r="19" fill="none" stroke="rgba(226,184,87,0.4)" stroke-width="1.4"/>
+          <polygon points="50,56 62,72 50,88 38,72" fill="rgba(226,184,87,0.22)" stroke="#e2b857" stroke-width="1.2"/>
         </svg>`;
       }
 
-      /* ==================== 35-MEME DIRECT IMAGE REACTION ENGINE ==================== */
+      /* ==================== 3. 120+ MEME & VIDEO REACTION ENGINE ==================== */
       const MEME_BASES = [
         "./",
         "https://kkyrylo.github.io/Duren/",
         "https://raw.githubusercontent.com/KKyrylo/Duren/main/"
       ];
 
-      const MEME_PACK = {
-        ace_attack: { file: "IMG_4208.jpeg", prefix: "IMG_4208", hasText: true, caption: "ОПА" },
-        attack_six: { file: "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg", prefix: "ECECEE5F", hasText: true, caption: "слиш, чуча" },
-        trump_high: { file: "IMG_4096.gif", prefix: "IMG_4096", hasText: false, caption: "Шо за козирний розклад?!" },
-        trump_slap: { file: "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg", prefix: "F70C2A6B", hasText: false, caption: "Тримай козиря в лоб!" },
-        beat_high_with_trump: { file: "IMG_3633.jpeg", prefix: "IMG_3633", hasText: true, caption: "На і втихомирся" },
-        niche_surgical_beat: { file: "IMG_1462.jpeg", prefix: "IMG_1462", hasText: true, caption: "ЦЕ ДУЖЕ НІШЕВО ЗАЙКА" },
-        chill_chihuahua: { file: "IMG_1366.jpeg", prefix: "IMG_1366", hasText: true, caption: "ЧУЧЯ НЄ ЗАЙОБУЙ" },
-        high_stress_cat: { file: "IMG_1291.jpeg", prefix: "IMG_1291", hasText: true, caption: "стлес" },
-        first_throwin: { file: "IMG_4207.jpeg", prefix: "IMG_4207", hasText: true, caption: "Куди бл*ть???" },
-        multi_throwin: { file: "IMG_4203.jpeg", prefix: "IMG_4203", hasText: true, caption: "Чуєш ти, шлямбур" },
-        triple_rank_storm: { file: "IMG_2299.jpeg", prefix: "IMG_2299", hasText: false, caption: "Трійний удар по нервах!" },
-        angry_glare: { file: "IMG_2391.jpeg", prefix: "IMG_2391", hasText: false, caption: "Ти серйозно це підкинув?!" },
-        pile_on_take: { file: "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg", prefix: "F6CCF5E6", hasText: false, caption: "Ой, а хто це тут бере?" },
-        hunt_low_hand: { file: "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg", prefix: "C5702CD4", hasText: true, caption: "іди сюди, барбосік" },
-        skeptical_pass: { file: "IMG_2367.jpeg", prefix: "IMG_2367", hasText: false, caption: "І це все? Ну ладно, бито" },
-        bito_clean: { file: "IMG_4205.jpeg", prefix: "IMG_4205", hasText: true, caption: "Перш за все, щиро дякую..." },
-        bito_storm: { file: "IMG_2584.jpeg", prefix: "IMG_2584", hasText: false, caption: "Витримав штурм!" },
-        survived_one_card: { file: "IMG_2630.jpeg", prefix: "IMG_2630", hasText: false, caption: "На волосині від провалу" },
-        take_small: { file: "IMG_4204.jpeg", prefix: "IMG_4204", hasText: true, caption: "памажіть я пошився в дурні" },
-        sad_window: { file: "IMG_2918.jpeg", prefix: "IMG_2918", hasText: true, caption: "ЧУЧУТЬ АБІДНА." },
-        take_huge: { file: "IMG_4201.jpeg", prefix: "IMG_4201", hasText: true, caption: "Нічого, виживу в крайньому випадку - помру" },
-        late_take_1: { file: "IMG_4197.jpeg", prefix: "IMG_4197", hasText: true, caption: "НЕ СМЕРТЕЛЬНО НО ЧУЧУТЬ АБІДНА" },
-        late_take_2: { file: "IMG_4198.jpeg", prefix: "IMG_4198", hasText: true, caption: "якось мені дико образливо..." },
-        late_take_3: { file: "IMG_4199.jpeg", prefix: "IMG_4199", hasText: true, caption: "я жертва жіночого психотерору" },
-        opponent_took_big: { file: "IMG_4095.gif", prefix: "IMG_4095", hasText: false, caption: "Забирай на здоров'ячко!" },
-        transfer_card: { file: "IMG_4202.jpeg", prefix: "IMG_4202", hasText: true, caption: "чао балбєсікі у тьоті вихадні" },
-        transferred_to_me: { file: "IMG_3039.jpeg", prefix: "IMG_3039", hasText: true, caption: "МУСІ НЕ СМІШНО." },
-        chain_transfer_back: { file: "IMG_3580.jpeg", prefix: "IMG_3580", hasText: false, caption: "Повернув посилочку назад!" },
-        proiznyi: { file: "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg", prefix: "C860F4B3", hasText: false, caption: "Вжух — і не моє!" },
-        deck_empty: { file: "IMG_2917.jpeg", prefix: "IMG_2917", hasText: true, caption: "хіханьки хаханьки закінчились" },
-        overkill_trump: { file: "IMG_2443.jpeg", prefix: "IMG_2443", hasText: false, caption: "Нащо так жорстко?!" },
-        final_duel: { file: "IMG_3818.jpeg", prefix: "IMG_3818", hasText: false, caption: "Серйозна розмова 1 на 1" },
-        waiting_window_opossum: { file: "IMG_1480.jpeg", prefix: "IMG_1480", hasText: false, caption: "Сиджу, чекаю поки дограєте..." },
-        winner_first: { file: "IMG_4113.webp", prefix: "IMG_4113", hasText: true, caption: "CEO OF SEX" },
-        durak_loser: { file: "IMG_3657.jpeg", prefix: "IMG_3657", hasText: true, caption: "ЙОБАНИЙ ТИ СУКА НАХУЙ" }
+      const MEME_POOLS = {
+        four_of_a_kind: [
+          "IMG_3468.jpeg"
+        ],
+        attack_six: [
+          "7F04885E-8F63-446D-B2C2-8947A4693548.jpeg",
+          "ECECEE5F-A96C-4E2E-8D52-BB285C46122E.jpeg",
+          "IMG_3961.jpeg",
+          "IMG_1618.jpeg",
+          "IMG_2482.jpeg",
+          "IMG_8932.jpeg"
+        ],
+        attack_ace: [
+          "IMG_4208.jpeg",
+          "IMG_7591.jpeg",
+          "IMG_1532.jpeg",
+          "IMG_2176.jpeg",
+          "IMG_2498.jpeg",
+          "IMG_0659.jpeg",
+          "IMG_3477.jpeg",
+          "IMG_3933.jpeg",
+          "IMG_9858.jpeg",
+          "IMG_2167.jpeg",
+          "IMG_3657.jpeg"
+        ],
+        defend_trump_overkill: [
+          "IMG_2443.jpeg",
+          "IMG_2027.jpeg",
+          "IMG_1889.jpeg",
+          "IMG_2211.jpeg",
+          "IMG_9833.jpeg",
+          "IMG_9844.jpeg",
+          "IMG_9861.jpeg",
+          "IMG_9864.jpeg",
+          "IMG_2136.jpeg",
+          "IMG_2060.jpeg",
+          "IMG_4207.jpeg"
+        ],
+        defend_exact: [
+          "IMG_1462.jpeg",
+          "IMG_1366.jpeg",
+          "IMG_4612.jpeg",
+          "IMG_7994.jpeg",
+          "IMG_7936.jpeg",
+          "IMG_9866.jpeg",
+          "IMG_2476.jpeg",
+          "IMG_5957.jpeg",
+          "IMG_9125.heic",
+          "IMG_2584.jpeg",
+          "IMG_2630.jpeg"
+        ],
+        defend_stress: [
+          "IMG_1291.jpeg",
+          "IMG_3297.jpeg",
+          "IMG_1570.jpeg",
+          "IMG_3465.jpeg",
+          "IMG_2367.jpeg",
+          "IMG_5642.jpeg",
+          "IMG_5648.jpeg",
+          "IMG_8535.jpeg",
+          "IMG_9008.jpeg",
+          "IMG_9856.jpeg",
+          "IMG_2168.jpeg",
+          "IMG_3472.jpeg",
+          "IMG_5271.jpeg",
+          "IMG_3949.jpeg",
+          "IMG_3944.jpeg",
+          "IMG_1913.jpeg"
+        ],
+        throw_in: [
+          "IMG_2391.jpeg",
+          "IMG_1696.jpeg",
+          "IMG_3948.jpeg",
+          "IMG_7941.jpeg",
+          "IMG_8968.jpeg",
+          "IMG_9665.jpeg",
+          "IMG_9762.jpeg",
+          "IMG_9854.jpeg",
+          "IMG_1572.jpeg",
+          "IMG_2146.jpeg",
+          "IMG_2486.jpeg",
+          "IMG_3483.jpeg",
+          "IMG_5965.jpeg",
+          "IMG_1776.jpeg",
+          "IMG_4205.jpeg"
+        ],
+        throw_in_heavy: [
+          "IMG_2299.jpeg",
+          "IMG_2217.jpeg",
+          "IMG_8010.jpeg",
+          "IMG_8734.jpeg",
+          "IMG_9252.jpeg",
+          "IMG_9855.jpeg",
+          "IMG_0406.jpeg",
+          "IMG_2145.jpeg",
+          "IMG_4204.jpeg"
+        ],
+        transfer: [
+          "IMG_4202.jpeg",
+          "IMG_1697.jpeg",
+          "IMG_7951.jpeg",
+          "IMG_9564.jpeg",
+          "IMG_9862.jpeg",
+          "IMG_1415.jpeg",
+          "IMG_0124.jpeg",
+          "IMG_0172.png",
+          "IMG_1674.jpeg"
+        ],
+        transfer_chain: [
+          "IMG_3039.jpeg",
+          "IMG_3580.jpeg",
+          "IMG_9859.jpeg",
+          "IMG_0167.heic",
+          "IMG_8736.jpeg",
+          "IMG_2488.jpeg"
+        ],
+        pass_through: [
+          "C860F4B3-340F-424A-BED1-3B7068698CA0.jpeg",
+          "F70C2A6B-42BD-4184-A34F-CC31992D56A4.jpeg",
+          "IMG_8733.jpeg",
+          "IMG_9353.jpeg",
+          "IMG_3937.jpeg"
+        ],
+        bito_clean: [
+          "IMG_2367.jpeg",
+          "IMG_1615.jpeg",
+          "IMG_3940.jpeg",
+          "IMG_8209.jpeg",
+          "IMG_9827.jpeg",
+          "IMG_9971.jpeg",
+          "IMG_9972.jpeg",
+          "IMG_3473.jpeg",
+          "IMG_5268.jpeg",
+          "IMG_1642.jpeg"
+        ],
+        bito_heavy: [
+          "IMG_2584.jpeg",
+          "IMG_5092.jpeg",
+          "IMG_0550.jpeg",
+          "IMG_0549.jpeg",
+          "IMG_4201.jpeg",
+          "IMG_3476.jpeg"
+        ],
+        take_small: [
+          "IMG_2918.jpeg",
+          "IMG_3938.jpeg",
+          "IMG_9009.jpeg",
+          "IMG_9853.jpeg",
+          "IMG_9898.jpeg",
+          "IMG_0170.png",
+          "IMG_0354.jpeg",
+          "IMG_0355.jpeg",
+          "IMG_2133.jpeg",
+          "IMG_0357.jpeg",
+          "IMG_0358.jpeg",
+          "IMG_0359.jpeg"
+        ],
+        take_huge: [
+          "IMG_5643.jpeg",
+          "IMG_8078.jpeg",
+          "IMG_8712.jpeg",
+          "IMG_9857.jpeg",
+          "IMG_0171.png",
+          "IMG_1643.jpeg",
+          "IMG_2174.jpeg",
+          "IMG_3469.jpeg",
+          "IMG_3481.jpeg",
+          "IMG_9066.jpeg",
+          "IMG_1675.jpeg",
+          "IMG_2480.jpeg",
+          "IMG_4203.jpeg"
+        ],
+        deck_empty: [
+          "IMG_2917.jpeg",
+          "IMG_1695.jpeg",
+          "IMG_9764.jpeg",
+          "IMG_0356.jpeg",
+          "IMG_0547.jpeg",
+          "IMG_4725.jpeg",
+          "IMG_2218.jpeg",
+          "IMG_0169.png",
+          "IMG_0173.png",
+          "IMG_7744.jpeg",
+          "IMG_7978.jpeg"
+        ],
+        timeout_slow: [
+          "IMG_3934.jpeg",
+          "IMG_3957.jpeg",
+          "IMG_5285.jpeg",
+          "IMG_8095.jpeg",
+          "IMG_9149.jpeg",
+          "IMG_9717.jpeg",
+          "IMG_9782.jpeg",
+          "IMG_1607.jpeg",
+          "IMG_1673.jpeg",
+          "IMG_1846.jpeg",
+          "IMG_2280.jpeg",
+          "IMG_3470.jpeg",
+          "IMG_0548.jpeg",
+          "IMG_3945.jpeg",
+          "IMG_9765.jpeg",
+          "IMG_8731.jpeg",
+          "IMG_9863.jpeg",
+          "IMG_9897.jpeg",
+          "IMG_0516.jpeg",
+          "IMG_2483.jpeg"
+        ],
+        win_first: [
+          "IMG_1480.jpeg",
+          "IMG_0261.jpeg",
+          "IMG_8954.jpeg",
+          "IMG_9767.jpeg",
+          "IMG_0115.jpeg",
+          "IMG_0123.jpeg",
+          "IMG_2477.jpeg",
+          "IMG_2547.jpeg",
+          "IMG_4199.jpeg",
+          "IMG_4113.webp"
+        ],
+        lose_durak: [
+          "IMG_2206.jpeg",
+          "IMG_7832.jpeg",
+          "IMG_7835.jpeg",
+          "IMG_3466.jpeg",
+          "IMG_0662.jpeg",
+          "IMG_0759.jpeg",
+          "IMG_5644.jpeg",
+          "IMG_3668.jpeg",
+          "IMG_3818.jpeg",
+          "IMG_4198.jpeg",
+          "IMG_3480.jpeg"
+        ],
+        rematch: [
+          "IMG_1698.jpeg",
+          "IMG_4197.jpeg",
+          "IMG_4113.webp"
+        ],
+        spectator_roast: [
+          "7687865A-466B-4C25-AF5F-1F6EE666BD1C_-5764078018570254964.mp4",
+          "IMG_1740.jpeg",
+          "IMG_1888.jpeg",
+          "IMG_5094.jpeg",
+          "IMG_5719.png",
+          "IMG_7895.jpeg",
+          "IMG_8077.jpeg",
+          "IMG_8713.jpeg",
+          "IMG_9846.jpeg",
+          "IMG_9963.jpeg",
+          "IMG_0733.jpeg",
+          "IMG_2180.jpeg",
+          "IMG_5838.jpeg",
+          "IMG_5953.jpeg",
+          "IMG_2481.jpeg",
+          "IMG_0551.jpeg",
+          "IMG_1259.jpeg",
+          "IMG_1758.webp",
+          "IMG_4095.gif",
+          "IMG_4096.gif",
+          "IMG_6249.gif",
+          "IMG_9847.jpeg",
+          "IMG_9899.jpeg",
+          "IMG_0168.png",
+          "IMG_8732.jpeg",
+          "IMG_9716.jpeg",
+          "IMG_9727.jpeg",
+          "IMG_9728.jpeg",
+          "IMG_8533.jpeg",
+          "IMG_3633.jpeg",
+          "C5702CD4-FFD6-4394-A9F8-231CE77F7D9D.jpeg",
+          "F6CCF5E6-A64C-4AC6-BDAE-6FCDE4B32EE9.jpeg"
+        ]
       };
 
-      const discoveredRepoNames = {};
+      const POOL_LABELS = {
+        four_of_a_kind: "Каре 4 однакові!",
+        attack_six: "Зайшов з шістки",
+        attack_ace: "Жорсткий захід",
+        defend_trump_overkill: "Нащо так жорстко?!",
+        defend_exact: "Ювелірний захист",
+        defend_stress: "На межі зриву",
+        throw_in: "Підкидання!",
+        throw_in_heavy: "Завал картами!",
+        transfer: "Перевод!",
+        transfer_chain: "Ланцюговий перевод!",
+        pass_through: "Проїзний!",
+        bito_clean: "Чисто бито",
+        bito_heavy: "Витримав штурм!",
+        take_small: "Забирає зі столу",
+        take_huge: "Гребе цілу купу!",
+        deck_empty: "Колода закінчилась!",
+        timeout_slow: "Довгі роздуми...",
+        win_first: "Вийшов із гри!",
+        lose_durak: "Залишився в дурнях",
+        rematch: "Нова партія!",
+        spectator_roast: "Реакція залу"
+      };
 
-      function discoverRepoFilenames() {
+      const MANUAL_CATEGORIES = [
+        { id: "ALL", label: "Всі" },
+        { id: "TOSS", label: "😈 Підкинути/Стьоб", pools: ["throw_in", "throw_in_heavy", "spectator_roast", "attack_ace", "transfer", "transfer_chain", "pass_through"] },
+        { id: "SHOCK", label: "😱 Шок/Біль", pools: ["defend_stress", "take_small", "take_huge", "defend_trump_overkill", "lose_durak"] },
+        { id: "CHILL", label: "😎 Бито/Пафос", pools: ["defend_exact", "bito_clean", "bito_heavy", "win_first", "four_of_a_kind"] },
+        { id: "WAIT", label: "⏳ Думаєш?", pools: ["timeout_slow", "deck_empty", "attack_six", "rematch"] },
+        { id: "VIDEO", label: "🎬 Відео/GIF", onlyAnimated: true }
+      ];
+
+      let repoFileList = [];
+      const shuffleBags = {};
+
+      function discoverRepoFiles() {
         try {
-          const cached = sessionStorage.getItem("durak_repo_files_v1");
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            Object.assign(discoveredRepoNames, parsed);
-            return;
+          const cacheKey = "durak_repo_index_v4";
+          const cachedRaw = localStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw);
+            if (parsed && Array.isArray(parsed.files) && (Date.now() - parsed.ts < 3600000)) {
+              repoFileList = parsed.files;
+              return;
+            }
           }
           fetch("https://api.github.com/repos/KKyrylo/Duren/contents/")
             .then(r => (r.ok ? r.json() : null))
             .then(items => {
               if (!Array.isArray(items)) return;
-              items.forEach(item => {
-                if (!item || !item.name) return;
-                const upper = item.name.toUpperCase();
-                Object.entries(MEME_PACK).forEach(([key, entry]) => {
-                  if (entry.prefix && upper.startsWith(entry.prefix.toUpperCase())) {
-                    discoveredRepoNames[key] = item.name;
-                  }
-                });
-              });
+              repoFileList = items
+                .filter(it => it && it.type === "file" && it.name)
+                .map(it => it.name);
               try {
-                sessionStorage.setItem("durak_repo_files_v1", JSON.stringify(discoveredRepoNames));
+                localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), files: repoFileList }));
               } catch (_) {}
             })
             .catch(() => {});
         } catch (_) {}
       }
 
-      function getCandidateUrlsForMeme(key) {
-        const entry = MEME_PACK[key];
-        if (!entry) return [];
+      function resolveCandidateUrls(filename) {
+        if (!filename) return [];
         const names = [];
-        if (discoveredRepoNames[key]) names.push(discoveredRepoNames[key]);
-        names.push(entry.file);
+        const upperTarget = filename.toUpperCase();
+        const dotIdx = filename.lastIndexOf(".");
+        const stem = dotIdx !== -1 ? filename.slice(0, dotIdx) : filename;
+        const ext = dotIdx !== -1 ? filename.slice(dotIdx) : "";
+        const upperStem = stem.toUpperCase();
 
-        const dotIdx = entry.file.lastIndexOf(".");
-        if (dotIdx !== -1) {
-          const baseName = entry.file.slice(0, dotIdx);
-          const ext = entry.file.slice(dotIdx);
-          names.push(baseName + ext.toUpperCase());
-          if (ext.toLowerCase() === ".jpeg") {
-            names.push(baseName + ".jpg");
-            names.push(baseName + ".JPG");
+        if (repoFileList.length > 0) {
+          for (const repoName of repoFileList) {
+            const uRepo = repoName.toUpperCase();
+            if (uRepo === upperTarget || uRepo.endsWith("_" + upperTarget) || uRepo.startsWith(upperStem + ".")) {
+              names.push(repoName);
+            }
+          }
+        }
+
+        names.push(filename);
+        if (ext) {
+          names.push(stem + ext.toUpperCase());
+          const lowExt = ext.toLowerCase();
+          if (lowExt === ".heic") {
+            names.push(stem + ".jpeg", stem + ".jpg", stem + ".JPG", stem + ".png", stem + ".webp");
+          } else if (lowExt === ".jpeg") {
+            names.push(stem + ".jpg", stem + ".JPG", stem + ".png", stem + ".webp");
+          } else if (lowExt === ".png") {
+            names.push(stem + ".jpeg", stem + ".jpg", stem + ".webp");
           }
         }
 
         const uniqueNames = [...new Set(names)];
         const urls = [];
         MEME_BASES.forEach(base => {
-          uniqueNames.forEach(n => urls.push(base + n));
+          uniqueNames.forEach(n => urls.push(base + encodeURIComponent(n)));
         });
         return urls;
       }
 
+      function drawFromShuffleBag(poolKey) {
+        const list = MEME_POOLS[poolKey];
+        if (!list || list.length === 0) return null;
+        if (!shuffleBags[poolKey] || shuffleBags[poolKey].length === 0) {
+          const copy = [...list];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          shuffleBags[poolKey] = copy;
+        }
+        return shuffleBags[poolKey].pop();
+      }
+
+      function pickBystanderOrActor(st, preferredIdx, allowBystanderChance = 0.45) {
+        const active = st.players.filter(p => !p.finished);
+        const bystanders = active.filter(p => p.index !== st.attackerIdx && p.index !== st.defenderIdx);
+        if (bystanders.length > 0 && Math.random() < allowBystanderChance) {
+          const b = bystanders[Math.floor(Math.random() * bystanders.length)];
+          return { name: b.name, poolOverride: "spectator_roast" };
+        }
+        const actor = st.players[preferredIdx] || st.players[0];
+        return { name: actor ? actor.name : "", poolOverride: null };
+      }
+
+      function queuePoolMeme(st, poolKey, senderName, subtitleOverride) {
+        const file = drawFromShuffleBag(poolKey);
+        if (!file) return;
+        st.memeEvent = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          senderName: senderName || "",
+          contextLabel: subtitleOverride || POOL_LABELS[poolKey] || "",
+          manual: false
+        };
+      }
+
+      function queueDirectMeme(st, file, senderName, contextLabel) {
+        if (!file) return;
+        st.memeEvent = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          senderName: senderName || "",
+          contextLabel: contextLabel || "Реакція",
+          manual: true
+        };
+      }
+
       let lastMemeShownAt = 0;
       let lastDisplayedMemeId = null;
-      const recentMemeKeys = [];
 
-      function queueMemeEvent(st, key, actorName) {
-        if (!MEME_PACK[key]) return;
-        st.memeEvent = {
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          key,
-          actorName: actorName || ""
-        };
+      function attachMediaWithFallback(containerEl, urls, isVideo, cssClass) {
+        if (!urls || urls.length === 0) return;
+        let idx = 0;
+        if (isVideo) {
+          const vid = document.createElement("video");
+          vid.className = cssClass;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.setAttribute("playsinline", "");
+          vid.setAttribute("muted", "");
+          vid.src = urls[0];
+          vid.onerror = () => {
+            idx++;
+            if (idx < urls.length) vid.src = urls[idx];
+            else containerEl.innerHTML = "";
+          };
+          containerEl.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.className = cssClass;
+          img.alt = "";
+          img.src = urls[0];
+          img.onerror = () => {
+            idx++;
+            if (idx < urls.length) img.src = urls[idx];
+            else containerEl.innerHTML = "";
+          };
+          containerEl.appendChild(img);
+        }
       }
 
       function maybeRenderMemeEvent(st) {
@@ -621,90 +1334,40 @@
         const ev = st.memeEvent;
         if (ev.id === lastDisplayedMemeId) return;
         const now = Date.now();
-        if (now - lastMemeShownAt < 3800) return;
+        if (!ev.manual && now - lastMemeShownAt < 3400) return;
 
-        const criticalFinals = new Set(["winner_first", "durak_loser", "deck_empty", "final_duel"]);
-        if (!criticalFinals.has(ev.key) && recentMemeKeys.includes(ev.key)) return;
-
-        const entry = MEME_PACK[ev.key];
-        const urls = getCandidateUrlsForMeme(ev.key);
-        if (!entry || urls.length === 0) return;
+        const urls = resolveCandidateUrls(ev.file);
+        if (urls.length === 0) return;
 
         lastDisplayedMemeId = ev.id;
         lastMemeShownAt = now;
-        recentMemeKeys.push(ev.key);
-        if (recentMemeKeys.length > 6) recentMemeKeys.shift();
 
         const slot = document.getElementById("meme-sticker-slot");
         if (!slot) return;
 
-        const captionBar = !entry.hasText
-          ? `<div class="px-2 py-1 text-[10.5px] font-extrabold text-white leading-tight text-center bg-black/95 border-t border-[#d4af37]/35">${escapeHtml(entry.caption)}</div>`
-          : "";
-
+        const isVideo = ev.file.toLowerCase().endsWith(".mp4");
         slot.innerHTML = `
           <div class="meme-card-box">
-            <div class="px-2 py-0.5 text-[9.5px] font-bold text-[#f3dc96] truncate text-center bg-black/90 border-b border-[#d4af37]/25">
-              ${escapeHtml(ev.actorName)}
+            <div class="px-2 py-1 text-[10px] font-extrabold text-[#f3dc96] truncate text-center bg-black/95 border-b border-[#e2b857]/30">
+              від ${escapeHtml(ev.senderName)}
             </div>
-            <img id="active-meme-img" src="${urls[0]}" alt="" class="w-full max-h-[132px] object-cover block bg-black/60" />
-            ${captionBar}
+            <div id="active-meme-media" class="w-full max-h-[144px] flex items-center justify-center bg-black/70 overflow-hidden"></div>
+            ${ev.contextLabel ? `<div class="px-2 py-0.5 text-[9.5px] font-bold text-emerald-100/80 truncate text-center bg-black/95 border-t border-[#e2b857]/25">${escapeHtml(ev.contextLabel)}</div>` : ""}
           </div>
         `;
 
-        const imgEl = document.getElementById("active-meme-img");
-        let attempt = 0;
-        if (imgEl) {
-          imgEl.onerror = () => {
-            attempt++;
-            if (attempt < urls.length) {
-              imgEl.src = urls[attempt];
-            } else {
-              slot.innerHTML = "";
-            }
-          };
+        const mediaBox = document.getElementById("active-meme-media");
+        if (mediaBox) {
+          attachMediaWithFallback(mediaBox, urls, isVideo, "w-full max-h-[144px] object-cover block");
         }
 
         clearTimeout(maybeRenderMemeEvent._clearT);
         maybeRenderMemeEvent._clearT = setTimeout(() => {
           if (slot.firstElementChild) slot.innerHTML = "";
-        }, 2880);
+        }, 3380);
       }
 
-      /* ==================== STATE & RULES ENGINE ==================== */
-      const rules = {
-        mode: "throwin",
-        throwIn: "all",
-        firstDiscard: 5,
-        proizdnyi: true,
-        botCount: 2
-      };
-
-      let myClientId = localStorage.getItem("durak_cid") || ("u_" + Math.random().toString(36).slice(2, 9));
-      localStorage.setItem("durak_cid", myClientId);
-
-      let roomCode = null;
-      let isHost = false;
-      let roomRoster = [];
-      let gameState = null;
-
-      let dragState = null;
-      let pendingStateRender = false;
-      let selectedCardId = null;
-
-      function escapeHtml(str) {
-        return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
-      }
-
-      function showLobbyToast(msg) {
-        const el = document.getElementById("lobby-toast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove("hidden");
-        clearTimeout(showLobbyToast._t);
-        showLobbyToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
-      }
-
+      /* ==================== 4. GAME ENGINE & RULES ==================== */
       function buildDeck() {
         const deck = [];
         for (const suit of SUITS) {
@@ -729,7 +1392,7 @@
         });
       }
 
-      function createInitialGameState(roster, cfgRules) {
+      function createInitialGameState(roster, cfgRules, nextMatchId = 1) {
         const deck = buildDeck();
         const trumpCard = deck[0];
         const trumpSuit = trumpCard.suit;
@@ -745,7 +1408,7 @@
             isBot: !!r.isBot,
             hand,
             finished: false,
-            usedProiznyi: false
+            passThroughUsed: false
           };
         });
 
@@ -762,7 +1425,9 @@
 
         const firstDefender = (firstAttacker + 1) % players.length;
 
-        return {
+        const st = {
+          matchId: nextMatchId,
+          phase: "PLAYING",
           status: "playing",
           gameOver: false,
           rules: { ...cfgRules },
@@ -780,12 +1445,28 @@
           firstDiscardDone: false,
           boutThrowInCount: 0,
           finishOrder: [],
+          rematchVotes: [],
+          lastMove: null,
           proiznyiEvent: null,
           memeEvent: null,
           finalDuelMemeShown: false,
           deckEmptyMemeShown: false,
+          turnDeadline: Number(cfgRules.turnTimer || 0) > 0 ? Date.now() + Number(cfgRules.turnTimer) * 1000 : 0,
+          slowMemeTriggeredForDeadline: 0,
+          boutSeq: 1,
           rev: 1
         };
+
+        if (nextMatchId > 1) {
+          queuePoolMeme(st, "rematch", players[firstAttacker].name, "Реванш почався!");
+        }
+        return st;
+      }
+
+      function refreshTurnDeadline(st) {
+        const sec = Number(st.rules.turnTimer || 0);
+        st.turnDeadline = sec > 0 && !st.gameOver ? Date.now() + sec * 1000 : 0;
+        st.slowMemeTriggeredForDeadline = 0;
       }
 
       function getActivePlayers(st) {
@@ -856,7 +1537,7 @@
         if (st.rules.mode !== "transfer" || !st.rules.proizdnyi) return null;
         if (playerIdx !== st.defenderIdx || st.defenderTaking) return null;
         const p = st.players[playerIdx];
-        if (!p || p.usedProiznyi) return null;
+        if (!p || p.passThroughUsed) return null;
         if (st.table.length === 0 || st.table.some(pair => pair.defense !== null)) return null;
         const targetRank = st.table[0].attack.rank;
         const nextDef = nextActiveIndex(st, playerIdx);
@@ -864,14 +1545,27 @@
         return p.hand.find(c => c.suit === st.trumpSuit && c.rank === targetRank) || null;
       }
 
+      function checkFourOfAKindOnTable(st) {
+        const rankCounts = {};
+        st.table.forEach(pair => {
+          rankCounts[pair.attack.rank] = (rankCounts[pair.attack.rank] || 0) + 1;
+          if (pair.defense) {
+            rankCounts[pair.defense.rank] = (rankCounts[pair.defense.rank] || 0) + 1;
+          }
+        });
+        const hasFourSameRank = Object.values(rankCounts).some(cnt => cnt >= 4);
+        const hasFourPairs = st.table.length === 4 && st.table.every(p => p.defense !== null);
+        return hasFourSameRank || hasFourPairs;
+      }
+
       function checkImmediateWin(st, player) {
         if (st.deck.length === 0 && player.hand.length === 0 && !player.finished) {
-          const wasFirst = st.finishOrder.length === 0;
           player.finished = true;
           if (!st.finishOrder.includes(player.index)) st.finishOrder.push(player.index);
           const remaining = getActivePlayers(st).length;
-          if (wasFirst && remaining >= 1) queueMemeEvent(st, "winner_first", player.name);
-          else if (!wasFirst && remaining >= 2) queueMemeEvent(st, "waiting_window_opossum", player.name);
+          if (remaining >= 1) {
+            queuePoolMeme(st, "win_first", player.name, "Вийшов із гри!");
+          }
         }
       }
 
@@ -906,17 +1600,13 @@
           });
           sortHand(defender.hand, st.trumpSuit);
 
-          if (totalTableCards >= 4 && deckBeforeDraw <= 6) {
-            const pool = ["late_take_1", "late_take_2", "late_take_3"];
-            queueMemeEvent(st, pool[Math.floor(Math.random() * pool.length)], defender.name);
+          const otherBystander = st.players.find(p => p.index !== defender.index && !p.finished);
+          if (otherBystander && Math.random() < 0.45) {
+            queuePoolMeme(st, "spectator_roast", otherBystander.name, `${defender.name} забирає ${totalTableCards} карт!`);
           } else if (totalTableCards >= 4) {
-            const happyOther = st.players.find(p => p.index !== defender.index && !p.finished);
-            if (happyOther && Math.random() < 0.45) queueMemeEvent(st, "opponent_took_big", happyOther.name);
-            else queueMemeEvent(st, "take_huge", defender.name);
-          } else if (totalTableCards >= 2 && totalTableCards <= 3 && deckBeforeDraw === 0) {
-            queueMemeEvent(st, "sad_window", defender.name);
-          } else if (totalTableCards >= 1) {
-            queueMemeEvent(st, "take_small", defender.name);
+            queuePoolMeme(st, "take_huge", defender.name, `Забрав ${totalTableCards} карт`);
+          } else {
+            queuePoolMeme(st, "take_small", defender.name, `Забрав ${totalTableCards} карт`);
           }
         } else {
           st.table.forEach(pair => {
@@ -924,16 +1614,12 @@
           });
           st.firstDiscardDone = true;
 
-          if (deckBeforeDraw === 0 && defender.hand.length === 1) {
-            queueMemeEvent(st, "survived_one_card", defender.name);
-          } else if (beatenPairsCount >= 4) {
-            queueMemeEvent(st, "bito_storm", defender.name);
-          } else if (beatenPairsCount >= 2 && allNonTrumpDefense && Math.random() < 0.45) {
-            queueMemeEvent(st, "chill_chihuahua", defender.name);
-          } else if (beatenPairsCount >= 2) {
-            queueMemeEvent(st, "bito_clean", defender.name);
-          } else if (beatenPairsCount === 1 && attacker) {
-            queueMemeEvent(st, "skeptical_pass", attacker.name);
+          if (beatenPairsCount >= 3) {
+            queuePoolMeme(st, "bito_heavy", defender.name, "Витримав штурм!");
+          } else if (beatenPairsCount >= 2 && allNonTrumpDefense && Math.random() < 0.5) {
+            queuePoolMeme(st, "defend_exact", defender.name, "Відбився без козирів!");
+          } else if (beatenPairsCount >= 1) {
+            queuePoolMeme(st, "bito_clean", (attacker || defender).name, "Бито!");
           }
         }
 
@@ -941,6 +1627,7 @@
         st.defenderTaking = false;
         st.passedPlayers = [];
         st.boutThrowInCount = 0;
+        st.boutSeq = (st.boutSeq || 1) + 1;
 
         const drawOrder = [];
         const n = st.players.length;
@@ -958,7 +1645,7 @@
 
         if (deckBeforeDraw > 0 && st.deck.length === 0 && !st.deckEmptyMemeShown) {
           st.deckEmptyMemeShown = true;
-          queueMemeEvent(st, "deck_empty", defender.name);
+          queuePoolMeme(st, "deck_empty", defender.name, "Колода порожня!");
         }
 
         st.players.forEach(p => checkImmediateWin(st, p));
@@ -966,8 +1653,17 @@
         const active = getActivePlayers(st);
         if (active.length <= 1) {
           st.gameOver = true;
+          st.phase = "RESULT";
           st.status = "finished";
-          if (active.length === 1) queueMemeEvent(st, "durak_loser", active[0].name);
+          st.turnDeadline = 0;
+          if (active.length === 1) {
+            const otherWinner = st.players.find(p => p.index !== active[0].index);
+            if (otherWinner && Math.random() < 0.4) {
+              queuePoolMeme(st, "spectator_roast", otherWinner.name, `${active[0].name} — дурень!`);
+            } else {
+              queuePoolMeme(st, "lose_durak", active[0].name, "Залишився в дурнях!");
+            }
+          }
           return;
         }
 
@@ -979,10 +1675,11 @@
         st.attackerIdx = nextAttacker;
         st.defenderIdx = nextDefender;
         st.defenderCardsAtBoutStart = st.players[nextDefender].hand.length;
+        refreshTurnDeadline(st);
 
         if (st.players.length >= 3 && active.length === 2 && !st.finalDuelMemeShown) {
           st.finalDuelMemeShown = true;
-          queueMemeEvent(st, "final_duel", st.players[nextAttacker].name);
+          queuePoolMeme(st, "deck_empty", st.players[nextAttacker].name, "Фінальна дуель 1 на 1!");
         }
       }
 
@@ -997,31 +1694,46 @@
           if (idx === -1 || !canCardThrowIn(st, p.hand[idx])) return false;
 
           const wasEmpty = st.table.length === 0;
-          const defBefore = st.players[st.defenderIdx];
-          const sameRankCountOnTable = st.table.filter(
-            pair => pair.attack.rank === p.hand[idx].rank || (pair.defense && pair.defense.rank === p.hand[idx].rank)
-          ).length;
           const [card] = p.hand.splice(idx, 1);
           const rot = (Math.random() * 4 - 2).toFixed(1);
-          st.table.push({ attack: card, defense: null, rot });
+          const pairIndex = st.table.length;
+          st.table.push({
+            attack: card,
+            defense: null,
+            rot,
+            attackById: p.id,
+            attackBy: p.name,
+            attackTs: Date.now()
+          });
           st.passedPlayers = [];
+          st.lastMove = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            playerId: p.id,
+            playerName: p.name,
+            card,
+            actionType: wasEmpty ? "attack" : "toss",
+            pairIndex,
+            ts: Date.now()
+          };
 
-          if (wasEmpty) {
+          if (checkFourOfAKindOnTable(st)) {
+            queuePoolMeme(st, "four_of_a_kind", p.name, "Чотири в один бій!");
+          } else if (wasEmpty) {
             st.boutThrowInCount = 0;
-            if (card.suit === st.trumpSuit && card.rank >= 13) queueMemeEvent(st, "trump_high", p.name);
-            else if (card.rank === 14) queueMemeEvent(st, "ace_attack", p.name);
-            else if (card.rank === 6) queueMemeEvent(st, "attack_six", p.name);
-            else if (defBefore && defBefore.hand.length > 0 && defBefore.hand.length <= 2) queueMemeEvent(st, "hunt_low_hand", p.name);
+            if ((card.suit === st.trumpSuit && card.rank >= 12) || card.rank === 14) {
+              queuePoolMeme(st, "attack_ace", p.name, `Захід: ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`);
+            } else if (card.rank === 6) {
+              const react = pickBystanderOrActor(st, st.defenderIdx, 0.4);
+              queuePoolMeme(st, react.poolOverride || "attack_six", react.name, `${p.name} зайшов з шістки`);
+            }
           } else {
             st.boutThrowInCount = (st.boutThrowInCount || 0) + 1;
-            const defName = defBefore ? defBefore.name : "";
-            if (st.defenderTaking) queueMemeEvent(st, "pile_on_take", p.name);
-            else if (sameRankCountOnTable >= 2) queueMemeEvent(st, "triple_rank_storm", defName);
-            else if (sameRankCountOnTable === 1 && st.boutThrowInCount === 1) queueMemeEvent(st, "angry_glare", defName);
-            else if (st.boutThrowInCount === 1) queueMemeEvent(st, "first_throwin", defName);
-            else if (st.boutThrowInCount >= 2) queueMemeEvent(st, "multi_throwin", defName);
+            const react = pickBystanderOrActor(st, st.defenderIdx, 0.42);
+            const pool = st.boutThrowInCount >= 2 ? "throw_in_heavy" : "throw_in";
+            queuePoolMeme(st, react.poolOverride || pool, react.name, `${p.name} підкинув ${RANK_LABEL[card.rank]}${SUIT_SYMBOL[card.suit]}`);
           }
 
+          refreshTurnDeadline(st);
           checkImmediateWin(st, p);
           playCardSound("place");
         } else if (action.type === "play_defend") {
@@ -1034,55 +1746,80 @@
           const attackedCard = pair.attack;
           const [card] = p.hand.splice(idx, 1);
           pair.defense = card;
+          pair.defendById = p.id;
+          pair.defendBy = p.name;
+          pair.defendTs = Date.now();
           st.passedPlayers = [];
+          st.lastMove = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            playerId: p.id,
+            playerName: p.name,
+            card,
+            actionType: "defend",
+            pairIndex: action.pairIdx,
+            ts: Date.now()
+          };
 
-          const isSurgicalBeat = card.suit === attackedCard.suit && card.suit !== st.trumpSuit && (card.rank - attackedCard.rank === 1);
-          const isLowTrumpOpeningSlam = st.table.length === 1 && card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && card.rank <= 8;
-          const isUnderHighStress = (st.deck.length === 0 || st.table.length >= 4) && p.hand.length > 0;
-
-          if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank <= 7 && card.rank >= 12) {
-            queueMemeEvent(st, "overkill_trump", p.name);
-          } else if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank >= 13) {
-            queueMemeEvent(st, "beat_high_with_trump", p.name);
-          } else if (isSurgicalBeat) {
-            queueMemeEvent(st, "niche_surgical_beat", p.name);
-          } else if (isLowTrumpOpeningSlam) {
-            queueMemeEvent(st, "trump_slap", p.name);
-          } else if (isUnderHighStress) {
-            queueMemeEvent(st, "high_stress_cat", p.name);
-          } else if (card.suit === st.trumpSuit && card.rank >= 13) {
-            queueMemeEvent(st, "trump_high", p.name);
-          } else if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit) {
-            queueMemeEvent(st, "trump_slap", p.name);
+          if (checkFourOfAKindOnTable(st)) {
+            queuePoolMeme(st, "four_of_a_kind", p.name, "Чотири в один бій!");
+          } else if (card.suit === st.trumpSuit && attackedCard.suit !== st.trumpSuit && attackedCard.rank <= 7 && card.rank >= 12) {
+            const react = pickBystanderOrActor(st, st.attackerIdx, 0.5);
+            queuePoolMeme(st, react.poolOverride || "defend_trump_overkill", react.name, `${p.name} спалив старший козир!`);
+          } else if (card.suit === attackedCard.suit && card.suit !== st.trumpSuit && (card.rank - attackedCard.rank === 1)) {
+            queuePoolMeme(st, "defend_exact", p.name, "Точно в масть!");
+          } else if ((st.deck.length === 0 || st.table.length >= 4) && p.hand.length > 0) {
+            queuePoolMeme(st, "defend_stress", p.name, "Важкий захист...");
           }
 
+          refreshTurnDeadline(st);
           checkImmediateWin(st, p);
           playCardSound("defend");
         } else if (action.type === "play_transfer") {
           const idx = p.hand.findIndex(c => c.id === action.cardId);
           if (idx === -1 || !canTransferRegular(st, action.playerIdx, p.hand[idx])) return false;
 
-          const wasChainTransfer = st.table.length >= 2 && st.attackerIdx === nextActiveIndex(st, action.playerIdx);
           const [card] = p.hand.splice(idx, 1);
           const rot = (Math.random() * 4 - 2).toFixed(1);
-          st.table.push({ attack: card, defense: null, rot });
+          const pairIndex = st.table.length;
+          st.table.push({
+            attack: card,
+            defense: null,
+            rot,
+            attackById: p.id,
+            attackBy: p.name,
+            attackTs: Date.now()
+          });
           const nextDef = nextActiveIndex(st, action.playerIdx);
           st.attackerIdx = action.playerIdx;
           st.defenderIdx = nextDef;
           st.defenderCardsAtBoutStart = st.players[nextDef].hand.length;
           st.passedPlayers = [];
           st.boutThrowInCount = 0;
+          st.lastMove = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            playerId: p.id,
+            playerName: p.name,
+            card,
+            actionType: "transfer",
+            pairIndex,
+            ts: Date.now()
+          };
 
-          if (wasChainTransfer) queueMemeEvent(st, "chain_transfer_back", p.name);
-          else if (st.table.length >= 2) queueMemeEvent(st, "transferred_to_me", st.players[nextDef].name);
-          else queueMemeEvent(st, "transfer_card", p.name);
+          if (checkFourOfAKindOnTable(st)) {
+            queuePoolMeme(st, "four_of_a_kind", p.name, "Чотири переведені карти!");
+          } else {
+            const react = pickBystanderOrActor(st, nextDef, 0.35);
+            const pool = st.table.length >= 2 ? "transfer_chain" : "transfer";
+            queuePoolMeme(st, react.poolOverride || pool, react.name, `${p.name} перевів на ${st.players[nextDef].name}!`);
+          }
 
+          refreshTurnDeadline(st);
           checkImmediateWin(st, p);
           playCardSound("transfer");
         } else if (action.type === "proizdny") {
           const card = getProiznyiCard(st, action.playerIdx);
           if (!card) return false;
-          p.usedProiznyi = true;
+          p.passThroughUsed = true;
           const nextDef = nextActiveIndex(st, action.playerIdx);
           st.attackerIdx = action.playerIdx;
           st.defenderIdx = nextDef;
@@ -1090,12 +1827,14 @@
           st.passedPlayers = [];
           st.boutThrowInCount = 0;
           st.proiznyiEvent = { card, byName: p.name, toName: st.players[nextDef].name, ts: Date.now() };
-          queueMemeEvent(st, "proiznyi", p.name);
+          queuePoolMeme(st, "pass_through", p.name, `Проїзний на ${st.players[nextDef].name}!`);
+          refreshTurnDeadline(st);
           playCardSound("transfer");
         } else if (action.type === "take") {
           if (action.playerIdx !== st.defenderIdx || st.table.length === 0 || st.defenderTaking) return false;
           st.defenderTaking = true;
           st.passedPlayers = [];
+          refreshTurnDeadline(st);
           playCardSound("take");
         } else if (action.type === "pass") {
           if (action.playerIdx === st.defenderIdx || st.table.length === 0) return false;
@@ -1111,7 +1850,77 @@
         return true;
       }
 
-      /* ==================== AI BOT LOGIC ==================== */
+      /* ==================== 5. DECOUPLED TURN TIMER LOOP ==================== */
+      let timerInterval = null;
+
+      function startTurnTimerWatcher() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const box = document.getElementById("turn-timer-box");
+          if (!gameState || gameState.gameOver || !gameState.turnDeadline || document.getElementById("game-view").classList.contains("hidden")) {
+            if (box) box.classList.add("hidden");
+            return;
+          }
+
+          const totalMs = Number(gameState.rules.turnTimer || 30) * 1000;
+          const remainMs = Math.max(0, gameState.turnDeadline - Date.now());
+          const remainSec = Math.ceil(remainMs / 1000);
+          const pct = Math.max(0, Math.min(100, (remainMs / totalMs) * 100));
+
+          if (box) {
+            box.classList.remove("hidden");
+            const secEl = document.getElementById("turnTimerText");
+            const barEl = document.getElementById("turnTimerBar");
+            if (secEl) secEl.textContent = `${remainSec}с`;
+            if (barEl) {
+              barEl.style.width = `${pct}%`;
+              barEl.style.backgroundColor = remainSec <= 6 ? "#ef4444" : "#e2b857";
+            }
+          }
+
+          if (remainSec <= 7 && remainSec > 0 && gameState.slowMemeTriggeredForDeadline !== gameState.turnDeadline) {
+            gameState.slowMemeTriggeredForDeadline = gameState.turnDeadline;
+            if (!roomCode || isHost) {
+              const targetIdx = (gameState.table.length === 0)
+                ? gameState.attackerIdx
+                : (!gameState.defenderTaking && gameState.table.some(p => p.defense === null) ? gameState.defenderIdx : gameState.attackerIdx);
+              const react = pickBystanderOrActor(gameState, targetIdx, 0.65);
+              queuePoolMeme(gameState, "timeout_slow", react.name, "Час спливає...");
+              maybeRenderMemeEvent(gameState);
+            }
+          }
+
+          if (remainMs === 0 && (!roomCode || isHost)) {
+            handleTurnTimeout(gameState);
+          }
+        }, 250);
+      }
+
+      function handleTurnTimeout(st) {
+        if (!st || st.gameOver) return;
+        const defIdx = st.defenderIdx;
+        const allBeaten = st.table.length > 0 && st.table.every(p => p.defense !== null);
+
+        if (st.table.length === 0) {
+          const atk = st.players[st.attackerIdx];
+          if (atk && atk.hand.length > 0) {
+            dispatchAction({ type: "play_attack", playerIdx: atk.index, cardId: atk.hand[0].id });
+          }
+        } else if (!st.defenderTaking && !allBeaten) {
+          dispatchAction({ type: "take", playerIdx: defIdx });
+        } else {
+          const pendingAttacker = st.players.find(p => !p.finished && p.index !== defIdx && !st.passedPlayers.includes(p.index));
+          if (pendingAttacker) {
+            dispatchAction({ type: "pass", playerIdx: pendingAttacker.index });
+          } else {
+            resolveEndBout(st);
+            if (roomCode && isHost) broadcastRoomSnapshot(false);
+            requestGameRender();
+          }
+        }
+      }
+
+      /* ==================== 6. SMART AI BOTS ==================== */
       let botTimer = null;
 
       function scheduleBotStep() {
@@ -1178,76 +1987,110 @@
               return;
             }
           }
-        }, 680);
+        }, 700);
       }
 
-      /* ==================== RESILIENT WSS MQTT MULTIPLAYER ==================== */
-      const BROKERS = [
-        "wss://broker.emqx.io:8084/mqtt",
-        "wss://broker.hivemq.com:8884/mqtt",
-        "wss://test.mosquitto.org:8081/mqtt"
+      /* ==================== 7. MULTI-CDN WSS MQTT MULTIPLAYER ==================== */
+      const MQTT_CDNS = [
+        "https://unpkg.com/mqtt/dist/mqtt.min.js",
+        "https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"
       ];
-      let brokerIdx = 0;
-      let mqttClient = null;
-      let mqttConnected = false;
-      let mqttWaitTries = 0;
+      const BROKERS = [
+        "wss://broker.hivemq.com:8884/mqtt",
+        "wss://broker.emqx.io:8084/mqtt"
+      ];
+      let mqttScriptLoading = false;
 
       function setMqttBadge(status) {
-        const badge = document.getElementById("mqtt-status-badge");
+        const badge = document.getElementById("connStatus");
         if (!badge) return;
         if (status === "ok") {
-          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
-          badge.innerHTML = "<span>🟢 Сервер готовий</span>";
+          badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
+          badge.innerHTML = "<span>🟢 Онлайн</span>";
         } else if (status === "err") {
-          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-200 border border-red-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
-          badge.innerHTML = "<span>🔴 Офлайн — повтор</span>";
+          badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-200 border border-red-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
+          badge.innerHTML = "<span>🔴 Офлайн</span>";
         } else {
-          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30 flex items-center gap-1.5 cursor-pointer active:scale-95";
+          badge.className = "px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/35 flex items-center gap-1.5 cursor-pointer active:scale-95";
           badge.innerHTML = "<span>🟡 Підключення...</span>";
         }
       }
 
-      function initMqtt() {
+      function loadMqttScriptChain(idx = 0) {
+        if (typeof window.mqtt !== "undefined" && window.mqtt.connect) {
+          connectMqttBroker();
+          return;
+        }
+        if (mqttScriptLoading) return;
+        if (idx >= MQTT_CDNS.length) {
+          setMqttBadge("err");
+          return;
+        }
+        mqttScriptLoading = true;
+        setMqttBadge("connecting");
+        const s = document.createElement("script");
+        s.src = MQTT_CDNS[idx];
+        s.async = true;
+        s.onload = () => {
+          mqttScriptLoading = false;
+          connectMqttBroker();
+        };
+        s.onerror = () => {
+          mqttScriptLoading = false;
+          loadMqttScriptChain(idx + 1);
+        };
+        document.head.appendChild(s);
+      }
+
+      function initMqttWithDynamicLoader() {
+        if (typeof window.mqtt === "undefined" || !window.mqtt.connect) {
+          loadMqttScriptChain(0);
+        } else {
+          connectMqttBroker();
+        }
+      }
+
+      function connectMqttBroker() {
         try {
-          if (typeof mqtt === "undefined" || !mqtt.connect) {
-            mqttWaitTries++;
-            if (mqttWaitTries <= 8) {
-              setMqttBadge("connecting");
-              setTimeout(initMqtt, 700);
-            } else {
-              setMqttBadge("err");
-            }
+          if (typeof window.mqtt === "undefined" || !window.mqtt.connect) {
+            setMqttBadge("err");
             return;
           }
-
           if (mqttClient) {
             try { mqttClient.end(true); } catch (_) {}
           }
 
           setMqttBadge("connecting");
           const url = BROKERS[brokerIdx % BROKERS.length];
-          mqttClient = mqtt.connect(url, {
+          mqttClient = window.mqtt.connect(url, {
             clientId: "durak_" + myClientId + "_" + Math.random().toString(36).slice(2, 6),
             clean: true,
             connectTimeout: 4000,
             reconnectPeriod: 0
           });
 
-          const fallbackTimer = setTimeout(() => {
+          const failoverTimer = setTimeout(() => {
             if (!mqttConnected) {
-              brokerIdx++;
-              initMqtt();
+              mqttRetryCount++;
+              if (mqttRetryCount <= 4) {
+                brokerIdx++;
+                connectMqttBroker();
+              } else {
+                setMqttBadge("err");
+              }
             }
-          }, 3500);
+          }, 3800);
 
           mqttClient.on("connect", () => {
-            clearTimeout(fallbackTimer);
+            clearTimeout(failoverTimer);
             mqttConnected = true;
+            mqttRetryCount = 0;
             setMqttBadge("ok");
             if (roomCode) {
               mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
               if (!isHost) publishRoomMsg({ type: "join_req", id: myClientId, name: getPlayerName() });
-              else broadcastRoomSnapshot();
+              else broadcastRoomSnapshot(false);
             }
           });
 
@@ -1266,7 +2109,6 @@
             if (mqttConnected) {
               mqttConnected = false;
               setMqttBadge("err");
-              setTimeout(initMqtt, 2000);
             }
           });
         } catch (_) {
@@ -1281,13 +2123,49 @@
         } catch (_) {}
       }
 
-      function broadcastRoomSnapshot() {
+      function broadcastRoomSnapshot(forceResetUI = false) {
         if (!isHost || !roomCode) return;
-        publishRoomMsg({ type: "room_snapshot", roster: roomRoster, rules, gameState });
+        publishRoomMsg({
+          type: "STATE_SYNC",
+          roster: roomRoster,
+          rules,
+          gameState,
+          forceResetUI
+        });
+      }
+
+      function triggerRematchStart() {
+        const nextMatch = (gameState ? (gameState.matchId || 1) : 1) + 1;
+        const roster = gameState
+          ? gameState.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot }))
+          : roomRoster;
+        const cfg = gameState ? gameState.rules : rules;
+
+        cancelActiveDrag();
+        selectedCardId = null;
+        animatedCardKeys.clear();
+        lastRenderedDeckSig = "";
+        lastRenderedActionsSig = "";
+        document.getElementById("gameOverModal").classList.add("hidden");
+        document.getElementById("meme-picker-modal").classList.add("hidden");
+
+        gameState = createInitialGameState(roster, cfg, nextMatch);
+
+        if (roomCode && isHost) broadcastRoomSnapshot(true);
+        renderGame();
+        scheduleBotStep();
       }
 
       function handleMqttMessage(msg) {
         if (!msg || !roomCode) return;
+
+        if (msg.type === "MEME_EVENT" && msg.memeEvent) {
+          if (gameState) {
+            gameState.memeEvent = msg.memeEvent;
+            maybeRenderMemeEvent(gameState);
+          }
+          return;
+        }
 
         if (isHost) {
           if (msg.type === "join_req") {
@@ -1296,24 +2174,33 @@
             if (existing) existing.name = msg.name;
             else if (roomRoster.length < 6) roomRoster.push({ id: msg.id, name: msg.name, isBot: false });
             renderLobbyRoster();
-            broadcastRoomSnapshot();
+            broadcastRoomSnapshot(false);
           } else if (msg.type === "leave_req") {
             roomRoster = roomRoster.filter(r => r.id !== msg.id);
             renderLobbyRoster();
-            broadcastRoomSnapshot();
+            broadcastRoomSnapshot(false);
           } else if (msg.type === "client_action" && gameState) {
             if (applyMoveToState(gameState, msg.action)) {
-              broadcastRoomSnapshot();
+              broadcastRoomSnapshot(false);
               requestGameRender();
               scheduleBotStep();
             }
-          } else if (msg.type === "rematch_req" && gameState) {
-            gameState = createInitialGameState(roomRoster, rules);
-            broadcastRoomSnapshot();
-            requestGameRender();
-            scheduleBotStep();
+          } else if (msg.type === "REMATCH_VOTE" && gameState && gameState.gameOver) {
+            if (!Array.isArray(gameState.rematchVotes)) gameState.rematchVotes = [];
+            if (msg.playerId && !gameState.rematchVotes.includes(msg.playerId)) {
+              gameState.rematchVotes.push(msg.playerId);
+            }
+            const humanIds = gameState.players.filter(p => !p.isBot).map(p => p.id);
+            const allVoted = humanIds.every(id => gameState.rematchVotes.includes(id));
+            if (allVoted) {
+              triggerRematchStart();
+            } else {
+              gameState.rev = (gameState.rev || 1) + 1;
+              broadcastRoomSnapshot(false);
+              requestGameRender();
+            }
           }
-        } else if (msg.type === "room_snapshot") {
+        } else if (msg.type === "STATE_SYNC") {
           roomRoster = msg.roster || [];
           Object.assign(rules, msg.rules || {});
           syncRulesUI();
@@ -1321,8 +2208,22 @@
 
           if (msg.gameState) {
             const incoming = msg.gameState;
-            if (!gameState || (incoming.rev || 1) >= (gameState.rev || 1)) {
+            const prevMatchId = gameState ? (gameState.matchId || 1) : 0;
+            const incomingMatchId = incoming.matchId || 1;
+            const isNewMatch = incomingMatchId > prevMatchId || msg.forceResetUI;
+
+            if (isNewMatch || !gameState || (incoming.rev || 1) >= (gameState.rev || 1)) {
+              const prevBoutSeq = gameState ? (gameState.boutSeq || 1) : 0;
               gameState = incoming;
+              if (isNewMatch || (gameState.boutSeq || 1) !== prevBoutSeq) {
+                animatedCardKeys.clear();
+              }
+              if (isNewMatch || (gameState.phase === "PLAYING" && !gameState.gameOver)) {
+                cancelActiveDrag();
+                selectedCardId = null;
+                document.getElementById("gameOverModal").classList.add("hidden");
+                document.getElementById("meme-picker-modal").classList.add("hidden");
+              }
               if (document.getElementById("game-view").classList.contains("hidden")) enterGameView();
               else requestGameRender();
             }
@@ -1330,19 +2231,23 @@
         }
       }
 
-      /* ==================== DISPATCH & RENDER SCHEDULING ==================== */
+      /* ==================== 8. DISPATCH, GPU FLIP ANIMATIONS & TOUCH DRAG ==================== */
       function dispatchAction(action) {
         if (!gameState) return;
         selectedCardId = null;
         updateTapConfirmPill();
 
+        const prevBoutSeq = gameState.boutSeq || 1;
         if (roomCode && !isHost) {
           publishRoomMsg({ type: "client_action", action });
           return;
         }
 
         if (applyMoveToState(gameState, action)) {
-          if (roomCode && isHost) broadcastRoomSnapshot();
+          if ((gameState.boutSeq || 1) !== prevBoutSeq) {
+            animatedCardKeys.clear();
+          }
+          if (roomCode && isHost) broadcastRoomSnapshot(false);
           requestGameRender();
           scheduleBotStep();
         }
@@ -1385,7 +2290,109 @@
         return set;
       }
 
-      /* ==================== 60FPS WINDOW-LEVEL DRAG & TWO-TAP ==================== */
+      function getOriginCoordsForPlayer(playerId, st) {
+        const myIdx = getMyPlayerIndex(st);
+        const actor = st.players.find(p => p.id === playerId);
+        if (actor && actor.index === myIdx) {
+          if (lastLocalPlayOrigin && (Date.now() - lastLocalPlayOrigin.ts < 1200)) {
+            return { x: lastLocalPlayOrigin.x, y: lastLocalPlayOrigin.y };
+          }
+          const handEl = document.getElementById("player-hand");
+          if (handEl) {
+            const hr = handEl.getBoundingClientRect();
+            return { x: hr.left + hr.width / 2, y: hr.top + hr.height * 0.45 };
+          }
+          return { x: window.innerWidth / 2, y: window.innerHeight - 90 };
+        }
+        if (actor) {
+          const seatEl = document.querySelector(`[data-seat-key="seat_${actor.id}"]`);
+          if (seatEl) {
+            const sr = seatEl.getBoundingClientRect();
+            return { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+          }
+        }
+        return { x: window.innerWidth / 2, y: 76 };
+      }
+
+      function runFlipCardAnimation(cardEl, originCoords, endRotDeg) {
+        if (!cardEl || typeof cardEl.animate !== "function") return;
+        const targetRect = cardEl.getBoundingClientRect();
+        if (!targetRect.width || !targetRect.height) return;
+
+        const targetCenterX = targetRect.left + targetRect.width / 2;
+        const targetCenterY = targetRect.top + targetRect.height / 2;
+        const dx = originCoords.x - targetCenterX;
+        const dy = originCoords.y - targetCenterY;
+        const startRot = Number(endRotDeg || 0) + (dx >= 0 ? 10 : -10);
+
+        cardEl.animate(
+          [
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.62) rotate(${startRot}deg)` },
+            { transform: `translate3d(0, 0, 0) scale(1) rotate(${endRotDeg}deg)` }
+          ],
+          {
+            duration: 280,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        );
+      }
+
+      function animateBoutClear(pairNodes, st) {
+        const layer = document.getElementById("bout-clear-layer");
+        if (!layer || pairNodes.length === 0) return;
+
+        let destX = window.innerWidth - 52;
+        let destY = 148;
+        const discardEl = document.getElementById("discard-pill");
+        if (discardEl) {
+          const dr = discardEl.getBoundingClientRect();
+          destX = dr.left + dr.width / 2;
+          destY = dr.top + dr.height / 2;
+        }
+
+        const defPlayer = st.players[st.defenderIdx];
+        if (defPlayer) {
+          const seatEl = document.querySelector(`[data-seat-key="seat_${defPlayer.id}"]`);
+          if (seatEl && st.discardCount === animateBoutClear._lastDiscardCount) {
+            const sr = seatEl.getBoundingClientRect();
+            destX = sr.left + sr.width / 2;
+            destY = sr.top + sr.height / 2;
+          }
+        }
+        animateBoutClear._lastDiscardCount = st.discardCount;
+
+        pairNodes.forEach(node => {
+          const rect = node.getBoundingClientRect();
+          if (!rect.width) return;
+          const clone = node.cloneNode(true);
+          clone.style.position = "fixed";
+          clone.style.left = `${rect.left}px`;
+          clone.style.top = `${rect.top}px`;
+          clone.style.width = `${rect.width}px`;
+          clone.style.height = `${rect.height}px`;
+          clone.style.margin = "0";
+          clone.style.pointerEvents = "none";
+          layer.appendChild(clone);
+
+          const dx = destX - (rect.left + rect.width / 2);
+          const dy = destY - (rect.top + rect.height / 2);
+
+          if (typeof clone.animate === "function") {
+            const anim = clone.animate(
+              [
+                { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+                { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.38)`, opacity: 0 }
+              ],
+              { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+            );
+            anim.onfinish = () => clone.remove();
+          } else {
+            clone.remove();
+          }
+        });
+      }
+      animateBoutClear._lastDiscardCount = 0;
+
       function updateTapConfirmPill() {
         const pill = document.getElementById("tap-confirm-pill");
         if (!pill) return;
@@ -1409,12 +2416,22 @@
         pill.classList.remove("hidden");
       }
 
-      function executePlayForCard(cardId) {
+      function executePlayForCard(cardId, originCoords = null) {
         const myIdx = getMyPlayerIndex(gameState);
         if (!gameState || gameState.gameOver || myIdx === -1) return false;
         const me = gameState.players[myIdx];
         const card = me.hand.find(c => c.id === cardId);
         if (!card) return false;
+
+        if (originCoords) {
+          lastLocalPlayOrigin = { x: originCoords.x, y: originCoords.y, ts: Date.now() };
+        } else {
+          const cardEl = document.querySelector(`[data-card-key="hand_${card.id}"]`);
+          if (cardEl) {
+            const r = cardEl.getBoundingClientRect();
+            lastLocalPlayOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2, ts: Date.now() };
+          }
+        }
 
         if (myIdx === gameState.defenderIdx) {
           if (gameState.defenderTaking) return false;
@@ -1490,7 +2507,7 @@
           if (selectedCardId === ds.card.id) {
             selectedCardId = null;
             updateTapConfirmPill();
-            if (!executePlayForCard(ds.card.id)) renderPlayerHand();
+            if (!executePlayForCard(ds.card.id, { x: e.clientX, y: e.clientY })) renderPlayerHand();
           } else {
             selectedCardId = ds.card.id;
             playTone(390, 0.04, "sine", 0.05);
@@ -1500,7 +2517,7 @@
         } else {
           const bgRect = document.getElementById("battleground").getBoundingClientRect();
           const inTableZone = e.clientY <= bgRect.bottom + 24 && ds.dy < -36;
-          if (!inTableZone || !executePlayForCard(ds.card.id)) {
+          if (!inTableZone || !executePlayForCard(ds.card.id, { x: e.clientX, y: e.clientY })) {
             ds.el.style.transform = ds.baseTransform;
             renderPlayerHand();
           }
@@ -1516,12 +2533,13 @@
         if (!dragState) return;
         const ds = dragState;
         dragState = null;
-        document.getElementById("battleground").classList.remove("drop-active");
+        const bg = document.getElementById("battleground");
+        if (bg) bg.classList.remove("drop-active");
         if (ds.el) {
           ds.el.classList.remove("dragging");
           ds.el.style.transform = ds.baseTransform;
         }
-        renderPlayerHand();
+        if (gameState) renderPlayerHand();
         if (pendingStateRender) {
           pendingStateRender = false;
           renderGame();
@@ -1536,63 +2554,107 @@
         if (document.hidden) cancelActiveDrag();
       });
 
-      /* ==================== UI RENDERING ==================== */
-      function renderOpponents() {
+      /* ==================== 9. INCREMENTAL ZERO-FLICKER UI RENDERING ==================== */
+      function renderOpponentsAndMatchup() {
         const bar = document.getElementById("opponents-bar");
+        const matchupEl = document.getElementById("matchup-banner");
         const myIdx = getMyPlayerIndex(gameState);
         const n = gameState.players.length;
+
+        const atkPlayer = gameState.players[gameState.attackerIdx];
+        const defPlayer = gameState.players[gameState.defenderIdx];
+        if (matchupEl && atkPlayer && defPlayer) {
+          const atkLabel = atkPlayer.index === myIdx ? `Ви (${atkPlayer.name})` : atkPlayer.name;
+          const defLabel = defPlayer.index === myIdx ? `Ви (${defPlayer.name})` : defPlayer.name;
+          const nextMatchup = `⚔️ ${atkLabel} → 🛡️ Б'ється ${defLabel}`;
+          if (matchupEl.textContent !== nextMatchup) matchupEl.textContent = nextMatchup;
+        }
+
         const ordered = [];
         for (let step = 1; step < n; step++) {
           ordered.push(gameState.players[(myIdx + step) % n]);
         }
 
-        bar.innerHTML = ordered.map(p => {
+        const activeSeatKeys = new Set(ordered.map(p => `seat_${p.id}`));
+        Array.from(bar.children).forEach(child => {
+          if (!activeSeatKeys.has(child.dataset.seatKey)) child.remove();
+        });
+
+        ordered.forEach(p => {
+          const seatKey = `seat_${p.id}`;
+          let seatEl = bar.querySelector(`[data-seat-key="${seatKey}"]`);
+          if (!seatEl) {
+            seatEl = document.createElement("div");
+            seatEl.dataset.seatKey = seatKey;
+            seatEl.innerHTML = `
+              <div class="w-7 h-7 rounded-full bg-[#e2b857]/20 border border-[#e2b857]/55 flex items-center justify-center text-xs font-black text-[#f3dc96]" data-seat-avatar></div>
+              <div class="leading-tight">
+                <div class="text-xs font-bold text-white flex items-center gap-1">
+                  <span data-seat-name></span>
+                  <span class="px-1.5 py-0.2 rounded bg-black/60 text-[#f3dc96] text-[10px] font-black" data-seat-count></span>
+                </div>
+                <div data-seat-status></div>
+              </div>
+            `;
+            bar.appendChild(seatEl);
+          }
+
           const isAtk = p.index === gameState.attackerIdx && !p.finished;
           const isDef = p.index === gameState.defenderIdx && !p.finished;
           const isPassed = gameState.passedPlayers.includes(p.index);
-          let statusBadge = "";
-          if (p.finished) statusBadge = "<span class=\"text-[10px] text-emerald-300 font-bold\">Вийшов</span>";
-          else if (isDef && gameState.defenderTaking) statusBadge = "<span class=\"text-[10px] text-red-300 font-bold\">Бере</span>";
-          else if (isDef) statusBadge = "<span class=\"text-[10px] text-amber-300 font-bold\">Відбивається</span>";
-          else if (isAtk) statusBadge = "<span class=\"text-[10px] text-[#f3dc96] font-bold\">Атакує</span>";
-          else if (isPassed) statusBadge = "<span class=\"text-[10px] text-emerald-200/70\">Пас</span>";
+          const canThrow = !p.finished && !isDef && !isAtk && gameState.table.length > 0 && canPlayerThrowIn(gameState, p.index);
+
+          let statusHtml = "<span class=\"text-[10px] text-white/45\">Очікує</span>";
+          if (p.finished) statusHtml = "<span class=\"text-[10px] text-emerald-300 font-bold\">🏁 Вийшов</span>";
+          else if (isDef && gameState.defenderTaking) statusHtml = "<span class=\"text-[10px] text-red-300 font-bold\">📥 Бере</span>";
+          else if (isDef) statusHtml = "<span class=\"text-[10px] text-amber-300 font-extrabold\">🛡️ Б'ється</span>";
+          else if (isAtk) statusHtml = "<span class=\"text-[10px] text-[#f3dc96] font-extrabold\">⚔️ Ходить</span>";
+          else if (isPassed) statusHtml = "<span class=\"text-[10px] text-emerald-200/80 font-semibold\">✅ Пас</span>";
+          else if (canThrow) statusHtml = "<span class=\"text-[10px] text-sky-300 font-bold\">🎯 Підкидає</span>";
 
           const ringClass = isDef
-            ? "border-amber-400/80 shadow-[0_0_12px_rgba(251,191,36,0.25)]"
-            : (isAtk ? "border-[#d4af37]/75" : "border-[#d4af37]/25");
+            ? "border-amber-400/90 shadow-[0_0_14px_rgba(251,191,36,0.34)] bg-amber-950/35"
+            : (isAtk ? "border-[#e2b857]/80 shadow-[0_0_10px_rgba(226,184,87,0.2)]" : "border-[#e2b857]/25");
 
-          return `
-            <div class="glass-panel px-2.5 py-1.5 rounded-2xl border ${ringClass} flex items-center gap-2">
-              <div class="w-7 h-7 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/50 flex items-center justify-center text-xs font-black text-[#f3dc96]">
-                ${escapeHtml(p.name.charAt(0).toUpperCase())}
-              </div>
-              <div class="leading-tight">
-                <div class="text-xs font-bold text-white flex items-center gap-1">
-                  <span>${escapeHtml(p.name)}</span>
-                  <span class="px-1.5 py-0.2 rounded bg-black/55 text-[#f3dc96] text-[10px] font-black">${p.hand.length}</span>
-                </div>
-                <div>${statusBadge || "<span class=\"text-[10px] text-white/40\">Очікує</span>"}</div>
-              </div>
-            </div>
-          `;
-        }).join("");
+          const nextClass = `glass-panel px-2.5 py-1.5 rounded-2xl border ${ringClass} flex items-center gap-2 transition-colors`;
+          if (seatEl.className !== nextClass) seatEl.className = nextClass;
+
+          const avEl = seatEl.querySelector("[data-seat-avatar]");
+          const nmEl = seatEl.querySelector("[data-seat-name]");
+          const ctEl = seatEl.querySelector("[data-seat-count]");
+          const stEl = seatEl.querySelector("[data-seat-status]");
+
+          const initial = p.name.charAt(0).toUpperCase();
+          if (avEl.textContent !== initial) avEl.textContent = initial;
+          if (nmEl.textContent !== p.name) nmEl.textContent = p.name;
+          if (ctEl.textContent !== String(p.hand.length)) ctEl.textContent = String(p.hand.length);
+          if (stEl.innerHTML !== statusHtml) stEl.innerHTML = statusHtml;
+        });
       }
 
       function renderDeck() {
+        const discardEl = document.getElementById("discard-count");
+        if (discardEl && discardEl.textContent !== String(gameState.discardCount)) {
+          discardEl.textContent = String(gameState.discardCount);
+        }
+
+        const deckSig = `${gameState.deck.length}_${gameState.trumpSuit}_${gameState.trumpCard ? gameState.trumpCard.id : ""}`;
+        if (deckSig === lastRenderedDeckSig) return;
+        lastRenderedDeckSig = deckSig;
+
         const deckArea = document.getElementById("deck-area");
-        document.getElementById("discard-count").textContent = gameState.discardCount;
         const suitSym = SUIT_SYMBOL[gameState.trumpSuit];
         const suitCol = SUIT_COLOR[gameState.trumpSuit] === "#b91c1c" ? "#ef4444" : "#f8fafc";
 
         if (gameState.deck.length === 0) {
           deckArea.innerHTML = `
-            <div class="glass-panel px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5 border border-[#d4af37]/45">
-              <div class="w-10 h-10 rounded-full bg-black/60 border border-[#d4af37]/65 flex items-center justify-center">
-                <span class="text-2xl leading-none font-bold" style="color:${suitCol}">${suitSym}</span>
+            <div class="glass-panel px-3 py-2 rounded-2xl flex items-center gap-2 border border-[#e2b857]/45">
+              <div class="w-9 h-9 rounded-full bg-black/60 border border-[#e2b857]/65 flex items-center justify-center">
+                <span class="text-xl leading-none font-bold" style="color:${suitCol}">${suitSym}</span>
               </div>
               <div class="leading-tight">
-                <div class="text-[10px] uppercase tracking-wider text-[#e6c975]/80 font-bold">Козир</div>
-                <div class="text-xs font-semibold text-emerald-100/80">Колода порожня</div>
+                <div class="text-[9.5px] uppercase tracking-wider text-[#e2b857]/85 font-bold">Козир</div>
+                <div class="text-[11px] font-semibold text-emerald-100/80">0 карт</div>
               </div>
             </div>
           `;
@@ -1600,20 +2662,20 @@
         }
 
         deckArea.innerHTML = `
-          <div class="relative flex items-center h-[114px] w-[166px]">
-            <div class="playing-card w-[76px] h-[110px] absolute left-[54px] top-[2px] shadow-2xl ring-1 ring-[#d4af37]/65" style="transform: rotate(90deg);">
+          <div class="relative flex items-center h-[112px] w-[152px]">
+            <div class="playing-card w-[72px] h-[104px] absolute left-[50px] top-[3px] shadow-2xl ring-1 ring-[#e2b857]/65" style="transform: rotate(90deg);">
               ${createCardSVG(gameState.trumpCard, false)}
             </div>
             ${gameState.deck.length > 1 ? `
-              <div class="playing-card w-[76px] h-[110px] absolute left-0 top-[2px] z-10 shadow-2xl">
+              <div class="playing-card w-[72px] h-[104px] absolute left-0 top-[3px] z-10 shadow-2xl">
                 ${createCardBackSVG()}
                 <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                  <span class="bg-black/85 text-[#f3dc96] text-sm font-black px-2.5 py-0.5 rounded-xl border border-[#d4af37]/70 shadow-md">${gameState.deck.length}</span>
-                  <span class="bg-black/80 text-sm font-bold px-1.5 rounded-lg border border-[#d4af37]/40" style="color:${suitCol}">${suitSym}</span>
+                  <span class="bg-black/85 text-[#f3dc96] text-xs font-black px-2 py-0.5 rounded-xl border border-[#e2b857]/70 shadow-md">${gameState.deck.length}</span>
+                  <span class="bg-black/80 text-xs font-bold px-1.5 rounded-lg border border-[#e2b857]/40" style="color:${suitCol}">${suitSym}</span>
                 </div>
               </div>
             ` : `
-              <div class="absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-black/85 text-[#f3dc96] text-xs font-black px-2 py-1 rounded-xl border border-[#d4af37]/70 shadow-md">
+              <div class="absolute left-1 top-1/2 -translate-y-1/2 z-10 bg-black/85 text-[#f3dc96] text-xs font-black px-2 py-1 rounded-xl border border-[#e2b857]/70 shadow-md">
                 1 <span style="color:${suitCol}">${suitSym}</span>
               </div>
             `}
@@ -1624,119 +2686,208 @@
       function renderTable() {
         const container = document.getElementById("table-pairs");
         const hint = document.getElementById("table-empty-hint");
+
         if (gameState.table.length === 0) {
-          container.innerHTML = "";
+          const existingPairs = Array.from(container.children);
+          if (existingPairs.length > 0) {
+            animateBoutClear(existingPairs, gameState);
+            container.innerHTML = "";
+          }
           hint.classList.remove("hidden");
           return;
         }
-        hint.classList.add("hidden");
 
-        container.innerHTML = gameState.table.map(pair => {
-          const rot = pair.rot || 0;
-          return `
-            <div class="relative w-[80px] h-[114px] sm:w-[88px] sm:h-[124px]">
-              <div class="playing-card w-[70px] h-[100px] sm:w-[76px] sm:h-[108px] absolute top-0 left-0" style="transform: rotate(${rot}deg);">
-                ${createCardSVG(pair.attack, pair.attack.suit === gameState.trumpSuit)}
-              </div>
-              ${pair.defense ? `
-                <div class="playing-card w-[70px] h-[100px] sm:w-[76px] sm:h-[108px] absolute top-[14px] left-[12px] z-10 shadow-2xl" style="transform: rotate(${Number(rot) + 8}deg);">
-                  ${createCardSVG(pair.defense, pair.defense.suit === gameState.trumpSuit)}
-                </div>
-              ` : ""}
-            </div>
-          `;
-        }).join("");
+        hint.classList.add("hidden");
+        const now = Date.now();
+        const activePairKeys = new Set(gameState.table.map((_, idx) => `pair_${idx}`));
+
+        Array.from(container.children).forEach(child => {
+          if (!activePairKeys.has(child.dataset.cardKey)) child.remove();
+        });
+
+        gameState.table.forEach((pair, pIdx) => {
+          const pairKey = `pair_${pIdx}`;
+          const rot = Number(pair.rot || 0);
+          let slotEl = container.querySelector(`[data-card-key="${pairKey}"]`);
+
+          if (!slotEl) {
+            slotEl = document.createElement("div");
+            slotEl.dataset.cardKey = pairKey;
+            slotEl.className = "relative w-[82px] h-[116px] sm:w-[90px] sm:h-[126px]";
+            container.appendChild(slotEl);
+          }
+
+          const atkCardKey = `tbl_atk_${pair.attack.id}`;
+          let atkEl = slotEl.querySelector(`[data-card-key="${atkCardKey}"]`);
+          if (!atkEl) {
+            const oldAtk = slotEl.querySelector("[data-role='atk']");
+            if (oldAtk) oldAtk.remove();
+
+            atkEl = document.createElement("div");
+            atkEl.dataset.cardKey = atkCardKey;
+            atkEl.dataset.role = "atk";
+            atkEl.className = "playing-card w-[70px] h-[100px] sm:w-[76px] sm:h-[108px] absolute top-0 left-0";
+            atkEl.style.transform = `rotate(${rot}deg)`;
+            atkEl.innerHTML = createCardSVG(pair.attack, pair.attack.suit === gameState.trumpSuit);
+            slotEl.appendChild(atkEl);
+
+            if (!animatedCardKeys.has(atkCardKey)) {
+              animatedCardKeys.add(atkCardKey);
+              const origin = getOriginCoordsForPlayer(pair.attackById, gameState);
+              runFlipCardAnimation(atkEl, origin, rot);
+            }
+          }
+
+          if (pair.defense) {
+            const defCardKey = `tbl_def_${pair.defense.id}`;
+            let defEl = slotEl.querySelector(`[data-card-key="${defCardKey}"]`);
+            if (!defEl) {
+              const oldDef = slotEl.querySelector("[data-role='def']");
+              if (oldDef) oldDef.remove();
+
+              const defRot = rot + 8;
+              defEl = document.createElement("div");
+              defEl.dataset.cardKey = defCardKey;
+              defEl.dataset.role = "def";
+              defEl.className = "playing-card w-[70px] h-[100px] sm:w-[76px] sm:h-[108px] absolute top-[14px] left-[12px] z-10 shadow-2xl";
+              defEl.style.transform = `rotate(${defRot}deg)`;
+              defEl.innerHTML = createCardSVG(pair.defense, pair.defense.suit === gameState.trumpSuit);
+              slotEl.appendChild(defEl);
+
+              if (!animatedCardKeys.has(defCardKey)) {
+                animatedCardKeys.add(defCardKey);
+                const origin = getOriginCoordsForPlayer(pair.defendById, gameState);
+                runFlipCardAnimation(defEl, origin, defRot);
+              }
+            }
+          } else {
+            const oldDef = slotEl.querySelector("[data-role='def']");
+            if (oldDef) oldDef.remove();
+          }
+
+          const showAtkTag = pair.attackBy && (now - (pair.attackTs || 0) < 3500);
+          const showDefTag = pair.defense && pair.defendBy && (now - (pair.defendTs || 0) < 3500);
+          const activeTagName = showDefTag ? pair.defendBy : (showAtkTag ? pair.attackBy : null);
+          let tagEl = slotEl.querySelector("[data-sender-tag]");
+
+          if (activeTagName) {
+            if (!tagEl) {
+              tagEl = document.createElement("div");
+              tagEl.dataset.senderTag = "1";
+              tagEl.className = "sender-tag absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 px-1.5 py-0.5 rounded-md bg-black/90 border border-[#e2b857]/60 text-[9px] font-extrabold text-[#f3dc96] whitespace-nowrap shadow-md";
+              slotEl.appendChild(tagEl);
+            }
+            const nextLabel = `від ${activeTagName}`;
+            if (tagEl.textContent !== nextLabel) tagEl.textContent = nextLabel;
+          } else if (tagEl) {
+            tagEl.remove();
+          }
+        });
       }
 
       function renderActions() {
         const actionsEl = document.getElementById("action-buttons");
         const statusEl = document.getElementById("turn-status-text");
-        actionsEl.innerHTML = "";
 
         const myIdx = getMyPlayerIndex(gameState);
         if (myIdx === -1) return;
         const me = gameState.players[myIdx];
 
+        let statusText = "";
+        let actionSig = "none";
+        let showProiznyi = null;
+        let showTake = false;
+        let showPassLabel = null;
+
         if (me.finished) {
-          statusEl.textContent = "Ви вийшли з гри! Спостерігаємо за фіналом...";
-          return;
+          statusText = "🏁 Ви вийшли з гри! Спостерігаємо за фіналом...";
+        } else if (myIdx === gameState.defenderIdx) {
+          if (gameState.table.length === 0) {
+            statusText = `${gameState.players[gameState.attackerIdx].name} готує атаку...`;
+          } else if (gameState.defenderTaking) {
+            statusText = "📥 Ви забираєте карти — чекаємо підкидання...";
+          } else {
+            showProiznyi = getProiznyiCard(gameState, myIdx);
+            showTake = true;
+            statusText = gameState.rules.mode === "transfer" && gameState.table.every(p => !p.defense)
+              ? "🛡️ Ваш захист — побийте або переведіть"
+              : "🛡️ Ваш захист — побийте або беріть";
+            actionSig = `def_${myIdx}_${showProiznyi ? showProiznyi.id : "no"}_take`;
+          }
+        } else {
+          if (gameState.table.length === 0) {
+            statusText = myIdx === gameState.attackerIdx
+              ? "⚔️ Ваш хід — викладіть карту"
+              : `⚔️ Ходить ${gameState.players[gameState.attackerIdx].name}`;
+          } else {
+            const allBeaten = gameState.table.every(p => p.defense !== null);
+            const alreadyPassed = gameState.passedPlayers.includes(myIdx);
+
+            if (gameState.defenderTaking) {
+              statusText = alreadyPassed ? "✅ Ви спасували" : "🎯 Суперник бере — підкиньте або Пас";
+              if (!alreadyPassed) {
+                showPassLabel = "Пас";
+                actionSig = `atk_pass_${myIdx}`;
+              }
+            } else if (allBeaten) {
+              statusText = alreadyPassed ? "⏳ Очікуємо інших..." : "🎯 Усе побито — підкиньте або Бито";
+              if (!alreadyPassed) {
+                showPassLabel = "Бито";
+                actionSig = `atk_bito_${myIdx}`;
+              }
+            } else {
+              statusText = `🛡️ ${gameState.players[gameState.defenderIdx].name} відбивається...`;
+            }
+          }
         }
 
-        if (myIdx === gameState.defenderIdx) {
-          if (gameState.table.length === 0) {
-            statusEl.textContent = `${gameState.players[gameState.attackerIdx].name} готує атаку...`;
-            return;
-          }
-          if (gameState.defenderTaking) {
-            statusEl.textContent = "Ви забираєте карти — чекаємо підкидання...";
-            return;
-          }
+        if (statusEl.textContent !== statusText) statusEl.textContent = statusText;
+        if (actionSig === lastRenderedActionsSig) return;
+        lastRenderedActionsSig = actionSig;
 
-          const proiznyiCard = getProiznyiCard(gameState, myIdx);
-          statusEl.textContent = gameState.rules.mode === "transfer" && gameState.table.every(p => !p.defense)
-            ? "Відбивайтесь або переведіть"
-            : "Ваш захист — побийте або беріть";
-
-          if (proiznyiCard) {
-            const pBtn = document.createElement("button");
-            pBtn.type = "button";
-            pBtn.className = "gold-btn px-3 py-2 rounded-xl text-xs";
-            pBtn.textContent = `Проїзний (${RANK_LABEL[proiznyiCard.rank]}${SUIT_SYMBOL[proiznyiCard.suit]})`;
-            pBtn.addEventListener("click", () => dispatchAction({ type: "proizdny", playerIdx: myIdx }));
-            actionsEl.appendChild(pBtn);
-          }
-
+        actionsEl.innerHTML = "";
+        if (showProiznyi) {
+          const pBtn = document.createElement("button");
+          pBtn.type = "button";
+          pBtn.className = "gold-btn px-3 py-2 rounded-xl text-xs";
+          pBtn.textContent = `Проїзний (${RANK_LABEL[showProiznyi.rank]}${SUIT_SYMBOL[showProiznyi.suit]})`;
+          pBtn.addEventListener("click", () => dispatchAction({ type: "proizdny", playerIdx: myIdx }));
+          actionsEl.appendChild(pBtn);
+        }
+        if (showTake) {
           const takeBtn = document.createElement("button");
           takeBtn.type = "button";
           takeBtn.className = "take-compact-btn";
           takeBtn.textContent = "Беру";
           takeBtn.addEventListener("click", () => dispatchAction({ type: "take", playerIdx: myIdx }));
           actionsEl.appendChild(takeBtn);
-        } else {
-          if (gameState.table.length === 0) {
-            statusEl.textContent = myIdx === gameState.attackerIdx
-              ? "Ваш хід — викладіть карту"
-              : `Ходить ${gameState.players[gameState.attackerIdx].name}`;
-            return;
-          }
-
-          const allBeaten = gameState.table.every(p => p.defense !== null);
-          const alreadyPassed = gameState.passedPlayers.includes(myIdx);
-
-          if (gameState.defenderTaking) {
-            statusEl.textContent = alreadyPassed ? "Ви спасували" : "Суперник бере — підкиньте або Пас";
-            if (!alreadyPassed) {
-              const passBtn = document.createElement("button");
-              passBtn.type = "button";
-              passBtn.className = "gold-btn px-4 py-2 rounded-xl text-xs";
-              passBtn.textContent = "Пас";
-              passBtn.addEventListener("click", () => dispatchAction({ type: "pass", playerIdx: myIdx }));
-              actionsEl.appendChild(passBtn);
-            }
-          } else if (allBeaten) {
-            statusEl.textContent = alreadyPassed ? "Очікуємо інших..." : "Усе побито — підкиньте або Бито";
-            if (!alreadyPassed) {
-              const bitoBtn = document.createElement("button");
-              bitoBtn.type = "button";
-              bitoBtn.className = "gold-btn px-4 py-2 rounded-xl text-xs";
-              bitoBtn.textContent = "Бито";
-              bitoBtn.addEventListener("click", () => dispatchAction({ type: "pass", playerIdx: myIdx }));
-              actionsEl.appendChild(bitoBtn);
-            }
-          } else {
-            statusEl.textContent = `${gameState.players[gameState.defenderIdx].name} відбивається...`;
-          }
+        }
+        if (showPassLabel) {
+          const passBtn = document.createElement("button");
+          passBtn.type = "button";
+          passBtn.className = "gold-btn px-4 py-2 rounded-xl text-xs";
+          passBtn.textContent = showPassLabel;
+          passBtn.addEventListener("click", () => dispatchAction({ type: "pass", playerIdx: myIdx }));
+          actionsEl.appendChild(passBtn);
         }
       }
 
       function renderPlayerHand() {
         if (dragState) return;
         const container = document.getElementById("player-hand");
-        container.innerHTML = "";
         const myIdx = getMyPlayerIndex(gameState);
-        if (myIdx === -1) return;
+        if (myIdx === -1) {
+          container.innerHTML = "";
+          return;
+        }
 
         const hand = gameState.players[myIdx].hand;
+        const activeHandKeys = new Set(hand.map(c => `hand_${c.id}`));
+
+        Array.from(container.children).forEach(child => {
+          if (!activeHandKeys.has(child.dataset.cardKey)) child.remove();
+        });
+
         if (hand.length === 0) return;
 
         const legalSet = getLegalCardsForMe(gameState);
@@ -1752,6 +2903,7 @@
         const startX = (containerW - totalW) / 2;
 
         hand.forEach((card, i) => {
+          const cardKey = `hand_${card.id}`;
           const isLegal = legalSet.has(card.id);
           const isSelected = selectedCardId === card.id;
           const mid = (count - 1) / 2;
@@ -1760,19 +2912,30 @@
           const arcY = Math.abs(norm) * Math.abs(norm) * Math.min(11, count * 1.2);
           const liftY = isSelected ? -28 : (isLegal ? -7 : 0);
 
-          const el = document.createElement("div");
-          el.className = `playing-card hand-card-sized hand-card ${isLegal ? "legal-glow" : "dimmed"} ${isSelected ? "selected" : ""}`;
-          el.style.position = "absolute";
+          let el = container.querySelector(`[data-card-key="${cardKey}"]`);
+          if (!el) {
+            el = document.createElement("div");
+            el.dataset.cardKey = cardKey;
+            el.style.position = "absolute";
+            el.innerHTML = createCardSVG(card, card.suit === gameState.trumpSuit);
+            el._cardRef = card;
+            el._isLegalRef = isLegal;
+            el.addEventListener("pointerdown", e => onCardPointerDown(e, el._cardRef, el._isLegalRef, el));
+            container.appendChild(el);
+          } else {
+            el._cardRef = card;
+            el._isLegalRef = isLegal;
+          }
+
+          const nextClass = `playing-card hand-card-sized hand-card ${isLegal ? "legal-glow" : "dimmed"} ${isSelected ? "selected" : ""}`;
+          if (el.className !== nextClass) el.className = nextClass;
+
           el.style.width = `${cardW}px`;
           el.style.height = `${cardH}px`;
           el.style.left = `${startX + i * step}px`;
           el.style.bottom = `${4 - arcY}px`;
           el.style.zIndex = isSelected ? 65 : i + 1;
-          el.style.transform = `translateY(${liftY}px) rotate(${isSelected ? 0 : angle}deg)`;
-          el.innerHTML = createCardSVG(card, card.suit === gameState.trumpSuit);
-
-          el.addEventListener("pointerdown", e => onCardPointerDown(e, card, isLegal, el));
-          container.appendChild(el);
+          el.style.transform = `translate3d(0, ${liftY}px, 0) rotate(${isSelected ? 0 : angle}deg)`;
         });
       }
 
@@ -1788,9 +2951,9 @@
         setTimeout(() => banner.classList.add("hidden"), 1550);
       }
 
-      function renderGameOverModal() {
-        const modal = document.getElementById("gameover-modal");
-        if (!gameState.gameOver) {
+      function renderResultModal() {
+        const modal = document.getElementById("gameOverModal");
+        if (!gameState.gameOver && gameState.phase !== "RESULT") {
           modal.classList.add("hidden");
           return;
         }
@@ -1809,33 +2972,54 @@
         const standings = document.getElementById("gameover-standings");
         const rows = [];
         gameState.finishOrder.forEach((pIdx, place) => {
-          rows.push(`<div class="px-3 py-1.5 rounded-xl bg-black/40 border border-[#d4af37]/25 text-xs flex justify-between">
+          rows.push(`<div class="px-3 py-1.5 rounded-xl bg-black/40 border border-[#e2b857]/25 text-xs flex justify-between">
             <span>${place + 1}. ${escapeHtml(gameState.players[pIdx].name)}</span>
             <span class="text-emerald-300 font-bold">Вийшов</span>
           </div>`);
         });
         if (loser) {
-          rows.push(`<div class="px-3 py-1.5 rounded-xl bg-red-950/50 border border-red-400/35 text-xs flex justify-between">
+          rows.push(`<div class="px-3 py-1.5 rounded-xl bg-red-950/55 border border-red-400/35 text-xs flex justify-between">
             <span>🃏 ${escapeHtml(loser.name)}</span>
             <span class="text-red-300 font-bold">Дурень</span>
           </div>`);
         }
         standings.innerHTML = rows.join("");
+
+        const votes = Array.isArray(gameState.rematchVotes) ? gameState.rematchVotes : [];
+        const humanPlayers = gameState.players.filter(p => !p.isBot);
+        const votesEl = document.getElementById("rematch-votes-info");
+        const rematchBtn = document.getElementById("btn-rematch");
+
+        if (roomCode && humanPlayers.length > 1) {
+          const iVoted = votes.includes(myClientId);
+          votesEl.textContent = `Готові до реваншу: ${votes.length} / ${humanPlayers.length}`;
+          rematchBtn.textContent = isHost
+            ? (votes.length > 0 ? `Почати реванш (${votes.length}/${humanPlayers.length})` : "Реванш")
+            : (iVoted ? "Очікуємо інших..." : "Реванш");
+          rematchBtn.disabled = !isHost && iVoted;
+        } else {
+          votesEl.textContent = "";
+          rematchBtn.textContent = "Реванш";
+          rematchBtn.disabled = false;
+        }
       }
 
       function renderGame() {
         if (!gameState) return;
         const modeTitle = gameState.rules.mode === "transfer" ? "Переводний" : "Підкидний";
-        document.getElementById("game-mode-badge").textContent = `${modeTitle} • ${gameState.rules.firstDiscard}/6`;
+        const modeBadgeText = `${modeTitle} • ${gameState.rules.firstDiscard}/6`;
+        const modeBadgeEl = document.getElementById("game-mode-badge");
+        if (modeBadgeEl.textContent !== modeBadgeText) modeBadgeEl.textContent = modeBadgeText;
+
         const rBadge = document.getElementById("game-room-badge");
         if (roomCode) {
-          rBadge.textContent = roomCode;
+          if (rBadge.textContent !== roomCode) rBadge.textContent = roomCode;
           rBadge.classList.remove("hidden");
         } else {
           rBadge.classList.add("hidden");
         }
 
-        renderOpponents();
+        renderOpponentsAndMatchup();
         renderDeck();
         renderTable();
         renderActions();
@@ -1843,53 +3027,124 @@
         updateTapConfirmPill();
         checkProiznyiFlash();
         maybeRenderMemeEvent(gameState);
-        renderGameOverModal();
+        renderResultModal();
       }
 
-      /* ==================== LOBBY & NAVIGATION WIRING ==================== */
-      function getPlayerName() {
-        const val = document.getElementById("player-name-input").value.trim();
-        const name = val || "Гравець";
-        localStorage.setItem("durak_name", name);
-        return name;
-      }
+      /* ==================== 10. MANUAL MEME PICKER DRAWER ==================== */
+      let activePickerCat = "ALL";
+      let pickerSearchQuery = "";
 
-      function syncRulesUI() {
-        document.querySelectorAll(".rule-btn").forEach(btn => {
-          const r = btn.dataset.rule;
-          const v = btn.dataset.val;
-          btn.classList.toggle("active", String(rules[r]) === v);
-          btn.disabled = Boolean(roomCode && !isHost);
+      function getAllUniqueMemes() {
+        const seen = new Set();
+        const result = [];
+        Object.entries(MEME_POOLS).forEach(([poolKey, files]) => {
+          files.forEach(file => {
+            if (!seen.has(file)) {
+              seen.add(file);
+              result.push({ file, poolKey, label: POOL_LABELS[poolKey] || "" });
+            }
+          });
         });
-        document.getElementById("proizdnyi-wrap").style.opacity = rules.mode === "transfer" ? "1" : "0.45";
+        return result;
       }
 
-      function renderLobbyRoster() {
-        const list = document.getElementById("room-players-list");
-        list.innerHTML = roomRoster.map((r, idx) => `
-          <div class="px-3 py-1.5 rounded-xl bg-black/45 border border-[#d4af37]/20 flex items-center justify-between text-xs">
-            <span class="font-bold text-white">${escapeHtml(r.name)} ${r.id === myClientId ? "<span class=\"text-[#f3dc96]\">(Ви)</span>" : ""}</span>
-            <span class="text-[10px] text-emerald-100/60">${idx === 0 ? "Хост" : (r.isBot ? "Бот" : "Гравець")}</span>
-          </div>
+      function openMemePicker() {
+        const modal = document.getElementById("meme-picker-modal");
+        modal.classList.remove("hidden");
+        renderMemePickerTabs();
+        renderMemePickerGrid();
+      }
+
+      function closeMemePicker() {
+        document.getElementById("meme-picker-modal").classList.add("hidden");
+      }
+
+      function renderMemePickerTabs() {
+        const tabsEl = document.getElementById("meme-picker-tabs");
+        tabsEl.innerHTML = MANUAL_CATEGORIES.map(cat => `
+          <button type="button" data-picker-cat="${cat.id}" class="seg-btn ${activePickerCat === cat.id ? "active" : ""} px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0">
+            ${cat.label}
+          </button>
         `).join("");
 
-        document.getElementById("btn-add-bot").classList.toggle("hidden", !isHost || roomRoster.length >= 6);
-        document.getElementById("btn-start-online").classList.toggle("hidden", !isHost);
-        document.getElementById("guest-wait-msg").classList.toggle("hidden", isHost);
-        document.getElementById("rules-lock-hint").classList.toggle("hidden", !roomCode || isHost);
+        tabsEl.querySelectorAll("[data-picker-cat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activePickerCat = btn.dataset.pickerCat;
+            renderMemePickerTabs();
+            renderMemePickerGrid();
+          });
+        });
       }
 
+      function renderMemePickerGrid() {
+        const grid = document.getElementById("meme-picker-grid");
+        grid.innerHTML = "";
+        const catObj = MANUAL_CATEGORIES.find(c => c.id === activePickerCat) || MANUAL_CATEGORIES[0];
+        let items = getAllUniqueMemes();
+
+        if (catObj.onlyAnimated) {
+          items = items.filter(it => /\.(mp4|gif|webp)$/i.test(it.file));
+        } else if (catObj.pools) {
+          const allowed = new Set();
+          catObj.pools.forEach(pk => (MEME_POOLS[pk] || []).forEach(f => allowed.add(f)));
+          items = items.filter(it => allowed.has(it.file));
+        }
+
+        if (pickerSearchQuery) {
+          const q = pickerSearchQuery.toLowerCase();
+          items = items.filter(it => it.label.toLowerCase().includes(q) || it.file.toLowerCase().includes(q));
+        }
+
+        items.forEach(it => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "relative rounded-2xl overflow-hidden bg-black/65 border border-[#e2b857]/30 aspect-square flex items-center justify-center active:scale-95 transition-transform";
+          const isVideo = it.file.toLowerCase().endsWith(".mp4");
+          const urls = resolveCandidateUrls(it.file);
+          attachMediaWithFallback(btn, urls, isVideo, "w-full h-full object-cover pointer-events-none");
+
+          if (isVideo) {
+            const badge = document.createElement("span");
+            badge.className = "absolute top-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-black text-[#f3dc96] border border-[#e2b857]/40";
+            badge.textContent = "▶ MP4";
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener("click", () => {
+            closeMemePicker();
+            sendManualMeme(it.file, it.label || "Реакція");
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function sendManualMeme(file, label) {
+        if (!gameState) return;
+        const senderName = getPlayerName();
+        queueDirectMeme(gameState, file, senderName, label);
+        maybeRenderMemeEvent(gameState);
+        if (roomCode) {
+          publishRoomMsg({ type: "MEME_EVENT", memeEvent: gameState.memeEvent });
+        }
+      }
+
+      /* ==================== 11. GAME VIEW CONTROLS & STARTUP ==================== */
       function enterGameView() {
         document.getElementById("lobby-view").classList.add("hidden");
         document.getElementById("game-view").classList.remove("hidden");
         renderGame();
         scheduleBotStep();
+        startTurnTimerWatcher();
       }
 
       function returnToLobby() {
         clearTimeout(botTimer);
+        clearInterval(timerInterval);
         cancelActiveDrag();
         selectedCardId = null;
+        animatedCardKeys.clear();
+        lastRenderedDeckSig = "";
+        lastRenderedActionsSig = "";
         gameState = null;
         if (roomCode) {
           if (!isHost) publishRoomMsg({ type: "leave_req", id: myClientId });
@@ -1897,222 +3152,87 @@
           isHost = false;
           roomRoster = [];
         }
+        document.getElementById("table-pairs").innerHTML = "";
+        document.getElementById("player-hand").innerHTML = "";
+        document.getElementById("opponents-bar").innerHTML = "";
         document.getElementById("online-entry-box").classList.remove("hidden");
         document.getElementById("online-room-box").classList.add("hidden");
         document.getElementById("online-room-box").classList.remove("flex");
-        document.getElementById("gameover-modal").classList.add("hidden");
+        document.getElementById("gameOverModal").classList.add("hidden");
+        document.getElementById("meme-picker-modal").classList.add("hidden");
         document.getElementById("game-view").classList.add("hidden");
         document.getElementById("lobby-view").classList.remove("hidden");
         syncRulesUI();
       }
 
-      function bindUI() {
-        const savedName = localStorage.getItem("durak_name");
-        if (savedName) document.getElementById("player-name-input").value = savedName;
-
-        document.getElementById("mqtt-status-badge").addEventListener("click", () => {
-          brokerIdx++;
-          mqttWaitTries = 0;
-          initMqtt();
-        });
-
-        document.getElementById("tab-online").addEventListener("click", () => {
-          document.getElementById("tab-online").classList.add("active");
-          document.getElementById("tab-solo").classList.remove("active");
-          document.getElementById("panel-online").classList.remove("hidden");
-          document.getElementById("solo-count-wrap").classList.add("hidden");
-          document.getElementById("solo-count-wrap").classList.remove("flex");
-          document.getElementById("proizdnyi-wrap").classList.add("col-span-2");
-          document.getElementById("btn-start-solo").classList.add("hidden");
-        });
-
-        document.getElementById("tab-solo").addEventListener("click", () => {
-          document.getElementById("tab-solo").classList.add("active");
-          document.getElementById("tab-online").classList.remove("active");
-          document.getElementById("panel-online").classList.add("hidden");
-          document.getElementById("solo-count-wrap").classList.remove("hidden");
-          document.getElementById("solo-count-wrap").classList.add("flex");
-          document.getElementById("proizdnyi-wrap").classList.remove("col-span-2");
-          document.getElementById("btn-start-solo").classList.remove("hidden");
-        });
-
-        document.querySelectorAll(".rule-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (roomCode && !isHost) return;
-            const r = btn.dataset.rule;
-            let v = btn.dataset.val;
-            if (v === "true") v = true;
-            else if (v === "false") v = false;
-            else if (!isNaN(Number(v))) v = Number(v);
-            rules[r] = v;
-            syncRulesUI();
-            if (roomCode && isHost) broadcastRoomSnapshot();
+      function bindGameControls() {
+        try {
+          document.getElementById("tap-confirm-pill").addEventListener("click", () => {
+            if (selectedCardId) {
+              const id = selectedCardId;
+              selectedCardId = null;
+              updateTapConfirmPill();
+              executePlayForCard(id);
+            }
           });
-        });
 
-        document.getElementById("btn-create-room").addEventListener("click", () => {
-          if (!mqttConnected) {
-            showLobbyToast("Сервер ще підключається — спробуйте за секунду або зіграйте з ботами");
-            initMqtt();
-            return;
-          }
-          const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-          let code = "";
-          for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-          roomCode = code;
-          isHost = true;
-          roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
+          document.getElementById("battleground").addEventListener("click", () => {
+            if (selectedCardId) {
+              const id = selectedCardId;
+              selectedCardId = null;
+              updateTapConfirmPill();
+              executePlayForCard(id);
+            }
+          });
 
-          mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
-          document.getElementById("room-code-display").textContent = roomCode;
-          document.getElementById("online-entry-box").classList.add("hidden");
-          document.getElementById("online-room-box").classList.remove("hidden");
-          document.getElementById("online-room-box").classList.add("flex");
-          renderLobbyRoster();
-          syncRulesUI();
-          broadcastRoomSnapshot();
-        });
+          document.getElementById("btn-open-meme-picker").addEventListener("click", openMemePicker);
+          document.getElementById("btn-close-meme-picker").addEventListener("click", closeMemePicker);
+          document.getElementById("meme-picker-modal").addEventListener("click", e => {
+            if (e.target.id === "meme-picker-modal") closeMemePicker();
+          });
+          document.getElementById("meme-search-input").addEventListener("input", e => {
+            pickerSearchQuery = e.target.value.trim();
+            renderMemePickerGrid();
+          });
 
-        document.getElementById("btn-join-room").addEventListener("click", () => {
-          const code = document.getElementById("join-code-input").value.trim().toUpperCase();
-          if (code.length !== 4) {
-            showLobbyToast("Введіть 4-значний код кімнати");
-            return;
-          }
-          if (!mqttConnected) {
-            showLobbyToast("Сервер ще підключається — спробуйте за секунду");
-            initMqtt();
-            return;
-          }
-          roomCode = code;
-          isHost = false;
-          roomRoster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
+          document.getElementById("btn-toggle-sound").addEventListener("click", e => {
+            soundEnabled = !soundEnabled;
+            e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+          });
 
-          mqttClient.subscribe(`durak_office_club/${roomCode}/#`);
-          publishRoomMsg({ type: "join_req", id: myClientId, name: getPlayerName() });
+          document.getElementById("btn-toggle-memes").addEventListener("click", e => {
+            memesEnabled = !memesEnabled;
+            e.currentTarget.style.opacity = memesEnabled ? "1" : "0.45";
+            if (!memesEnabled) document.getElementById("meme-sticker-slot").innerHTML = "";
+          });
 
-          document.getElementById("room-code-display").textContent = roomCode;
-          document.getElementById("online-entry-box").classList.add("hidden");
-          document.getElementById("online-room-box").classList.remove("hidden");
-          document.getElementById("online-room-box").classList.add("flex");
-          renderLobbyRoster();
-          syncRulesUI();
-        });
+          document.getElementById("btn-exit-game").addEventListener("click", returnToLobby);
 
-        document.getElementById("btn-copy-code").addEventListener("click", () => {
-          if (!roomCode) return;
-          const ta = document.createElement("textarea");
-          ta.value = roomCode;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showLobbyToast(`Код ${roomCode} скопійовано!`);
-        });
+          document.getElementById("btn-rematch").addEventListener("click", () => {
+            if (!gameState) return;
+            if (roomCode && !isHost) {
+              if (!Array.isArray(gameState.rematchVotes)) gameState.rematchVotes = [];
+              if (!gameState.rematchVotes.includes(myClientId)) gameState.rematchVotes.push(myClientId);
+              publishRoomMsg({ type: "REMATCH_VOTE", playerId: myClientId });
+              renderResultModal();
+              return;
+            }
+            triggerRematchStart();
+          });
 
-        document.getElementById("btn-leave-room").addEventListener("click", returnToLobby);
+          document.getElementById("btn-gameover-lobby").addEventListener("click", returnToLobby);
 
-        document.getElementById("btn-add-bot").addEventListener("click", () => {
-          if (!isHost || roomRoster.length >= 6) return;
-          const botName = BOT_NAMES[(roomRoster.length - 1) % BOT_NAMES.length];
-          roomRoster.push({ id: "bot_" + Math.random().toString(36).slice(2, 6), name: botName, isBot: true });
-          renderLobbyRoster();
-          broadcastRoomSnapshot();
-        });
-
-        document.getElementById("btn-start-online").addEventListener("click", () => {
-          if (!isHost) return;
-          if (roomRoster.length < 2) {
-            showLobbyToast("Додайте хоча б 1 гравця або бота");
-            return;
-          }
-          gameState = createInitialGameState(roomRoster, rules);
-          broadcastRoomSnapshot();
-          enterGameView();
-        });
-
-        document.getElementById("btn-start-solo").addEventListener("click", () => {
-          roomCode = null;
-          isHost = true;
-          const count = Number(rules.botCount || 2);
-          const roster = [{ id: myClientId, name: getPlayerName(), isBot: false }];
-          for (let i = 1; i < count; i++) {
-            roster.push({ id: "bot_" + i, name: BOT_NAMES[(i - 1) % BOT_NAMES.length], isBot: true });
-          }
-          gameState = createInitialGameState(roster, rules);
-          enterGameView();
-        });
-
-        document.getElementById("tap-confirm-pill").addEventListener("click", () => {
-          if (selectedCardId) {
-            const id = selectedCardId;
-            selectedCardId = null;
-            updateTapConfirmPill();
-            executePlayForCard(id);
-          }
-        });
-
-        document.getElementById("battleground").addEventListener("click", () => {
-          if (selectedCardId) {
-            const id = selectedCardId;
-            selectedCardId = null;
-            updateTapConfirmPill();
-            executePlayForCard(id);
-          }
-        });
-
-        document.getElementById("btn-toggle-sound").addEventListener("click", e => {
-          soundEnabled = !soundEnabled;
-          e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
-        });
-
-        document.getElementById("btn-toggle-memes").addEventListener("click", e => {
-          memesEnabled = !memesEnabled;
-          e.currentTarget.style.opacity = memesEnabled ? "1" : "0.45";
-          if (!memesEnabled) document.getElementById("meme-sticker-slot").innerHTML = "";
-        });
-
-        document.getElementById("btn-exit-game").addEventListener("click", returnToLobby);
-
-        document.getElementById("btn-rematch").addEventListener("click", () => {
-          if (roomCode && !isHost) {
-            publishRoomMsg({ type: "rematch_req" });
-            return;
-          }
-          const roster = gameState.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot }));
-          gameState = createInitialGameState(roster, gameState.rules);
-          if (roomCode && isHost) broadcastRoomSnapshot();
-          renderGame();
-          scheduleBotStep();
-        });
-
-        document.getElementById("btn-gameover-lobby").addEventListener("click", returnToLobby);
-
-        window.addEventListener("resize", () => {
-          if (gameState && !dragState) renderPlayerHand();
-        });
-      }
-
-      function bootstrap() {
-        try {
-          bindUI();
-          syncRulesUI();
+          window.addEventListener("resize", () => {
+            if (gameState && !dragState) renderPlayerHand();
+          });
         } catch (err) {
-          console.error("UI init error:", err);
+          console.error("Game bind error:", err);
         }
-        try {
-          discoverRepoFilenames();
-        } catch (_) {}
-        try {
-          initMqtt();
-        } catch (_) {}
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bootstrap);
-      } else {
-        bootstrap();
-      }
+      bindGameControls();
+      try { discoverRepoFiles(); } catch (_) {}
+      try { initMqttWithDynamicLoader(); } catch (_) {}
     })();
   </script>
 </body>
